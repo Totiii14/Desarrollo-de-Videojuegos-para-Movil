@@ -1,0 +1,49 @@
+{
+    "items": [
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-1195374611480248057-0",
+            "source": "builtin",
+            "value": "d_account"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-818207889-0",
+            "source": "builtin",
+            "value": "d_UnityEditor.GameView"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-3694730247264947185-699640237",
+            "source": "builtin",
+            "value": "d_ViewToolMove On"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-2161176229785408047-2038587593",
+            "source": "builtin",
+            "value": "d_ViewToolMove"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-5371435304333366952-255179627",
+            "source": "builtin",
+            "value": "d_ViewToolMove On"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-39021870808220807-2072058596",
+            "source": "builtin",
+            "value": "d_ViewToolMove"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-3428643961104354711-564019187",
+            "source": "builtin",
+            "value": "d_ViewToolMove"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-7ec5624fcf70c214aa31d58572ab8694-3694730247264947185-165671887",
+            "source": "builtin",
+            "value": "d_ViewToolMove"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-00000000000000000000000000000000-1492345461384344456-0",
+            "source": "builtin",
+            "value": "d_Mesh Icon"
+        }
+    ]
+}
