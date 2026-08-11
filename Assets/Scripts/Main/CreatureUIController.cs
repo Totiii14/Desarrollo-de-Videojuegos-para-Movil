@@ -11,8 +11,11 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private Slider energySlider;
     [SerializeField] private Slider affinitySlider;
 
-    [Header("UI - Botones")]
-    [SerializeField] private Button feedButton;
+    [Header("UI - Comida (Food Types[i] corresponde a Feed Buttons[i], tiene que tener mismo indice)")]
+    [SerializeField] private FoodType[] foodTypes;
+    [SerializeField] private Button[] feedButtons;
+
+    [Header("UI - Otros botones")]
     [SerializeField] private Button playButton;
     [SerializeField] private Button sleepButton;
 
@@ -21,7 +24,13 @@ public class CreatureUIController : MonoBehaviour
 
     void Start()
     {
-        feedButton.onClick.AddListener(creature.Feed);
+        int foodButtonCount = Mathf.Min(foodTypes.Length, feedButtons.Length);
+        for (int i = 0; i < foodButtonCount; i++)
+        {
+            FoodType food = foodTypes[i];
+            feedButtons[i].onClick.AddListener(() => creature.Feed(food));
+        }
+
         playButton.onClick.AddListener(creature.Play);
         sleepButton.onClick.AddListener(creature.Sleep);
     }

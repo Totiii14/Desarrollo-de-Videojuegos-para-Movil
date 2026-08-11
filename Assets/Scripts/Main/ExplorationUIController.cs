@@ -17,8 +17,6 @@ public class ExplorationUIController : MonoBehaviour
     void OnSearch()
     {
         bool found = collection.TryUnlockNext();
-        resultText.text = found
-            ? "¡Encontraste una criatura nueva!"
-            : "No hay más criaturas para encontrar por ahora.";
+        resultText.text = found ? "¡Encontraste una criatura nueva!" : "No hay más criaturas para encontrar por ahora.";
     }
 }
