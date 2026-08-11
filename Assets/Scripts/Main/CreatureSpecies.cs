@@ -14,6 +14,7 @@ public struct FoodPreference
 public class CreatureSpecies : ScriptableObject
 {
     public string speciesName = "Placeholder";
+    public GameObject minigamePuppetPrefab;
 
     [Header("Decaimiento por segundo")]
     public float hungerDecayPerSecond = 0.5f;

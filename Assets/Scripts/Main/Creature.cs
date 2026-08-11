@@ -4,6 +4,7 @@ public class Creature : MonoBehaviour
 {
     [Header("Especie")]
     [SerializeField] private CreatureSpecies species;
+    public CreatureSpecies Species => species;
 
     [Header("Stats (0-100)")]
     [Range(0, 100)] public float hunger = 80f;
@@ -16,6 +17,7 @@ public class Creature : MonoBehaviour
     const float NeglectAfinidadDecayPerSecond = 2f;
 
     bool isSleeping;
+
 
     public void SetSpecies(CreatureSpecies newSpecies, CreatureSaveState state)
     {
