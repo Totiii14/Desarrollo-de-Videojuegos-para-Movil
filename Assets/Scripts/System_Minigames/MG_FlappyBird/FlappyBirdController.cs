@@ -35,6 +35,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
 
     public void Initialize(MinigameInitData data)
     {
+
         minigameID = data.MinigameID;
         score = 0;
         isRunning = false;
@@ -46,6 +47,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
 
         if (data.VisualPuppetPrefab != null)
         {
+            Debug.Log(data.VisualPuppetPrefab.name);
             Transform targetPivot = visualPivot != null ? visualPivot : transform;
 
             if (currentPuppet != null) Destroy(currentPuppet);
@@ -54,6 +56,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
             currentPuppet.transform.localPosition = Vector3.zero;
             currentPuppet.transform.localRotation = Quaternion.identity;
             currentPuppet.transform.localScale = Vector3.one;
+
         }
         else
         {

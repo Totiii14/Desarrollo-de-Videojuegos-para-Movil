@@ -145,7 +145,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 34234276}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!20 &34234278
 Camera:
   m_ObjectHideFlags: 0
@@ -597,7 +597,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlappyBirdController
   visualPivot: {fileID: 595719555}
-  flapImpulse: 2
+  flapImpulse: 4
   maxFallSpeed: -12
   birdRigidbody: {fileID: 764405223}
   pipeSpawner: {fileID: 1058276096}

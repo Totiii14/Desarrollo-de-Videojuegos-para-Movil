@@ -105,7 +105,6 @@ public class MinigameManager : MonoBehaviour
         activeController.Initialize(initData);
         activeController.StartMinigame();
 
-
         isBusy = false;
     }
 
