@@ -15,11 +15,23 @@ public class CreatureSelectorController : MonoBehaviour
 
     int activeIndex = -1;
 
+    public int ActiveIndex => activeIndex;
+
     void Start()
     {
         previousButton.onClick.AddListener(() => Move(-1));
         nextButton.onClick.AddListener(() => Move(1));
-        SelectFirstUnlocked();
+
+        if (activeIndex < 0)
+            SelectFirstUnlocked();
+    }
+
+    public void SelectIndex(int index)
+    {
+        if (index >= 0 && index < collection.Count && collection.IsUnlocked(index))
+            Select(index);
+        else
+            SelectFirstUnlocked();
     }
 
     void OnDisable()
@@ -64,7 +76,7 @@ public class CreatureSelectorController : MonoBehaviour
         nameLabel.text = collection.GetName(index);
     }
 
-    void SaveActiveState()
+    public void SaveActiveState()
     {
         if (activeIndex >= 0)
             collection.SetState(activeIndex, creature.CaptureState());

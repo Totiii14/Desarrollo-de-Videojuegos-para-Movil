@@ -24,11 +24,43 @@ public class CreatureCollectionManager : MonoBehaviour
 
         if (allSpecies.Length > 0)
             unlocked[0] = true;
+
+        ValidateSpecies();
+    }
+
+    void ValidateSpecies()
+    {
+        for (int i = 0; i < allSpecies.Length; i++)
+        {
+            if (allSpecies[i] == null)
+            {
+                Debug.LogWarning($"CreatureCollectionManager: hay un slot vacio en All Species (indice {i}), se ignora.", this);
+                continue;
+            }
+
+            for (int j = i + 1; j < allSpecies.Length; j++)
+            {
+                if (allSpecies[j] != null && allSpecies[j].speciesName == allSpecies[i].speciesName)
+                {
+                    Debug.LogWarning($"CreatureCollectionManager: hay dos especies con el mismo nombre '{allSpecies[i].speciesName}' en All Species - el guardado no las va a poder distinguir.", this);
+                }
+            }
+        }
     }
 
     public int Count => allSpecies.Length;
     public CreatureSpecies GetSpecies(int index) => allSpecies[index];
-    public string GetName(int index) => allSpecies[index].speciesName;
+    public string GetName(int index) => allSpecies[index] != null ? allSpecies[index].speciesName : "???";
+
+    public int IndexOfSpecies(string speciesName)
+    {
+        for (int i = 0; i < allSpecies.Length; i++)
+        {
+            if (allSpecies[i] != null && allSpecies[i].speciesName == speciesName)
+                return i;
+        }
+        return -1;
+    }
 
     public bool IsUnlocked(int index)
     {
@@ -46,6 +78,13 @@ public class CreatureCollectionManager : MonoBehaviour
     {
         EnsureInitialized();
         states[index] = state;
+    }
+
+    public void SetUnlocked(int index, bool value)
+    {
+        EnsureInitialized();
+        unlocked[index] = value;
+        OnCollectionChanged?.Invoke();
     }
 
     public bool TryUnlockNext()

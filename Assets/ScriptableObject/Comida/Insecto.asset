@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: Insecto
   m_EditorClassIdentifier: Assembly-CSharp::FoodType
   foodName: Insecto
+  price: 100

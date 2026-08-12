@@ -24,9 +24,6 @@ public class CollectionUIController : MonoBehaviour
     {
         int count = Mathf.Min(slotLabels.Length, collection.Count);
         for (int i = 0; i < count; i++)
-        {
-            if (slotLabels[i] == null) continue;
-            slotLabels[i].text = collection.IsUnlocked(i) ? collection.GetName(i) : "???";
-        }
+            UIUtils.SetText(slotLabels[i], collection.IsUnlocked(i) ? collection.GetName(i) : "???");
     }
 }

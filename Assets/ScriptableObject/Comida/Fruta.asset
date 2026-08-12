@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: Fruta
   m_EditorClassIdentifier: Assembly-CSharp::FoodType
   foodName: Fruta
+  price: 25

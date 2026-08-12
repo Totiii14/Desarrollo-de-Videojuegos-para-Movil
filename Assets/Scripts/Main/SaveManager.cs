@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public class SaveManager : MonoBehaviour
+{
+    [Header("Referencias")]
+    [SerializeField] private CreatureCollectionManager collection;
+    [SerializeField] private CreatureSelectorController selector;
+    [SerializeField] private EconomyManager economy;
+    [SerializeField] private FoodInventoryManager inventory;
+
+    string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+
+    void Awake()
+    {
+        Load();
+    }
+
+    void OnApplicationQuit() => Save();
+
+    void OnApplicationPause(bool paused)
+    {
+        if (paused) Save();
+    }
+
+    public void Save()
+    {
+        selector.SaveActiveState();
+
+        var data = new GameSaveData
+        {
+            money = economy.Money,
+            activeSpeciesName = selector.ActiveIndex >= 0 ? collection.GetName(selector.ActiveIndex) : ""
+        };
+
+        for (int i = 0; i < collection.Count; i++)
+        {
+            if (collection.GetSpecies(i) == null) continue;
+
+            CreatureSaveState state = collection.GetState(i);
+            data.creatures.Add(new CreatureEntrySave
+            {
+                speciesName = collection.GetName(i),
+                unlocked = collection.IsUnlocked(i),
+                hunger = state.hunger,
+                energy = state.energy,
+                affinity = state.affinity,
+                isSleeping = state.isSleeping,
+                level = state.level,
+                xp = state.xp
+            });
+        }
+
+        foreach (FoodType food in inventory.KnownFoodTypes)
+        {
+            if (food == null) continue;
+
+            data.foodStacks.Add(new FoodStackSave
+            {
+                foodName = food.foodName,
+                count = inventory.GetCount(food)
+            });
+        }
+
+        File.WriteAllText(SavePath, JsonUtility.ToJson(data));
+    }
+
+    public void Load()
+    {
+        if (!File.Exists(SavePath)) return;
+
+        GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
+
+        economy.SetMoney(data.money);
+
+        foreach (CreatureEntrySave entry in data.creatures)
+        {
+            int index = collection.IndexOfSpecies(entry.speciesName);
+            if (index < 0) continue;
+
+            collection.SetUnlocked(index, entry.unlocked);
+            collection.SetState(index, new CreatureSaveState
+            {
+                hunger = entry.hunger,
+                energy = entry.energy,
+                affinity = entry.affinity,
+                isSleeping = entry.isSleeping,
+                level = entry.level,
+                xp = entry.xp
+            });
+        }
+
+        foreach (FoodStackSave stack in data.foodStacks)
+        {
+            FoodType food = inventory.FindByName(stack.foodName);
+            if (food != null)
+                inventory.SetCount(food, stack.count);
+        }
+
+        selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
+    }
+}
+
+[Serializable]
+public class GameSaveData
+{
+    public int money;
+    public string activeSpeciesName;
+    public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
+    public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
+}
+
+[Serializable]
+public class CreatureEntrySave
+{
+    public string speciesName;
+    public bool unlocked;
+    public float hunger;
+    public float energy;
+    public float affinity;
+    public bool isSleeping;
+    public int level;
+    public float xp;
+}
+
+[Serializable]
+public class FoodStackSave
+{
+    public string foodName;
+    public int count;
+}

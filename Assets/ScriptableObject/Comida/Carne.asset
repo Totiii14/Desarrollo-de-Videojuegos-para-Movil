@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: Carne
   m_EditorClassIdentifier: Assembly-CSharp::FoodType
   foodName: Carne
+  price: 50
