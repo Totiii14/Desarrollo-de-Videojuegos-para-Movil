@@ -44,6 +44,11 @@
             "globalId": "GlobalObjectId_V1-2-00000000000000000000000000000000-1492345461384344456-0",
             "source": "builtin",
             "value": "d_Mesh Icon"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-99c9720ab356a0642a771bea13969a05-558627366-0",
+            "source": "builtin",
+            "value": "d_RectTransform Icon"
         }
     ]
 }
