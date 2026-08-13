@@ -6,10 +6,12 @@ public class PipeController : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 3f;
     [SerializeField] private Rigidbody2D pipeRigidbody;
+    [SerializeField] private GameObject coinObject;
 
     IObjectPool<PipeController> ownerPool;
     FlappyBirdController scoringTarget;
     bool hasScored;
+    const float MaxWorldXToDespawn = -15f; // Límite de seguridad absoluto en el eje X
 
     public void Configure(IObjectPool<PipeController> pool, FlappyBirdController target)
     {
@@ -17,9 +19,13 @@ public class PipeController : MonoBehaviour
         scoringTarget = target;
         hasScored = false;
 
-        // Se asegura de reactivar la física si venía de un estado "Congelado" anterior
         pipeRigidbody.simulated = true;
         pipeRigidbody.linearVelocity = Vector2.left * moveSpeed;
+    }
+
+    public void ToggleCoin(bool active)
+    {
+        if (coinObject != null) coinObject.SetActive(active);
     }
 
     void Awake()
@@ -27,16 +33,24 @@ public class PipeController : MonoBehaviour
         if (pipeRigidbody == null) pipeRigidbody = GetComponent<Rigidbody2D>();
     }
 
+    void Update()
+    {
+        // Fallback de seguridad: Si por alguna razón pasa la zona de despawn, se recicla solo
+        if (transform.position.x < MaxWorldXToDespawn && ownerPool != null)
+        {
+            ownerPool.Release(this);
+        }
+    }
+
     void OnDisable()
     {
         if (pipeRigidbody != null) pipeRigidbody.linearVelocity = Vector2.zero;
     }
 
-    /// <summary>Llamado por el Spawner al terminar el juego para evitar que el tubo siga avanzando.</summary>
     public void Freeze()
     {
         pipeRigidbody.linearVelocity = Vector2.zero;
-        pipeRigidbody.simulated = false; // Apaga colisiones y físicas
+        pipeRigidbody.simulated = false;
     }
 
     void OnTriggerEnter2D(Collider2D other)

@@ -4,6 +4,7 @@ public class Creature : MonoBehaviour
 {
     [Header("Especie")]
     [SerializeField] private CreatureSpecies species;
+    public CreatureSpecies Species => species;
 
     [Header("Stats (0-100)")]
     [Range(0, 100)] public float hunger = 80f;
@@ -98,6 +99,19 @@ public class Creature : MonoBehaviour
         if (hungerGain > 0f)
             AddXp(XpPerFeed);
     }
+
+
+
+    public void RewardFromMinigame(float energyCost, float affinityGain, float xpGain)
+    {
+        energy = Mathf.Clamp(energy - energyCost, 0f, 100f);
+        affinity = Mathf.Clamp(affinity + affinityGain, 0f, 100f);
+        AddXp(xpGain);
+    }
+
+
+
+
 
     public void Play()
     {

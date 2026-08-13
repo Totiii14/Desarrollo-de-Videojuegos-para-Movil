@@ -16,27 +16,28 @@ public class PipeSpawner : MonoBehaviour
     [SerializeField] private float verticalRange = 2f;
     [SerializeField] private FlappyBirdController birdController;
 
+    [Header("Configuración de Monedas (Coleccionables)")]
+    [Range(0f, 1f)]
+    [SerializeField] private float coinSpawnChance = 0.6f; // Probabilidad del 60% de que aparezca moneda
+
     IObjectPool<PipeController> pool;
     Coroutine spawnRoutine;
-
-    // Lista para rastrear tubos activos en pantalla
     readonly List<PipeController> activePipes = new List<PipeController>(12);
 
     void Awake()
     {
         pool = new ObjectPool<PipeController>(
-            createFunc: CreatePipe,
-            actionOnGet: OnGetPipe,
-            actionOnRelease: OnReleasePipe,
-            actionOnDestroy: OnDestroyPipe,
-            collectionCheck: false,
-            defaultCapacity: defaultPoolCapacity,
-            maxSize: maxPoolSize);
+                    createFunc: CreatePipe,
+                    actionOnGet: OnGetPipe,
+                    actionOnRelease: OnReleasePipe,
+                    actionOnDestroy: OnDestroyPipe,
+                    collectionCheck: false,
+                    defaultCapacity: defaultPoolCapacity,
+                    maxSize: maxPoolSize);
     }
 
     PipeController CreatePipe()
     {
-        // Garantiza que la instancia nazca dentro de la jerarquía de ESTA escena aditiva
         PipeController pipe = Instantiate(pipePrefab, transform);
         pipe.gameObject.SetActive(false);
         return pipe;
@@ -44,14 +45,20 @@ public class PipeSpawner : MonoBehaviour
 
     void OnGetPipe(PipeController pipe)
     {
+        // BLINDAJE DEFENSIVO ANTE REFERENCIAS DESTRUIDAS POR DESCARGA DE ESCENA
+        if (pipe == null || pipe.gameObject == null) return;
+
         pipe.gameObject.SetActive(true);
         activePipes.Add(pipe);
     }
 
     void OnReleasePipe(PipeController pipe)
     {
-        activePipes.Remove(pipe);
-        pipe.gameObject.SetActive(false);
+        if (pipe != null && pipe.gameObject != null)
+        {
+            activePipes.Remove(pipe);
+            pipe.gameObject.SetActive(false);
+        }
     }
 
     void OnDestroyPipe(PipeController pipe)
@@ -61,7 +68,7 @@ public class PipeSpawner : MonoBehaviour
 
     public void BeginSpawning()
     {
-        ClearAllActivePipes(); // Limpieza preventiva antes de arrancar
+        ClearAllActivePipes();
         if (spawnRoutine != null) StopCoroutine(spawnRoutine);
         spawnRoutine = StartCoroutine(SpawnRoutine());
     }
@@ -74,16 +81,12 @@ public class PipeSpawner : MonoBehaviour
             spawnRoutine = null;
         }
 
-        // Congela los tubos en pantalla al frame de la muerte
         for (int i = 0; i < activePipes.Count; i++)
         {
             if (activePipes[i] != null) activePipes[i].Freeze();
         }
     }
 
-    /// <summary>
-    /// Recicla todos los tubos vivos devolviéndolos al ObjectPool
-    /// </summary>
     public void ClearAllActivePipes()
     {
         for (int i = activePipes.Count - 1; i >= 0; i--)
@@ -109,6 +112,7 @@ public class PipeSpawner : MonoBehaviour
     void SpawnPipe()
     {
         PipeController pipe = pool.Get();
+        if (pipe == null) return;
 
         float yOffset = Random.Range(-verticalRange, verticalRange);
         Vector3 position = spawnPoint != null ? spawnPoint.position : transform.position;
@@ -116,5 +120,9 @@ public class PipeSpawner : MonoBehaviour
 
         pipe.transform.SetPositionAndRotation(position, Quaternion.identity);
         pipe.Configure(pool, birdController);
+
+        // LÓGICA MODULAR DE APARICIÓN ALEATORIA DE MONEDAS
+        bool shouldSpawnCoin = Random.value <= coinSpawnChance;
+        pipe.ToggleCoin(shouldSpawnCoin);
     }
 }

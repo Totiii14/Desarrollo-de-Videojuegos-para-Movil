@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using DG.Tweening;
 
 public class CreatureUIController : MonoBehaviour
 {
@@ -14,7 +15,7 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private Slider energySlider;
     [SerializeField] private Slider affinitySlider;
 
-    [Header("UI - Comida (Food Types[i] corresponde a Feed Buttons[i], tiene que tener mismo indice)")]
+    [Header("UI - Comida")]
     [SerializeField] private FoodType[] foodTypes;
     [SerializeField] private Button[] feedButtons;
     [SerializeField] private TMP_Text feedFeedbackText;
@@ -26,37 +27,90 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private Button playButton;
     [SerializeField] private Button sleepButton;
 
-    [Header("UI - Nivel (opcional)")]
+    [Header("UI - Nivel")]
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private Slider xpSlider;
 
     [Header("Animación de barras")]
-    [SerializeField] private float sliderMoveSpeedPerSecond = 0.6f;
+    [SerializeField] private float sliderAnimationDuration = 0.4f;
 
     void Start()
     {
         int foodButtonCount = Mathf.Min(foodTypes.Length, feedButtons.Length);
         for (int i = 0; i < foodButtonCount; i++)
         {
-            FoodType food = foodTypes[i];
-            feedButtons[i].onClick.AddListener(() => OnFeed(food));
+            int index = i; // Copia local para evitar problemas con closures
+            feedButtons[index].onClick.AddListener(() => OnFeed(foodTypes[index]));
         }
 
-        playButton.onClick.AddListener(creature.Play);
-        sleepButton.onClick.AddListener(creature.Sleep);
+        playButton.onClick.AddListener(OnPlayPressed);
+        sleepButton.onClick.AddListener(OnSleepPressed);
+
+        RefreshAllBars(true); // Inicialización instantánea
     }
 
     void OnFeed(FoodType food)
     {
+        if (inventory == null)
+        {
+            Debug.LogError("[CreatureUIController] Falta asignar la referencia de 'inventory' en el Inspector.", this);
+            SetFeedFeedback("Error interno: Inventario no vinculado.");
+            return;
+        }
+
         if (inventory.TryConsume(food))
         {
             creature.Feed(food);
             SetFeedFeedback("");
+            RefreshAllBars(false);
         }
         else
         {
             SetFeedFeedback("No tenes esa comida, comprala en la Tienda.");
+            if (feedFeedbackText != null) feedFeedbackText.transform.DOShakePosition(0.3f, 10f);
         }
+    }
+
+    void OnPlayPressed()
+    {
+        creature.Play();
+        RefreshAllBars(false);
+    }
+
+    void OnSleepPressed()
+    {
+        creature.Sleep();
+        RefreshAllBars(false);
+    }
+
+    /// <summary>
+    /// Anima suavemente los sliders con DOTween sin necesidad de un Update().
+    /// </summary>
+    public void RefreshAllBars(bool instant)
+    {
+        if (creature == null) return;
+
+        float targetHunger = creature.hunger / 100f;
+        float targetEnergy = creature.energy / 100f;
+        float targetAffinity = creature.affinity / 100f;
+        float targetXp = creature.XpToNextLevel > 0 ? creature.Xp / creature.XpToNextLevel : 0f;
+
+        if (instant)
+        {
+            if (hungerSlider != null) hungerSlider.value = targetHunger;
+            if (energySlider != null) energySlider.value = targetEnergy;
+            if (affinitySlider != null) affinitySlider.value = targetAffinity;
+            if (xpSlider != null) xpSlider.value = targetXp;
+        }
+        else
+        {
+            if (hungerSlider != null) hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutCubic);
+            if (energySlider != null) energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutCubic);
+            if (affinitySlider != null) affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutCubic);
+            if (xpSlider != null) xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutCubic);
+        }
+
+        UIUtils.SetText(levelLabel, "Nv. " + creature.Level);
     }
 
     void SetFeedFeedback(string message)
@@ -78,14 +132,12 @@ public class CreatureUIController : MonoBehaviour
         feedFeedbackText.text = "";
     }
 
-    void Update()
+    void OnDisable()
     {
-        float step = sliderMoveSpeedPerSecond * Time.deltaTime;
-        hungerSlider.value = Mathf.MoveTowards(hungerSlider.value, creature.hunger / 100f, step);
-        energySlider.value = Mathf.MoveTowards(energySlider.value, creature.energy / 100f, step);
-        affinitySlider.value = Mathf.MoveTowards(affinitySlider.value, creature.affinity / 100f, step);
-
-        UIUtils.SetText(levelLabel, "Nv. " + creature.Level);
-        if (xpSlider != null) xpSlider.value = creature.Xp / creature.XpToNextLevel;
+        // Blindaje estricto de DOTween en UI
+        if (hungerSlider != null) hungerSlider.DOKill();
+        if (energySlider != null) energySlider.DOKill();
+        if (affinitySlider != null) affinitySlider.DOKill();
+        if (xpSlider != null) xpSlider.DOKill();
     }
 }

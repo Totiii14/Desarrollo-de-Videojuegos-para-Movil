@@ -15,6 +15,10 @@ public class MinigameData : ScriptableObject
     [Header("Configuración Base")]
     [SerializeField] private bool defaultUnlockedState = true;
 
+    [Header("Requerimiento Visual")]
+    [Tooltip("Define qué perfil visual de la mascota requiere este minijuego.")]
+    [SerializeField] private PuppetViewProfile requiredPuppetProfile = PuppetViewProfile.SideView;
+
     int cachedHash;
     bool isHashCached;
 
@@ -23,6 +27,8 @@ public class MinigameData : ScriptableObject
     public Sprite Icon => icon;
     public string GameplaySceneName => gameplaySceneName;
     public bool DefaultUnlockedState => defaultUnlockedState;
+    public PuppetViewProfile RequiredPuppetProfile => requiredPuppetProfile;
+
 
     public int MinigameIDHash
     {

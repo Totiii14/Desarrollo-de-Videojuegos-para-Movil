@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Toti
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Toti
-  minigamePuppetPrefab: {fileID: 8506227362310560903, guid: 84d7d713ab1a61941b617101b79d444a, type: 3}
+  minigamePuppets:
+  - profile: 0
+    puppetPrefab: {fileID: 8506227362310560903, guid: bd92a720bcedaf141b32ef1604778afc, type: 3}
   hungerDecayPerSecond: 0.5
   energyDecayPerSecond: 0.3
   energyRegenPerSecondWhileSleeping: 8

@@ -533,9 +533,10 @@ GameObject:
   - component: {fileID: 764405223}
   - component: {fileID: 764405225}
   - component: {fileID: 764405224}
+  - component: {fileID: 764405226}
   m_Layer: 0
   m_Name: Bird
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -597,6 +598,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlappyBirdController
   visualPivot: {fileID: 595719555}
+  puppetRotator: {fileID: 764405226}
   flapImpulse: 4
   maxFallSpeed: -12
   birdRigidbody: {fileID: 764405223}
@@ -636,7 +638,24 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.3}
-  m_Radius: 5.7
+  m_Radius: 9
+--- !u!114 &764405226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 764405221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2205cbca4dfa6488b94b8960d20bf0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuppetRotator2D
+  targetRigidbody: {fileID: 764405223}
+  targetVisualTransform: {fileID: 595719555}
+  upRotationAngle: 8
+  downRotationAngle: -8
+  duration: 0.3
 --- !u!1 &906233026
 GameObject:
   m_ObjectHideFlags: 0
@@ -774,11 +793,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PipeSpawner
   pipePrefab: {fileID: 5954065161032206756, guid: ea81b62f05255d245b81f2cfe702e0e6, type: 3}
   defaultPoolCapacity: 6
-  maxPoolSize: 12
+  maxPoolSize: 50
   spawnPoint: {fileID: 1058276095}
-  spawnInterval: 1.6
-  verticalRange: 2
+  spawnInterval: 2.5
+  verticalRange: 2.2
   birdController: {fileID: 764405224}
+  coinSpawnChance: 0.4
 --- !u!1 &1304769162
 GameObject:
   m_ObjectHideFlags: 8

@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using DG.Tweening;
 
 public class ShopUIController : MonoBehaviour
 {
@@ -22,25 +23,30 @@ public class ShopUIController : MonoBehaviour
 
     Coroutine clearResultCoroutine;
 
-    void OnEnable()
+    void Awake()
     {
+        // Enlazar listeners UNA sola vez en Awake para evitar alocaciones de lambdas
         int count = Mathf.Min(foodTypes.Length, buyButtons.Length);
         for (int i = 0; i < count; i++)
         {
             int index = i;
-            buyButtons[index].onClick.RemoveAllListeners();
             buyButtons[index].onClick.AddListener(() => Buy(index));
         }
+    }
 
+    void OnEnable()
+    {
         Refresh();
-        inventory.OnInventoryChanged += Refresh;
-        economy.OnMoneyChanged += Refresh;
+        if (inventory != null) inventory.OnInventoryChanged += Refresh;
+        if (economy != null) economy.OnMoneyChanged += Refresh;
     }
 
     void OnDisable()
     {
-        inventory.OnInventoryChanged -= Refresh;
-        economy.OnMoneyChanged -= Refresh;
+        if (inventory != null) inventory.OnInventoryChanged -= Refresh;
+        if (economy != null) economy.OnMoneyChanged -= Refresh;
+
+        if (resultText != null) resultText.transform.DOKill();
     }
 
     void Buy(int index)
@@ -52,10 +58,19 @@ public class ShopUIController : MonoBehaviour
         {
             inventory.Add(food, 1);
             SetResultText("");
+
+            // Juice: Animación de "Inflado/Punch" en la cantidad comprada
+            if (index < ownedLabels.Length && ownedLabels[index] != null)
+            {
+                ownedLabels[index].transform.DOKill();
+                ownedLabels[index].transform.localScale = Vector3.one;
+                ownedLabels[index].transform.DOPunchScale(Vector3.one * 0.3f, 0.2f, 1);
+            }
         }
         else
         {
             SetResultText("No te alcanza la plata.");
+            if (resultText != null) resultText.transform.DOShakePosition(0.3f, 10f);
         }
     }
 

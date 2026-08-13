@@ -10,11 +10,21 @@ public struct FoodPreference
     public FoodPreferenceLevel preference;
 }
 
+[Serializable]
+public struct SpeciesPuppetEntry
+{
+    public PuppetViewProfile profile;
+    public GameObject puppetPrefab;
+}
+
+
 [CreateAssetMenu(fileName = "NewCreatureSpecies", menuName = "Criaturas/Especie")]
 public class CreatureSpecies : ScriptableObject
 {
     public string speciesName = "Placeholder";
-    public GameObject minigamePuppetPrefab;
+
+    [Header("Puppets para Minijuegos")]
+    [SerializeField] private SpeciesPuppetEntry[] minigamePuppets;
 
     [Header("Decaimiento por segundo")]
     public float hungerDecayPerSecond = 0.5f;
@@ -35,5 +45,24 @@ public class CreatureSpecies : ScriptableObject
                 return pref.preference;
         }
         return FoodPreferenceLevel.Neutral;
+    }
+
+
+
+    /// <summary>
+    /// Busca el prefab de marioneta correspondiente al perfil solicitado.
+    /// Si no existe, realiza un fallback al primer elemento de la lista.
+    /// </summary>
+    public GameObject GetPuppetPrefab(PuppetViewProfile profile)
+    {
+        if (minigamePuppets == null || minigamePuppets.Length == 0) return null;
+
+        for (int i = 0; i < minigamePuppets.Length; i++)
+        {
+            if (minigamePuppets[i].profile == profile)
+                return minigamePuppets[i].puppetPrefab;
+        }
+
+        return minigamePuppets[0].puppetPrefab;
     }
 }

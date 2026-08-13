@@ -2,11 +2,13 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class FlappyBirdController : MonoBehaviour, IMinigameController
+[RequireComponent(typeof(Rigidbody2D))]
+public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollectibleCollector
 {
     public event Action<MinigameResult> OnMinigameCompleted;
 
-    [SerializeField] private Transform visualPivot; // Un GameObject vacío hijo del Rigidbody
+    [SerializeField] private Transform visualPivot;
+    [SerializeField] private PuppetRotator2D puppetRotator;
     private GameObject currentPuppet;
 
     [Header("Configuración de vuelo")]
@@ -19,9 +21,10 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
 
     string minigameID;
     int score;
+    int coinsCollected; // NUEVO
     float startTime;
     bool isRunning;
-    bool wantsToFlap; // Bandera de sincronización Input-Físicas
+    bool wantsToFlap;
 
     void Awake()
     {
@@ -29,15 +32,13 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
 
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
-        else
-            Debug.LogError("[FlappyBirdController] No se encontró MinigameManager.Instance al registrar.");
     }
 
     public void Initialize(MinigameInitData data)
     {
-
         minigameID = data.MinigameID;
         score = 0;
+        coinsCollected = 0; // Reseteo
         isRunning = false;
         wantsToFlap = false;
 
@@ -45,22 +46,18 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
         birdRigidbody.angularVelocity = 0f;
         birdRigidbody.simulated = true;
 
+        if (puppetRotator != null) puppetRotator.ResetRotation();
+
+        // Instanciación de Marioneta Visual
         if (data.VisualPuppetPrefab != null)
         {
-            Debug.Log(data.VisualPuppetPrefab.name);
             Transform targetPivot = visualPivot != null ? visualPivot : transform;
-
             if (currentPuppet != null) Destroy(currentPuppet);
 
             currentPuppet = Instantiate(data.VisualPuppetPrefab, targetPivot);
             currentPuppet.transform.localPosition = Vector3.zero;
             currentPuppet.transform.localRotation = Quaternion.identity;
             currentPuppet.transform.localScale = Vector3.one;
-
-        }
-        else
-        {
-            Debug.LogWarning("[FlappyBirdController] Se recibió VisualPuppetPrefab nulo. Verifica que la especie tenga asignado el prefab.");
         }
     }
 
@@ -75,21 +72,19 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
     {
         isRunning = false;
         if (pipeSpawner != null) pipeSpawner.StopSpawningAndFreeze();
-        birdRigidbody.simulated = false; // Congela al pájaro instantáneamente
+        birdRigidbody.simulated = false;
     }
 
     void Update()
     {
         if (!isRunning) return;
 
-        // Lectura de Input unificada (Mouse y Touch) optimizada para el New Input System
         if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
         {
             wantsToFlap = true;
         }
     }
 
-    // La modificación de velocidades SIEMPRE se hace en FixedUpdate.
     void FixedUpdate()
     {
         if (!isRunning) return;
@@ -116,6 +111,13 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
         score += amount;
     }
 
+    // IMPLEMENTACIÓN DE ICollectibleCollector
+    public void CollectCoin(int amount)
+    {
+        if (!isRunning) return;
+        coinsCollected += amount;
+    }
+
     void OnCollisionEnter2D(Collision2D collision) => HandleDeath();
 
     void OnTriggerEnter2D(Collider2D other)
@@ -126,10 +128,12 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController
     void HandleDeath()
     {
         if (!isRunning) return;
-        EndMinigame(); // Ejecuta el frenado físico del mundo ANTES de disparar el evento.
+        EndMinigame();
 
         float duration = Time.time - startTime;
-        MinigameResult result = new MinigameResult(minigameID, score, duration, score > 0);
+
+        // Enviamos el resultado con Score Y Monedas Recolectadas
+        MinigameResult result = new MinigameResult(minigameID, score, coinsCollected, duration, score > 0);
         OnMinigameCompleted?.Invoke(result);
     }
 }

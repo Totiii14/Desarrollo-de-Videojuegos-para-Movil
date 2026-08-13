@@ -110,6 +110,10 @@ public class GameSaveData
     public string activeSpeciesName;
     public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
     public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
+
+    // COSMETICOS
+    public List<string> ownedCosmeticIDs = new List<string>();
+    public List<string> equippedCosmeticIDs = new List<string>();
 }
 
 [Serializable]
