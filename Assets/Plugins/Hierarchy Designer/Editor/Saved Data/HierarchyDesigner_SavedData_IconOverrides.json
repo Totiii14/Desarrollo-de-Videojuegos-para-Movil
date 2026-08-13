@@ -49,6 +49,16 @@
             "globalId": "GlobalObjectId_V1-2-99c9720ab356a0642a771bea13969a05-558627366-0",
             "source": "builtin",
             "value": "d_RectTransform Icon"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-1a39d2550d6527d48aa9e4d3f83d690c-1233427114-0",
+            "source": "builtin",
+            "value": "d_Button Icon"
+        },
+        {
+            "globalId": "GlobalObjectId_V1-2-1a39d2550d6527d48aa9e4d3f83d690c-1092529613-0",
+            "source": "builtin",
+            "value": "d_Button Icon"
         }
     ]
 }

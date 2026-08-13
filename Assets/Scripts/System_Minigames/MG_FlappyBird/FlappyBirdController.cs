@@ -25,6 +25,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     float startTime;
     bool isRunning;
     bool wantsToFlap;
+    private bool tapRequested;
 
     void Awake()
     {
@@ -32,6 +33,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
+
     }
 
     public void Initialize(MinigameInitData data)
@@ -66,6 +68,8 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         isRunning = true;
         startTime = Time.time;
         if (pipeSpawner != null) pipeSpawner.BeginSpawning();
+
+        tapRequested = false;
     }
 
     public void EndMinigame()
@@ -75,15 +79,32 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         birdRigidbody.simulated = false;
     }
 
+
+
+
+
+
+
+
     void Update()
     {
         if (!isRunning) return;
 
+        // Capturamos cualquier presión ocurrida en este frame, sin importar cuántas veces se pulse
         if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
         {
-            wantsToFlap = true;
+            tapRequested = true;
+        }
+
+        // Fallback robusto para teclado por si se usa Spacebar en PC
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            tapRequested = true;
         }
     }
+
+
+
 
     void FixedUpdate()
     {
@@ -91,10 +112,12 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
         Vector2 currentVelocity = birdRigidbody.linearVelocity;
 
-        if (wantsToFlap)
+        // Si hubo al menos un toque registrado en el ciclo físico anterior, aleteamos
+        if (tapRequested || wantsToFlap)
         {
             currentVelocity.y = flapImpulse;
-            wantsToFlap = false;
+            tapRequested = false;   // Consumimos el tap
+            wantsToFlap = false;    // Limpiamos la bandera auxiliar
         }
 
         if (currentVelocity.y < maxFallSpeed)
@@ -104,6 +127,12 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
         birdRigidbody.linearVelocity = currentVelocity;
     }
+
+
+
+
+
+
 
     public void AddScore(int amount)
     {

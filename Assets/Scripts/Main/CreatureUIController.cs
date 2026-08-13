@@ -31,22 +31,27 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private Slider xpSlider;
 
-    [Header("Animación de barras")]
+    [Header("Animación de barras y Sincronización")]
     [SerializeField] private float sliderAnimationDuration = 0.4f;
+    [Tooltip("Cada cuánto tiempo (en segundos) la UI lee el estado interno de la criatura y actualiza las barras pasivas.")]
+    [SerializeField] private float refreshInterval = 1f;
 
     void Start()
     {
         int foodButtonCount = Mathf.Min(foodTypes.Length, feedButtons.Length);
         for (int i = 0; i < foodButtonCount; i++)
         {
-            int index = i; // Copia local para evitar problemas con closures
+            int index = i;
             feedButtons[index].onClick.AddListener(() => OnFeed(foodTypes[index]));
         }
 
-        playButton.onClick.AddListener(OnPlayPressed);
-        sleepButton.onClick.AddListener(OnSleepPressed);
+        if (playButton != null) playButton.onClick.AddListener(OnPlayPressed);
+        if (sleepButton != null) sleepButton.onClick.AddListener(OnSleepPressed);
 
         RefreshAllBars(true); // Inicialización instantánea
+
+        // Iniciamos el bucle de sincronización pasiva por intervalos (Eficiente y sin sobrecargar el Update)
+        StartCoroutine(PassiveUIRefreshRoutine());
     }
 
     void OnFeed(FoodType food)
@@ -84,7 +89,20 @@ public class CreatureUIController : MonoBehaviour
     }
 
     /// <summary>
-    /// Anima suavemente los sliders con DOTween sin necesidad de un Update().
+    /// Corrutina que refresca las barras pasivamente cada X segundos, evitando el costo de un Update de alta frecuencia.
+    /// </summary>
+    IEnumerator PassiveUIRefreshRoutine()
+    {
+        WaitForSeconds wait = new WaitForSeconds(refreshInterval);
+        while (true)
+        {
+            yield return wait;
+            RefreshAllBars(false); // Refresca de forma fluida con DOTween a medida que decaen las stats
+        }
+    }
+
+    /// <summary>
+    /// Anima suavemente los sliders con DOTween.
     /// </summary>
     public void RefreshAllBars(bool instant)
     {
@@ -104,10 +122,18 @@ public class CreatureUIController : MonoBehaviour
         }
         else
         {
-            if (hungerSlider != null) hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutCubic);
-            if (energySlider != null) energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutCubic);
-            if (affinitySlider != null) affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutCubic);
-            if (xpSlider != null) xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutCubic);
+            // DOTween actualiza de forma fluida sin saturar el procesador
+            if (hungerSlider != null && !Mathf.Approximately(hungerSlider.value, targetHunger))
+                hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutCubic);
+
+            if (energySlider != null && !Mathf.Approximately(energySlider.value, targetEnergy))
+                energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutCubic);
+
+            if (affinitySlider != null && !Mathf.Approximately(affinitySlider.value, targetAffinity))
+                affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutCubic);
+
+            if (xpSlider != null && !Mathf.Approximately(xpSlider.value, targetXp))
+                xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutCubic);
         }
 
         UIUtils.SetText(levelLabel, "Nv. " + creature.Level);
@@ -134,7 +160,8 @@ public class CreatureUIController : MonoBehaviour
 
     void OnDisable()
     {
-        // Blindaje estricto de DOTween en UI
+        StopAllCoroutines();
+
         if (hungerSlider != null) hungerSlider.DOKill();
         if (energySlider != null) energySlider.DOKill();
         if (affinitySlider != null) affinitySlider.DOKill();

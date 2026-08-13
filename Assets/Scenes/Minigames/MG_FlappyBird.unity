@@ -798,7 +798,7 @@ MonoBehaviour:
   spawnInterval: 2.5
   verticalRange: 2.2
   birdController: {fileID: 764405224}
-  coinSpawnChance: 0.4
+  coinSpawnChance: 0.5
 --- !u!1 &1304769162
 GameObject:
   m_ObjectHideFlags: 8
