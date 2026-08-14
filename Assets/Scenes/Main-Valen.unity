@@ -1433,7 +1433,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _GlowTex:
-        m_Texture: {fileID: 2800000, guid: 7aad8c583ef292e48b06af0d1f2fab97, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1fb2cc24d53820a459be5d54f27bf8bc, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -1480,7 +1480,7 @@ Material:
     - _ColorChangeTolerance2: 0.25
     - _ColorChangeTolerance3: 0.25
     - _ColorRampBlend: 1
-    - _ColorRampLuminosity: 0.15
+    - _ColorRampLuminosity: 0.16
     - _ColorRampOutline: 0
     - _ColorSwapBlend: 1
     - _ColorSwapBlueLuminosity: -1
@@ -1506,7 +1506,7 @@ Material:
     - _GlitchAmount: 2.7
     - _GlitchSize: 0.95
     - _GlitchSpeed: 3.9
-    - _Glow: 4.9
+    - _Glow: 13.3
     - _GlowGlobal: 1
     - _GradBlend: 1
     - _GradBoostX: 0.58
@@ -1532,7 +1532,7 @@ Material:
     - _HologramUnmodAmount: 0
     - _HsvBright: 1
     - _HsvSaturation: 1
-    - _HsvShift: 48
+    - _HsvShift: 0
     - _InnerOutlineAlpha: 0.42
     - _InnerOutlineGlow: 15
     - _InnerOutlineThickness: 2.77
@@ -1544,7 +1544,7 @@ Material:
     - _MotionBlurDist: 0.23
     - _MyDstMode: 10
     - _MySrcMode: 5
-    - _NegativeAmount: 0
+    - _NegativeAmount: 0.322
     - _OffsetUvX: 0
     - _OffsetUvY: 0
     - _OnlyInnerOutline: 0
@@ -1563,9 +1563,9 @@ Material:
     - _OverlayTextureScrollXSpeed: 0.25
     - _OverlayTextureScrollYSpeed: 0
     - _PinchUvAmount: 0
-    - _PixelateSize: 288
+    - _PixelateSize: 313
     - _PosterizeGamma: 4.21
-    - _PosterizeNumColors: 86
+    - _PosterizeNumColors: 77.6
     - _PosterizeOutline: 0
     - _RadialClip: 0
     - _RadialClip2: 0
@@ -1582,7 +1582,7 @@ Material:
     - _ShakeUvX: 1.5
     - _ShakeUvY: 1
     - _ShineGlow: 3.1
-    - _ShineLocation: 0.441
+    - _ShineLocation: 0
     - _ShineRotate: 0
     - _ShineWidth: 0.143
     - _TextureScrollXSpeed: 1
