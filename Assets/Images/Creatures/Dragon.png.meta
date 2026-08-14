@@ -139,12 +139,12 @@ TextureImporter:
       name: Dragon_0
       rect:
         serializedVersion: 2
-        x: 63
+        x: 44
         y: 137
-        width: 1140
+        width: 1172
         height: 1038
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -166,7 +166,7 @@ TextureImporter:
         width: 1140
         height: 1038
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
