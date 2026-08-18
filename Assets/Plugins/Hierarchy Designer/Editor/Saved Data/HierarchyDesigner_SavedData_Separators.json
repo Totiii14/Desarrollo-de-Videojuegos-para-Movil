@@ -360,7 +360,7 @@
                 "m_NumAlphaKeys": 2
             },
             "FontSize": 12,
-            "FontStyle": 0,
+            "FontStyle": 1,
             "TextAnchor": 4,
             "ImageType": 11
         }
