@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90850cd7626d4a64c844430050b4f4d8, type: 3}
   m_Name: MemoryMatch
   m_EditorClassIdentifier: Assembly-CSharp::MinigameData
-  minigameID: memory_match
+  minigameID: MG_MemoryMatch
   displayName: Memory Match
   icon: {fileID: 21300000, guid: d394474e3baec3346b6279d8f9d75be3, type: 3}
   gameplaySceneName: MG_MemoryMatch

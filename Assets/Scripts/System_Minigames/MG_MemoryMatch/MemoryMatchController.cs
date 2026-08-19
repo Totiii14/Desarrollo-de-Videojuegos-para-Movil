@@ -27,6 +27,12 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     [SerializeField] private int pointsPerCoin = 100;
     [SerializeField] private float mismatchDelaySeconds = 0.8f;
 
+    [Header("Tiempo límite")]
+    [SerializeField] private float startingTimeSeconds = 40f;
+    [SerializeField] private float bonusTimeSecondsPerRoundCleared = 12f;
+    [Tooltip("Cuánto más rápido corre el reloj cada vez que sube la dificultad (0.15 = 15% más rápido).")]
+    [SerializeField] private float timeDrainMultiplierIncreasePerStep = 0.15f;
+
     private string minigameID = "memory_match";
     private readonly List<MemoryCardTapHandler> spawnedCards = new List<MemoryCardTapHandler>();
     private MemoryCardTapHandler firstFlipped;
@@ -36,6 +42,8 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     private int roundNumber;
     private int currentPairCount;
     private int matchedPairsThisRound;
+    private float timeRemaining;
+    private float timeDrainMultiplier;
     private bool inputLocked;
     private bool isRunning;
     private float startTime;
@@ -65,8 +73,14 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         comboChain = 0;
         roundNumber = 1;
         currentPairCount = Mathf.Min(startingPairCount, MaxPairsAvailable());
+        timeRemaining = startingTimeSeconds;
+        timeDrainMultiplier = 1f;
 
-        if (hudView != null) hudView.ResetHUD();
+        if (hudView != null)
+        {
+            hudView.ResetHUD();
+            hudView.UpdateTimer(timeRemaining);
+        }
     }
 
     public void StartMinigame()
@@ -86,6 +100,25 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     {
         if (!isRunning) return;
         FinishGame();
+    }
+
+    void Update()
+    {
+        if (!isRunning) return;
+
+        timeRemaining -= Time.deltaTime * timeDrainMultiplier;
+
+        if (timeRemaining <= 0f)
+        {
+            timeRemaining = 0f;
+            if (hudView != null) hudView.UpdateTimer(timeRemaining);
+
+            isRunning = false;
+            FinishGame();
+            return;
+        }
+
+        if (hudView != null) hudView.UpdateTimer(timeRemaining);
     }
 
     int MaxPairsAvailable() => Mathf.Min(maxPairCount, availableCardIcons.Length);
@@ -222,8 +255,14 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     {
         roundNumber++;
 
+        timeRemaining += bonusTimeSecondsPerRoundCleared;
+        if (hudView != null) hudView.UpdateTimer(timeRemaining);
+
         if (roundNumber % roundsPerDifficultyStep == 0)
+        {
             currentPairCount = Mathf.Min(currentPairCount + pairIncreasePerStep, MaxPairsAvailable());
+            timeDrainMultiplier += timeDrainMultiplierIncreasePerStep;
+        }
 
         StartRound();
     }

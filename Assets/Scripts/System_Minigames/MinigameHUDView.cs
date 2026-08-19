@@ -8,6 +8,7 @@ public class MinigameHUDView : MonoBehaviour
     [Header("Textos Principales")]
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text coinsText;
+    [SerializeField] private TMP_Text timerText;
 
     [Header("Combo Feedback (Juice)")]
     [SerializeField] private TMP_Text comboText;
@@ -39,7 +40,16 @@ public class MinigameHUDView : MonoBehaviour
 
         if (scoreText != null) scoreText.text = "0";
         if (coinsText != null) coinsText.text = "0";
+        if (timerText != null) timerText.text = "00:00";
         if (comboGroup != null) comboGroup.alpha = 0f;
+    }
+
+    public void UpdateTimer(float secondsRemaining)
+    {
+        if (timerText == null) return;
+
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(secondsRemaining));
+        timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
     }
 
     public void UpdateScore(int targetScore, bool animate = true)
