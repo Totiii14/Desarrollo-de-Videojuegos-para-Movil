@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 268d74f20c3f5814ab07a9124f2bd77e, type: 3}
-  m_Name: Shape_Square1x1
+  m_Name: Shape_Left_Lx3
   m_EditorClassIdentifier: Assembly-CSharp::BlockShapeData
-  shapeColor: {r: 1, g: 0.4575472, b: 0.4575472, a: 1}
-  cellSprite: {fileID: 0}
+  shapeColor: {r: 1, g: 1, b: 1, a: 1}
+  cellSprite: {fileID: 21300092, guid: 94fa318f45d47a44d84fd60cf87f03be, type: 3}
+  cellMaterial: {fileID: 2100000, guid: 5beeba9912ee48741ae107363ab98ecc, type: 2}
   baseScore: 10
-  shapeMatrix: 00000000000000000000000001000000000000000000000000
+  shapeMatrix: 00000000000000010000000001000001010100000000000000

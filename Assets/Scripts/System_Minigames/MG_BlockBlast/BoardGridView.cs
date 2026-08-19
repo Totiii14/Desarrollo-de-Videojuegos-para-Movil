@@ -60,16 +60,6 @@ public class BoardGridView : MonoBehaviour
         }
     }
 
-    public void ClearPreview()
-    {
-        // Limpia solo las celdas que no están sólidamente ocupadas (simplificado para el ejemplo)
-        // En producción, BoardGridModel le diría exactamente cuáles limpiar.
-        for (int x = 0; x < 8; x++)
-            for (int y = 0; y < 8; y++)
-                if (cells[x, y].GetComponent<SpriteRenderer>().color.a < 1f)
-                    cells[x, y].SetEmpty();
-    }
-
     public void BakeShapeVisuals(BlockShapeData shape, int pivotX, int pivotY)
     {
         var offsets = shape.LocalOffsets;
@@ -95,5 +85,27 @@ public class BoardGridView : MonoBehaviour
         for (int x = 0; x < 8; x++)
             for (int y = 0; y < 8; y++)
                 if (cells[x, y] != null) cells[x, y].SetEmpty();
+    }
+
+
+    public void ClearPreview()
+    {
+        for (int x = 0; x < 8; x++)
+        {
+            for (int y = 0; y < 8; y++)
+            {
+                if (!cells[x, y].IsFilled)
+                {
+                    cells[x, y].SetEmpty();
+                }
+            }
+        }
+    }
+
+    public void KillAllTweens()
+    {
+        for (int x = 0; x < 8; x++)
+            for (int y = 0; y < 8; y++)
+                if (cells[x, y] != null) cells[x, y].KillTweens();
     }
 }

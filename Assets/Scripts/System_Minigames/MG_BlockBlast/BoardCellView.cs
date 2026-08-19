@@ -8,10 +8,11 @@ public class BoardCellView : MonoBehaviour
     private Sprite defaultSprite;
     private Color defaultColor;
 
+    public bool IsFilled { get; private set; } // O(1) Check
+
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        // Cacheamos el sprite azul y el color que le configuraste en el inspector
         defaultSprite = spriteRenderer.sprite;
         defaultColor = spriteRenderer.color;
     }
@@ -21,24 +22,35 @@ public class BoardCellView : MonoBehaviour
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         spriteRenderer.sprite = defaultSprite;
         spriteRenderer.color = defaultColor;
+        IsFilled = false;
     }
 
     public void SetPreview(BlockShapeData shape)
     {
-        if (shape.cellSprite != null) spriteRenderer.sprite = shape.cellSprite;
+        if (shape.cellSprite != null)
+        {
+            spriteRenderer.sprite = shape.cellSprite;
+            //spriteRenderer.material = shape.cellMaterial;
+        }
+
         Color previewColor = shape.shapeColor;
-        previewColor.a = 0.5f; // Semitransparente para preview
+        previewColor.a = 0.5f;
         spriteRenderer.color = previewColor;
+        // No marcamos IsFilled = true porque es solo preview
     }
 
     public void SetFilled(BlockShapeData shape)
     {
-        if (shape.cellSprite != null) spriteRenderer.sprite = shape.cellSprite;
+        if (shape.cellSprite != null) 
+        {
+            spriteRenderer.sprite = shape.cellSprite;
+            //spriteRenderer.material = shape.cellMaterial;
+        }
         Color solidColor = shape.shapeColor;
         solidColor.a = 1f;
         spriteRenderer.color = solidColor;
+        IsFilled = true;
 
-        // Animación Juice al colocar
         transform.DOKill();
         transform.localScale = Vector3.one;
         transform.DOPunchScale(Vector3.one * 0.15f, 0.15f, 1);
@@ -53,4 +65,6 @@ public class BoardCellView : MonoBehaviour
             transform.localScale = Vector3.one;
         });
     }
+
+    public void KillTweens() => transform.DOKill();
 }
