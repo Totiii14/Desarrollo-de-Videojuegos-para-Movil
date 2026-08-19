@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Minigames/MG_BlockBlast.unity
     guid: cb6682dae9e31f841b8df2e250bf76e9
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_MemoryMatch.unity
+    guid: f2b42cd3de925544e8aafecbae1f1561
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
