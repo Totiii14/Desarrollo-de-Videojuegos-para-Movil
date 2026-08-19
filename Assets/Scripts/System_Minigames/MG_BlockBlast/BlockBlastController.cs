@@ -1,7 +1,7 @@
-using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using DG.Tweening;
 
 public class BlockBlastController : MonoBehaviour, IMinigameController
 {
@@ -9,6 +9,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
 
     [Header("Arquitectura Local")]
     [SerializeField] private BoardGridView gridView;
+    [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private BlockDatabase database;
     [SerializeField] private ShapeDragHandler[] deckSlots;
 
@@ -42,11 +43,16 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
             deckSlots[i].OnDragUpdated += HandleShapeHover;
             deckSlots[i].OnDragEnded += HandleShapeDrop;
         }
+
+        if (hudView != null)
+        {
+            hudView.BindQuitAction(AbandonMinigame);
+        }
     }
 
     void Start()
     {
-        // Debug harness para pruebas aisladas sin MinigameManager
+        // Debug harness para pruebas aisladas en el Editor
         if (MinigameManager.Instance == null)
         {
             Initialize(new MinigameInitData("block_blast_debug", 1f, null));
@@ -66,6 +72,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
 
         gridModel.ResetBoard();
         if (gridView != null) gridView.ClearAllVisuals();
+        if (hudView != null) hudView.ResetHUD();
     }
 
     public void StartMinigame()
@@ -73,7 +80,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         isRunning = true;
         startTime = Time.time;
         RefillDeck();
-        Debug.Log("[BlockBlast] Partida iniciada con éxito.");
+        Debug.Log("[BlockBlast] Partida iniciada.");
     }
 
     public void EndMinigame()
@@ -84,6 +91,17 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         {
             if (deckSlots[i] != null) deckSlots[i].transform.DOKill();
         }
+    }
+
+    /// <summary>
+    /// Permite al jugador salir manualmente conservando las recompensas obtenidas hasta el momento.
+    /// </summary>
+    public void AbandonMinigame()
+    {
+        if (!isRunning) return;
+
+        Debug.Log("[BlockBlast] El jugador abandonó voluntariamente la partida.");
+        FinishGame(wasAbandoned: true);
     }
 
     void HandleShapeHover(ShapeDragHandler handler, Vector2 worldPos)
@@ -112,6 +130,9 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         }
     }
 
+
+
+
     void HandleShapeDrop(ShapeDragHandler handler, Vector2 worldPos)
     {
         if (!isRunning || gridView == null) return;
@@ -124,11 +145,14 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         if (gridView.TryGetGridCoordinates(worldPos, out int gridX, out int gridY) &&
             gridModel.CanPlace(handler.CurrentShape, gridX, gridY))
         {
-            // 1. Colocar Pieza
+            // 1. Colocar Pieza en matriz y pintar celdas del tablero
             gridModel.PlaceShape(handler.CurrentShape, gridX, gridY);
             gridView.BakeShapeVisuals(handler.CurrentShape, gridX, gridY);
 
             score += handler.CurrentShape.baseScore;
+
+            // Reciclamos los bloques del slot al PoolManager antes de apagarlo
+            handler.ClearCurrentVisuals();
             handler.gameObject.SetActive(false);
             currentAvailableShapes.Remove(handler.CurrentShape);
 
@@ -142,20 +166,33 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
                 int pointsGained = (linesCleared * 100) * comboChain;
                 score += pointsGained;
                 coinsFromCombos += linesCleared * comboChain;
+
                 gridView.AnimateLineClears(rows, cols);
+                if (hudView != null) hudView.ShowCombo(comboChain);
             }
             else
             {
                 comboChain = 0;
+                if (hudView != null) hudView.ShowCombo(0);
             }
 
-            // 3. Reabastecer si se consumieron las 3 piezas
+            // 3. Actualizar UI
+            if (hudView != null)
+            {
+                hudView.UpdateScore(score);
+                int totalCoinsSoFar = coinsFromCombos + (pointsPerCoin > 0 ? score / pointsPerCoin : 0);
+                hudView.UpdateCoins(totalCoinsSoFar);
+            }
+
+            // 4. Reabastecimiento si se consumieron las piezas
             if (currentAvailableShapes.Count == 0)
             {
                 comboChain = 0;
+                if (hudView != null) hudView.ShowCombo(0);
                 RefillDeck();
             }
 
+            // 5. Comprobar Game Over
             CheckGameOver();
         }
         else
@@ -163,6 +200,11 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
             handler.ReturnToStart();
         }
     }
+
+
+
+
+
 
     void RefillDeck()
     {
@@ -180,22 +222,26 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     {
         if (!gridModel.HasAnyValidMove(currentAvailableShapes))
         {
-            float duration = Time.time - startTime;
-
-            // Conversión: Monedas por score (ej. 100 pts = 1 moneda) + monedas de combos
-            int coinsFromScore = pointsPerCoin > 0 ? score / pointsPerCoin : 0;
-            int totalCoinsEarned = coinsFromCombos + coinsFromScore;
-
-            Debug.LogWarning($"<color=orange>[BlockBlast] GAME OVER DETECTADO</color>\n" +
-                             $"• Razón: Ninguna de las {currentAvailableShapes.Count} piezas restantes cabe en el tablero.\n" +
-                             $"• Puntuación Final: {score} pts\n" +
-                             $"• Monedas por Puntos (1 cada {pointsPerCoin} pts): {coinsFromScore}\n" +
-                             $"• Monedas por Líneas/Combos: {coinsFromCombos}\n" +
-                             $"• TOTAL MONEDAS GANADAS: {totalCoinsEarned}\n" +
-                             $"• Duración: {duration:F1}s");
-
-            MinigameResult result = new MinigameResult(minigameID, score, totalCoinsEarned, duration, score > 0);
-            OnMinigameCompleted?.Invoke(result);
+            FinishGame(wasAbandoned: false);
         }
+    }
+
+    void FinishGame(bool wasAbandoned)
+    {
+        float duration = Time.time - startTime;
+        int coinsFromScore = pointsPerCoin > 0 ? score / pointsPerCoin : 0;
+        int totalCoinsEarned = coinsFromCombos + coinsFromScore;
+
+        string reason = wasAbandoned ? "ABANDONO MANUAL" : "SIN MOVIMIENTOS DISPONIBLES";
+
+        Debug.LogWarning($"<color=cyan>[BlockBlast] FINALIZANDO PARTIDA ({reason})</color>\n" +
+                         $"• Puntuación Final: {score} pts\n" +
+                         $"• Monedas por Puntos: {coinsFromScore}\n" +
+                         $"• Monedas por Combos: {coinsFromCombos}\n" +
+                         $"• TOTAL MONEDAS RECLAMADAS: {totalCoinsEarned}\n" +
+                         $"• Duración: {duration:F1}s");
+
+        MinigameResult result = new MinigameResult(minigameID, score, totalCoinsEarned, duration, score > 0);
+        OnMinigameCompleted?.Invoke(result);
     }
 }

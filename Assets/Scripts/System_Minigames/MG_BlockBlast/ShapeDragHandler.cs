@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using DG.Tweening;
@@ -8,7 +9,7 @@ public class ShapeDragHandler : MonoBehaviour
     private static ShapeDragHandler activeDragger = null;
 
     [Header("Prefab de Bloque para la Pieza")]
-    [SerializeField] private SpriteRenderer blockVisualPrefab;
+    [SerializeField] private GameObject blockVisualPrefab;
 
     [Header("Configuración de Arrastre")]
     [SerializeField] private float verticalOffsetMobile = 1.5f;
@@ -23,13 +24,23 @@ public class ShapeDragHandler : MonoBehaviour
 
     public BlockShapeData CurrentShape { get; private set; }
 
+    private readonly List<GameObject> activeBlockVisuals = new List<GameObject>(5);
     private Vector3 startWorldPos;
     private bool isDragging;
-    private Camera mainCam;
+    private Camera cachedCam;
+
+    private Camera ActiveCam
+    {
+        get
+        {
+            if (cachedCam == null || !cachedCam.gameObject.activeInHierarchy)
+                cachedCam = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+            return cachedCam;
+        }
+    }
 
     void Awake()
     {
-        mainCam = Camera.main;
         startWorldPos = transform.position;
     }
 
@@ -40,43 +51,74 @@ public class ShapeDragHandler : MonoBehaviour
         transform.position = startWorldPos;
         transform.localScale = restScale;
 
-        for (int i = transform.childCount - 1; i >= 0; i--)
-            Destroy(transform.GetChild(i).gameObject);
+        // 1. Despawn limpio hacia el pool
+        ClearCurrentVisuals();
 
-        if (shape == null) return;
+        if (shape == null || blockVisualPrefab == null) return;
 
+        // 2. Spawn y posicionamiento con escala normalizada
         var offsets = shape.LocalOffsets;
         for (int i = 0; i < offsets.Count; i++)
         {
-            SpriteRenderer block = Instantiate(blockVisualPrefab, transform);
-            block.transform.localPosition = new Vector3(
+            Vector3 localPos = new Vector3(
                 offsets[i].x * blockSpacing,
                 offsets[i].y * blockSpacing,
                 0f);
 
-            if (shape.cellSprite != null)
+            GameObject blockObj;
+            if (PoolManager.Instance != null)
             {
-                block.sprite = shape.cellSprite;
-                block.material = shape.cellMaterial;
-            } 
-            block.color = shape.shapeColor;
+                blockObj = PoolManager.Instance.Spawn(blockVisualPrefab, transform.position + localPos, Quaternion.identity, transform);
+            }
+            else
+            {
+                blockObj = Instantiate(blockVisualPrefab, transform);
+            }
+
+            // Restauramos transform local exacto
+            blockObj.transform.localPosition = localPos;
+            blockObj.transform.localRotation = Quaternion.identity;
+            blockObj.transform.localScale = blockVisualPrefab.transform.localScale; // Conserva la escala original del prefab
+
+            if (blockObj.TryGetComponent<SpriteRenderer>(out var sr))
+            {
+                if (shape.cellSprite != null)
+                {
+                    sr.sprite = shape.cellSprite;
+                    if (shape.cellMaterial != null) sr.material = shape.cellMaterial;
+                }
+                sr.color = shape.shapeColor;
+            }
+
+            activeBlockVisuals.Add(blockObj);
         }
+    }
+
+    public void ClearCurrentVisuals()
+    {
+        for (int i = 0; i < activeBlockVisuals.Count; i++)
+        {
+            if (activeBlockVisuals[i] == null) continue;
+
+            activeBlockVisuals[i].transform.DOKill(); // Matamos cualquier tween residual
+
+            if (PoolManager.Instance != null)
+                PoolManager.Instance.Despawn(activeBlockVisuals[i]);
+            else
+                Destroy(activeBlockVisuals[i]);
+        }
+        activeBlockVisuals.Clear();
     }
 
     void Update()
     {
         if (Pointer.current == null || CurrentShape == null) return;
 
-        // Si ya hay un slot arrastrándose y no es este, salir
         if (activeDragger != null && activeDragger != this) return;
 
         if (Pointer.current.press.wasPressedThisFrame && activeDragger == null)
         {
-            Vector2 ptrPos = Pointer.current.position.ReadValue();
-            Vector3 worldPos = mainCam.ScreenToWorldPoint(new Vector3(ptrPos.x, ptrPos.y, -mainCam.transform.position.z));
-            Vector2 touch2D = new Vector2(worldPos.x, worldPos.y);
-
-            // Verificamos si este slot es el MÁS CERCANO de todos los activos en pantalla
+            Vector2 touch2D = GetPointerWorldPosition();
             if (IsBestCandidateForTouch(touch2D))
             {
                 BeginDrag();
@@ -92,6 +134,17 @@ public class ShapeDragHandler : MonoBehaviour
         }
     }
 
+    Vector2 GetPointerWorldPosition()
+    {
+        Camera cam = ActiveCam;
+        if (cam == null) return Vector2.zero;
+
+        Vector2 ptrPos = Pointer.current.position.ReadValue();
+        float distToPlane = -cam.transform.position.z;
+        Vector3 world = cam.ScreenToWorldPoint(new Vector3(ptrPos.x, ptrPos.y, distToPlane));
+        return new Vector2(world.x, world.y);
+    }
+
     bool IsBestCandidateForTouch(Vector2 touchPos)
     {
         float myDist = Vector2.Distance((Vector2)transform.position, touchPos);
@@ -99,7 +152,6 @@ public class ShapeDragHandler : MonoBehaviour
 
         if (myDist > myRadius) return false;
 
-        // Comparamos contra todos los slots del deck para resolver empates y proximidad relativa
         var allHandlers = transform.parent != null
             ? transform.parent.GetComponentsInChildren<ShapeDragHandler>()
             : FindObjectsByType<ShapeDragHandler>(FindObjectsSortMode.None);
@@ -112,7 +164,6 @@ public class ShapeDragHandler : MonoBehaviour
             float otherDist = Vector2.Distance((Vector2)other.transform.position, touchPos);
             float otherRadius = other.CurrentShape.HitRadius * other.transform.localScale.x;
 
-            // Si el otro slot está más cerca del dedo que yo, este slot cede la prioridad
             if (otherDist < otherRadius && otherDist < myDist)
             {
                 return false;
@@ -134,14 +185,11 @@ public class ShapeDragHandler : MonoBehaviour
 
     void UpdateDrag()
     {
-        Vector2 ptrPos = Pointer.current.position.ReadValue();
-        Vector3 worldPos = mainCam.ScreenToWorldPoint(new Vector3(ptrPos.x, ptrPos.y, -mainCam.transform.position.z));
+        Vector2 touchWorld = GetPointerWorldPosition();
+        Vector3 newPos = new Vector3(touchWorld.x, touchWorld.y + verticalOffsetMobile, 0f);
+        transform.position = newPos;
 
-        worldPos.y += verticalOffsetMobile;
-        worldPos.z = 0f;
-        transform.position = worldPos;
-
-        OnDragUpdated?.Invoke(this, worldPos);
+        OnDragUpdated?.Invoke(this, newPos);
     }
 
     void EndDrag()
@@ -158,11 +206,13 @@ public class ShapeDragHandler : MonoBehaviour
     {
         transform.DOKill();
         transform.DOMove(startWorldPos, animationDuration).SetEase(Ease.OutCubic);
+        transform.localScale = restScale;
     }
 
     void OnDestroy()
     {
         if (activeDragger == this) activeDragger = null;
+        ClearCurrentVisuals();
         OnDragStarted = null;
         OnDragUpdated = null;
         OnDragEnded = null;

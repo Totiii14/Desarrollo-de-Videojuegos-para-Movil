@@ -1892,12 +1892,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 3, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2134539377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
@@ -2553,12 +2553,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 423027747}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1578286762}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &423027749
 MonoBehaviour:
@@ -4976,12 +4976,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 832575517}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2134539377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &848729063
 GameObject:
@@ -5482,12 +5482,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameSelectionUI
   availableMinigames:
   - {fileID: 11400000, guid: 4efb904fc02f2d441bca710bb38b6d65, type: 2}
-  - {fileID: 11400000, guid: 4efb904fc02f2d441bca710bb38b6d65, type: 2}
-  - {fileID: 11400000, guid: 4efb904fc02f2d441bca710bb38b6d65, type: 2}
-  - {fileID: 11400000, guid: 4efb904fc02f2d441bca710bb38b6d65, type: 2}
+  - {fileID: 11400000, guid: 8ce2e9c9fef77754294354be5e8b2228, type: 2}
   buttonContainer: {fileID: 609532975}
   buttonPrefab: {fileID: -5616255013830424391, guid: f3cae4e30bd6175489a1899d3394de57, type: 3}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 949965444}
   minigameManager: {fileID: 1940859678}
 --- !u!225 &949965444
 CanvasGroup:
@@ -8303,7 +8301,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1578286761}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -8311,7 +8309,8 @@ Transform:
   - {fileID: 1214978621}
   - {fileID: 724596686}
   - {fileID: 112974931}
-  m_Father: {fileID: 0}
+  - {fileID: 423027748}
+  m_Father: {fileID: 2134539377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1582420070
 GameObject:
@@ -10124,7 +10123,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinigameRewardsBridge
   activeCreature: {fileID: 1348746263}
-  economyManager: {fileID: 0}
+  economyManager: {fileID: 2119062315}
   energyCostPerMinigame: 15
   affinityPerScorePoint: 0.5
   maxAffinityGainPerMinigame: 20
@@ -11690,6 +11689,9 @@ Transform:
   - {fileID: 2001967988}
   - {fileID: 997851115}
   - {fileID: 246225073}
+  - {fileID: 1578286762}
+  - {fileID: 832575519}
+  - {fileID: 330585546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2138915401
@@ -11836,7 +11838,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 535921499}
-  - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 694474358}
   - {fileID: 1012679069}
@@ -11845,10 +11846,7 @@ SceneRoots:
   - {fileID: 1940859676}
   - {fileID: 1965327971}
   - {fileID: 1348746262}
-  - {fileID: 423027748}
   - {fileID: 1421153908}
   - {fileID: 1363460899}
-  - {fileID: 832575519}
   - {fileID: 1839997596}
   - {fileID: 2134539377}
-  - {fileID: 1578286762}

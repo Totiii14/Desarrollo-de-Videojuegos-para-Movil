@@ -13,7 +13,5 @@ MonoBehaviour:
   m_Name: BlockDatabaseTest
   m_EditorClassIdentifier: Assembly-CSharp::BlockDatabase
   availableShapes:
-  - shape: {fileID: 11400000, guid: dc7b856a81c04d544ac616bb8ecf6771, type: 2}
-    weight: 1
-  - shape: {fileID: 11400000, guid: 1f5ec5b466f2353468fe55dd1c874f80, type: 2}
+  - shape: {fileID: 11400000, guid: 40cd9b3f166d41f4e8e2fd211b1a331f, type: 2}
     weight: 1

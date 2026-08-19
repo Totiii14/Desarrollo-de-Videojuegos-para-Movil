@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameData
   minigameID: MG_BlockBlast
   displayName: Block Blast
-  icon: {fileID: 0}
+  icon: {fileID: 21300092, guid: 94fa318f45d47a44d84fd60cf87f03be, type: 3}
   gameplaySceneName: MG_BlockBlast
   defaultUnlockedState: 1
   requiredPuppetProfile: 3

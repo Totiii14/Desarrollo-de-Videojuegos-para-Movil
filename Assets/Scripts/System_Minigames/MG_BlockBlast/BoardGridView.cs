@@ -3,12 +3,15 @@ using UnityEngine;
 
 public class BoardGridView : MonoBehaviour
 {
-    [Header("Configuración")]
+    [Header("Configuración del Tablero")]
     [SerializeField] private BoardCellView cellPrefab;
-    [SerializeField] private float cellSize = 1.1f; // Tamaño de celda + margen
+    [SerializeField] private float cellSize = 1.1f;
+
+    [Header("VFX Pool")]
+    [SerializeField] private GameObject lineClearVFXPrefab; // Prefab con AutoDespawnVFX
 
     private BoardCellView[,] cells = new BoardCellView[8, 8];
-    private Vector2 gridOrigin; // Esquina inferior izquierda
+    private Vector2 gridOrigin;
 
     void Awake()
     {
@@ -17,7 +20,6 @@ public class BoardGridView : MonoBehaviour
 
     void GenerateGrid()
     {
-        // Calcula el centro para que la grilla quede centrada en (0,0) local
         float offset = (8 * cellSize) / 2f - (cellSize / 2f);
         gridOrigin = new Vector2(-offset, -offset);
 
@@ -34,12 +36,9 @@ public class BoardGridView : MonoBehaviour
         }
     }
 
-    // Traduce la posición del dedo a coordenadas de la matriz [x,y]
     public bool TryGetGridCoordinates(Vector2 worldPos, out int gridX, out int gridY)
     {
         Vector2 localPos = transform.InverseTransformPoint(worldPos);
-
-        // Matemática para convertir posición local a índice (teniendo en cuenta el origen)
         int x = Mathf.RoundToInt((localPos.x - gridOrigin.x) / cellSize);
         int y = Mathf.RoundToInt((localPos.y - gridOrigin.y) / cellSize);
 
@@ -60,6 +59,20 @@ public class BoardGridView : MonoBehaviour
         }
     }
 
+    public void ClearPreview()
+    {
+        for (int x = 0; x < 8; x++)
+        {
+            for (int y = 0; y < 8; y++)
+            {
+                if (!cells[x, y].IsFilled)
+                {
+                    cells[x, y].SetEmpty();
+                }
+            }
+        }
+    }
+
     public void BakeShapeVisuals(BlockShapeData shape, int pivotX, int pivotY)
     {
         var offsets = shape.LocalOffsets;
@@ -73,11 +86,35 @@ public class BoardGridView : MonoBehaviour
 
     public void AnimateLineClears(List<int> rows, List<int> cols)
     {
+        // Limpieza de filas
         for (int i = 0; i < rows.Count; i++)
-            for (int x = 0; x < 8; x++) cells[x, rows[i]].AnimateClear();
+        {
+            int r = rows[i];
+            for (int x = 0; x < 8; x++)
+            {
+                SpawnCellVFX(cells[x, r].transform.position);
+                cells[x, r].AnimateClear();
+            }
+        }
 
+        // Limpieza de columnas
         for (int i = 0; i < cols.Count; i++)
-            for (int y = 0; y < 8; y++) cells[cols[i], y].AnimateClear();
+        {
+            int c = cols[i];
+            for (int y = 0; y < 8; y++)
+            {
+                SpawnCellVFX(cells[c, y].transform.position);
+                cells[c, y].AnimateClear();
+            }
+        }
+    }
+
+    private void SpawnCellVFX(Vector3 worldPos)
+    {
+        if (lineClearVFXPrefab == null) return;
+
+        if (PoolManager.Instance != null)
+            PoolManager.Instance.Spawn(lineClearVFXPrefab, worldPos, Quaternion.identity);
     }
 
     public void ClearAllVisuals()
@@ -85,21 +122,6 @@ public class BoardGridView : MonoBehaviour
         for (int x = 0; x < 8; x++)
             for (int y = 0; y < 8; y++)
                 if (cells[x, y] != null) cells[x, y].SetEmpty();
-    }
-
-
-    public void ClearPreview()
-    {
-        for (int x = 0; x < 8; x++)
-        {
-            for (int y = 0; y < 8; y++)
-            {
-                if (!cells[x, y].IsFilled)
-                {
-                    cells[x, y].SetEmpty();
-                }
-            }
-        }
     }
 
     public void KillAllTweens()

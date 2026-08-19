@@ -39,8 +39,6 @@ MonoBehaviour:
     weight: 1
   - shape: {fileID: 11400000, guid: 75c907bcc3cd7d44091a12ddbbf4882d, type: 2}
     weight: 1
-  - shape: {fileID: 11400000, guid: 1dd2450f903356944b19da256318ced7, type: 2}
-    weight: 0.25
   - shape: {fileID: 11400000, guid: 1b2e4907ef3d976448b21ee3aa271b8b, type: 2}
     weight: 0.25
   - shape: {fileID: 11400000, guid: 6183ad1e0fb0e0741accd396dcc718b1, type: 2}
@@ -52,6 +50,14 @@ MonoBehaviour:
   - shape: {fileID: 11400000, guid: 1f5ec5b466f2353468fe55dd1c874f80, type: 2}
     weight: 1
   - shape: {fileID: 11400000, guid: cbc0d4c518472d7419f24e5b7bb3f469, type: 2}
+    weight: 1
+  - shape: {fileID: 11400000, guid: 087c67d7a011c364baa904984bed1d2a, type: 2}
+    weight: 1
+  - shape: {fileID: 11400000, guid: 2536c917265be4d4aa86f1811a9e2b9a, type: 2}
+    weight: 1
+  - shape: {fileID: 11400000, guid: 0bdde0aada48b79439d881cb7865a7be, type: 2}
+    weight: 1
+  - shape: {fileID: 11400000, guid: 7be12eaa3fba6df488255c8330bfdff6, type: 2}
     weight: 1
   - shape: {fileID: 11400000, guid: 087c67d7a011c364baa904984bed1d2a, type: 2}
     weight: 1

@@ -12,9 +12,11 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - ALPHAOUTLINE_ON
   - OUTBASE8DIR_ON
+  - OUTBASE_ON
   - OUTTEX_ON
+  - OVERLAYMULT_ON
+  - OVERLAY_ON
   - RADIALGRADIENT_ON
   m_InvalidKeywords:
   - _GRADISRADIAL_ON
@@ -173,13 +175,13 @@ Material:
     - _OutlineDistortAmount: 0.5
     - _OutlineDistortTexXSpeed: 5
     - _OutlineDistortTexYSpeed: 5
-    - _OutlineGlow: 5
+    - _OutlineGlow: 14.3
     - _OutlinePixelWidth: 1
     - _OutlineTexXSpeed: 2
     - _OutlineTexYSpeed: 0
     - _OutlineWidth: 0.004
     - _OverlayBlend: 1
-    - _OverlayGlow: 2.2
+    - _OverlayGlow: 1
     - _OverlayTextureScrollXSpeed: 0.1
     - _OverlayTextureScrollYSpeed: 0
     - _PinchUvAmount: 0.35
