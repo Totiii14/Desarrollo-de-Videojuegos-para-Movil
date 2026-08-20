@@ -234,7 +234,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
 
         string reason = wasAbandoned ? "ABANDONO MANUAL" : "SIN MOVIMIENTOS DISPONIBLES";
 
-        Debug.LogWarning($"<color=cyan>[BlockBlast] FINALIZANDO PARTIDA ({reason})</color>\n" +
+        Debug.Log($"<color=cyan>[BlockBlast] FINALIZANDO PARTIDA ({reason})</color>\n" +
                          $"• Puntuación Final: {score} pts\n" +
                          $"• Monedas por Puntos: {coinsFromScore}\n" +
                          $"• Monedas por Combos: {coinsFromCombos}\n" +

@@ -1708,6 +1708,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameHUDView
   scoreText: {fileID: 1580025218}
   coinsText: {fileID: 951235555}
+  timerText: {fileID: 0}
   comboText: {fileID: 1019219919}
   comboGroup: {fileID: 2086542950}
   quitButton: {fileID: 432618490}
@@ -1869,8 +1870,8 @@ SceneRoots:
   - {fileID: 731037351}
   - {fileID: 1304769163}
   - {fileID: 201005182}
+  - {fileID: 1721864706}
   - {fileID: 1738282480}
   - {fileID: 1676716238}
   - {fileID: 125432540}
   - {fileID: 1809530568}
-  - {fileID: 1721864706}

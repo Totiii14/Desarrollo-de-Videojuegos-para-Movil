@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: Juli
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Juli
+  basePuppetPrefab: {fileID: 7487602851321220318, guid: ff68b5a85c59395459b504978d86d298, type: 3}
+  minigamePuppets:
+  - profile: 0
+    puppetPrefab: {fileID: 8506227362310560903, guid: 798b93a8b47e90748b336c4195936b5c, type: 3}
   hungerDecayPerSecond: 0.5
   energyDecayPerSecond: 0.3
   energyRegenPerSecondWhileSleeping: 8

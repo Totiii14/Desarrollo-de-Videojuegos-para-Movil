@@ -88,6 +88,7 @@ GameObject:
   - component: {fileID: 1564534280390490378}
   - component: {fileID: -5616255013830424391}
   - component: {fileID: 8320772779855968518}
+  - component: {fileID: 6323094701688830764}
   m_Layer: 5
   m_Name: Button_MinigameButtonView
   m_TagString: Untagged
@@ -214,6 +215,27 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  contentRoot: {fileID: 0}
+  pushDepth: 6
+--- !u!114 &6323094701688830764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3532184032453007303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dec8b591123061439600874dab83fb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAction
+  panelCommands:
+  - action: 3
+    targetPanel: {fileID: 0}
+  onButtonClicked:
+    m_PersistentCalls:
+      m_Calls: []
+  punchScaleOnClick: 0
 --- !u!1 &6979014938734124584
 GameObject:
   m_ObjectHideFlags: 0

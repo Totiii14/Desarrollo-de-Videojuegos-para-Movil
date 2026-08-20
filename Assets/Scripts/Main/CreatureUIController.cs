@@ -31,10 +31,28 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private Slider xpSlider;
 
-    [Header("Animación de barras y Sincronización")]
-    [SerializeField] private float sliderAnimationDuration = 0.4f;
-    [Tooltip("Cada cuánto tiempo (en segundos) la UI lee el estado interno de la criatura y actualiza las barras pasivas.")]
+    [Header("Animación de barras")]
+    [SerializeField] private float sliderAnimationDuration = 0.3f;
     [SerializeField] private float refreshInterval = 1f;
+
+    void OnEnable()
+    {
+        if (creature != null)
+            creature.OnCreatureStateChanged += HandleStateChangedImmediate;
+    }
+
+    void OnDisable()
+    {
+        if (creature != null)
+            creature.OnCreatureStateChanged -= HandleStateChangedImmediate;
+
+        StopAllCoroutines();
+
+        if (hungerSlider != null) hungerSlider.DOKill();
+        if (energySlider != null) energySlider.DOKill();
+        if (affinitySlider != null) affinitySlider.DOKill();
+        if (xpSlider != null) xpSlider.DOKill();
+    }
 
     void Start()
     {
@@ -48,18 +66,20 @@ public class CreatureUIController : MonoBehaviour
         if (playButton != null) playButton.onClick.AddListener(OnPlayPressed);
         if (sleepButton != null) sleepButton.onClick.AddListener(OnSleepPressed);
 
-        RefreshAllBars(true); // Inicialización instantánea
-
-        // Iniciamos el bucle de sincronización pasiva por intervalos (Eficiente y sin sobrecargar el Update)
+        RefreshAllBars(instant: true);
         StartCoroutine(PassiveUIRefreshRoutine());
+    }
+
+    void HandleStateChangedImmediate()
+    {
+        RefreshAllBars(instant: false);
     }
 
     void OnFeed(FoodType food)
     {
         if (inventory == null)
         {
-            Debug.LogError("[CreatureUIController] Falta asignar la referencia de 'inventory' en el Inspector.", this);
-            SetFeedFeedback("Error interno: Inventario no vinculado.");
+            SetFeedFeedback("Error: Inventario no asignado.");
             return;
         }
 
@@ -67,43 +87,27 @@ public class CreatureUIController : MonoBehaviour
         {
             creature.Feed(food);
             SetFeedFeedback("");
-            RefreshAllBars(false);
         }
         else
         {
-            SetFeedFeedback("No tenes esa comida, comprala en la Tienda.");
+            SetFeedFeedback("No tenés esa comida.");
             if (feedFeedbackText != null) feedFeedbackText.transform.DOShakePosition(0.3f, 10f);
         }
     }
 
-    void OnPlayPressed()
-    {
-        creature.Play();
-        RefreshAllBars(false);
-    }
+    void OnPlayPressed() => creature.Play();
+    void OnSleepPressed() => creature.Sleep();
 
-    void OnSleepPressed()
-    {
-        creature.Sleep();
-        RefreshAllBars(false);
-    }
-
-    /// <summary>
-    /// Corrutina que refresca las barras pasivamente cada X segundos, evitando el costo de un Update de alta frecuencia.
-    /// </summary>
     IEnumerator PassiveUIRefreshRoutine()
     {
         WaitForSeconds wait = new WaitForSeconds(refreshInterval);
         while (true)
         {
             yield return wait;
-            RefreshAllBars(false); // Refresca de forma fluida con DOTween a medida que decaen las stats
+            RefreshAllBars(instant: false);
         }
     }
 
-    /// <summary>
-    /// Anima suavemente los sliders con DOTween.
-    /// </summary>
     public void RefreshAllBars(bool instant)
     {
         if (creature == null) return;
@@ -112,6 +116,12 @@ public class CreatureUIController : MonoBehaviour
         float targetEnergy = creature.energy / 100f;
         float targetAffinity = creature.affinity / 100f;
         float targetXp = creature.XpToNextLevel > 0 ? creature.Xp / creature.XpToNextLevel : 0f;
+
+        // Se detienen las animaciones previas obligatoriamente en AMBOS casos
+        if (hungerSlider != null) hungerSlider.DOKill();
+        if (energySlider != null) energySlider.DOKill();
+        if (affinitySlider != null) affinitySlider.DOKill();
+        if (xpSlider != null) xpSlider.DOKill();
 
         if (instant)
         {
@@ -122,30 +132,29 @@ public class CreatureUIController : MonoBehaviour
         }
         else
         {
-            // DOTween actualiza de forma fluida sin saturar el procesador
             if (hungerSlider != null && !Mathf.Approximately(hungerSlider.value, targetHunger))
-                hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutCubic);
+                hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutQuad);
 
             if (energySlider != null && !Mathf.Approximately(energySlider.value, targetEnergy))
-                energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutCubic);
+                energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutQuad);
 
             if (affinitySlider != null && !Mathf.Approximately(affinitySlider.value, targetAffinity))
-                affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutCubic);
+                affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutQuad);
 
             if (xpSlider != null && !Mathf.Approximately(xpSlider.value, targetXp))
-                xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutCubic);
+                xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutQuad);
         }
 
         UIUtils.SetText(levelLabel, "Nv. " + creature.Level);
     }
 
+
+
     void SetFeedFeedback(string message)
     {
         if (feedFeedbackText == null) return;
 
-        if (clearFeedbackCoroutine != null)
-            StopCoroutine(clearFeedbackCoroutine);
-
+        if (clearFeedbackCoroutine != null) StopCoroutine(clearFeedbackCoroutine);
         feedFeedbackText.text = message;
 
         if (!string.IsNullOrEmpty(message))
@@ -156,15 +165,5 @@ public class CreatureUIController : MonoBehaviour
     {
         yield return new WaitForSeconds(feedFeedbackDuration);
         feedFeedbackText.text = "";
-    }
-
-    void OnDisable()
-    {
-        StopAllCoroutines();
-
-        if (hungerSlider != null) hungerSlider.DOKill();
-        if (energySlider != null) energySlider.DOKill();
-        if (affinitySlider != null) affinitySlider.DOKill();
-        if (xpSlider != null) xpSlider.DOKill();
     }
 }
