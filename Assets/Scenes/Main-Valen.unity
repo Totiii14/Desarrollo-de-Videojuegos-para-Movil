@@ -2859,10 +2859,10 @@ MonoBehaviour:
   - {fileID: 1214978621}
   - {fileID: 724596686}
   - {fileID: 112974931}
-  swipeFractionToChangeRoom: 0.25
-  flickSpeedThreshold: 1200
-  flickMinDistance: 30
-  snapDuration: 0.4
+  swipeFractionToChangeRoom: 5
+  flickSpeedThreshold: 30
+  flickMinDistance: 350
+  snapDuration: 0.5
 --- !u!1 &454490746
 GameObject:
   m_ObjectHideFlags: 0
@@ -3221,7 +3221,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIPanel
   blocksCarouselInput: 1
   startOpen: 0
-  animationDuration: 0.25
+  animationDuration: 0.1
   autoCloseDelay: 0
 --- !u!225 &471551532
 CanvasGroup:
@@ -6112,8 +6112,8 @@ GameObject:
   - component: {fileID: 949965440}
   - component: {fileID: 949965442}
   - component: {fileID: 949965441}
-  - component: {fileID: 949965443}
   - component: {fileID: 949965444}
+  - component: {fileID: 949965443}
   - component: {fileID: 949965445}
   m_Layer: 5
   m_Name: Panel_MinigamesSelection
@@ -6227,7 +6227,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIPanel
   blocksCarouselInput: 1
   startOpen: 0
-  animationDuration: 0.25
+  animationDuration: 0.1
   autoCloseDelay: 0
 --- !u!1 &997851114
 GameObject:
@@ -9372,7 +9372,7 @@ MonoBehaviour:
     canvasGroup: {fileID: 468328714}
   - roomIndex: 2
     canvasGroup: {fileID: 2088093486}
-  fadeDuration: 0.15
+  fadeDuration: 0.1
 --- !u!1 &1616409886
 GameObject:
   m_ObjectHideFlags: 0
