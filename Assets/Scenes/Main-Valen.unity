@@ -6175,6 +6175,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8ce2e9c9fef77754294354be5e8b2228, type: 2}
   - {fileID: 11400000, guid: 60703d6cea521df44ab850be5c3a3410, type: 2}
   - {fileID: 11400000, guid: 9a4c283f682fc7949815a4f6ea2844bf, type: 2}
+  - {fileID: 11400000, guid: 03302ef34311f6f47b87666993514cfd, type: 2}
+  - {fileID: 11400000, guid: 8e91e2f920ea1cc40861717111054edd, type: 2}
   buttonContainer: {fileID: 609532975}
   buttonPrefab: {fileID: -5616255013830424391, guid: f3cae4e30bd6175489a1899d3394de57, type: 3}
   canvasGroup: {fileID: 949965444}
