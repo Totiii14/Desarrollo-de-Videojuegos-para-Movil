@@ -23,6 +23,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Minigames/MG_SimonSays.unity
     guid: c54fa0cdb6c8e7b48ab8126ba08c83bf
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_ColorTap.unity
+    guid: b369f7d9b03e0fe4cb9bd819714760d8
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_Minesweeper.unity
+    guid: f6720d0894fa925478aae3f71d15ce0f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
