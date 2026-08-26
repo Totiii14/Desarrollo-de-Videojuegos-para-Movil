@@ -12,6 +12,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     [SerializeField] private Transform boardParent;
     [SerializeField] private MemoryCardTapHandler cardPrefab;
     [SerializeField] private Sprite[] availableCardIcons;
+    [SerializeField] private WorldGridOrthographicScaler gridScaler;
 
     [Header("Layout del tablero")]
     [SerializeField] private Vector2 cardSpacing = new Vector2(1.2f, 1.5f);
@@ -140,6 +141,11 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         }
 
         LayoutCards();
+
+        if (gridScaler != null)
+        {
+            gridScaler.FitGridToScreen();
+        }
     }
 
     void LayoutCards()

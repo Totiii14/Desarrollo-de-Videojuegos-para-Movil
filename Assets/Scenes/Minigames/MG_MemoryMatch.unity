@@ -692,6 +692,7 @@ GameObject:
   m_Component:
   - component: {fileID: 731037351}
   - component: {fileID: 731037352}
+  - component: {fileID: 731037353}
   m_Layer: 0
   m_Name: MemoryMatch_Controller
   m_TagString: Untagged
@@ -738,6 +739,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c54e117744ee5864d9d1c0935a799919, type: 3}
   - {fileID: 21300000, guid: da3b719b97cf17e4d94ffd79d6fc880d, type: 3}
   - {fileID: 21300000, guid: 6e84c0b730682db4594e840a0a8eefbf, type: 3}
+  gridScaler: {fileID: 731037353}
   cardSpacing: {x: 1.2, y: 1.5}
   startingPairCount: 3
   pairIncreasePerStep: 1
@@ -749,6 +751,35 @@ MonoBehaviour:
   startingTimeSeconds: 40
   bonusTimeSecondsPerRoundCleared: 12
   timeDrainMultiplierIncreasePerStep: 0.15
+--- !u!114 &731037353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731037350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42647a353bb01f044919b97cda92265a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldGridOrthographicScaler
+  _targetCamera: {fileID: 34234278}
+  _gridRoot: {fileID: 1225201059}
+  _fitMode: 0
+  _boundsSource: 1
+  _columns: 8
+  _rows: 8
+  _spacingX: 1.5
+  _spacingY: 1.5
+  _horizontalPadding: 0.4
+  _verticalPadding: 0.4
+  _verticalCenterOffset: 0.5
+  _minOrthoSize: 1
+  _maxOrthoSize: 50
+  _minGridScale: 0.05
+  _maxGridScale: 5
+  _referenceOrthoSize: 5
+  _autoRefitOnScreenChange: 1
 --- !u!1 &951235553
 GameObject:
   m_ObjectHideFlags: 0
@@ -784,7 +815,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -94, y: -150}
+  m_AnchoredPosition: {x: -75, y: -150}
   m_SizeDelta: {x: 300, y: 100}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &951235555
@@ -921,7 +952,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -454}
+  m_AnchoredPosition: {x: 0, y: -350}
   m_SizeDelta: {x: 1000, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1019219919
@@ -1247,7 +1278,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -356}
+  m_AnchoredPosition: {x: 0, y: -150}
   m_SizeDelta: {x: 1000, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1580025218

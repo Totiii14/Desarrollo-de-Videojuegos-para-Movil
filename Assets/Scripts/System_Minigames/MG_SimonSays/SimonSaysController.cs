@@ -10,6 +10,7 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
     [Header("Arquitectura Local")]
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private SimonButtonHandler[] buttons;
+    [SerializeField] private WorldGridOrthographicScaler gridScaler;
 
     [Header("Ritmo de la secuencia")]
     [SerializeField] private float showStepInterval = 0.6f;
@@ -59,6 +60,11 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
         score = 0;
 
         if (hudView != null) hudView.ResetHUD();
+
+        if (gridScaler != null)
+        {
+            gridScaler.FitGridToScreen();
+        }
     }
 
     public void StartMinigame()

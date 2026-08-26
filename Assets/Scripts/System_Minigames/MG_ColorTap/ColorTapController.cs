@@ -11,9 +11,11 @@ public class ColorTapController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private Transform boardParent;
     [SerializeField] private ColorHandler buttonPrefab;
+    [SerializeField] private WorldGridOrthographicScaler gridScaler;
 
     [Header("Paleta de colores")]
-    [SerializeField] private Color[] colorPalette = new Color[]
+    [SerializeField]
+    private Color[] colorPalette = new Color[]
     {
         Color.magenta, Color.cyan, Color.yellow, Color.green, Color.red, new Color(1f, 0.5f, 0f)
     };
@@ -106,7 +108,7 @@ public class ColorTapController : MonoBehaviour, IMinigameController
         if (timeRemaining <= 0f)
         {
             timeRemaining = 0f;
-            if (hudView != null) 
+            if (hudView != null)
                 hudView.UpdateTimer(timeRemaining);
 
             isRunning = false;
@@ -114,7 +116,7 @@ public class ColorTapController : MonoBehaviour, IMinigameController
             return;
         }
 
-        if (hudView != null) 
+        if (hudView != null)
             hudView.UpdateTimer(timeRemaining);
     }
 
@@ -151,6 +153,11 @@ public class ColorTapController : MonoBehaviour, IMinigameController
         }
 
         LayoutGrid(rows, columns);
+
+        if (gridScaler != null)
+        {
+            gridScaler.FitGridToScreen();
+        }
     }
 
     void PickRoundColors(out Color colorA, out Color colorB)
@@ -222,9 +229,9 @@ public class ColorTapController : MonoBehaviour, IMinigameController
         int countA = 0, countB = 0;
         for (int i = 0; i < spawnedPous.Count; i++)
         {
-            if (spawnedPous[i].ColorGroup == 0) 
+            if (spawnedPous[i].ColorGroup == 0)
                 countA++;
-            else 
+            else
                 countB++;
         }
 
