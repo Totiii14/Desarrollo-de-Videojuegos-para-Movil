@@ -11,6 +11,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private Transform boardParent;
     [SerializeField] private MinesweeperCellHandler cellPrefab;
+    [SerializeField] private WorldGridOrthographicScaler gridScaler; // <--- Inyección del Scaler
 
     [Header("Tablero")]
     [SerializeField] private int rows = 9;
@@ -48,7 +49,6 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
 
     void Start()
     {
-        // Debug harness para pruebas aisladas en el Editor
         if (MinigameManager.Instance == null)
         {
             Initialize(new MinigameInitData("minesweeper_debug", 1f, null));
@@ -78,9 +78,6 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         ClearBoard();
     }
 
-    /// <summary>
-    /// Permite al jugador salir manualmente conservando las recompensas obtenidas hasta el momento.
-    /// </summary>
     public void AbandonMinigame()
     {
         if (!isRunning) return;
@@ -118,6 +115,12 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
                 grid[r, c] = cell;
                 spawnedCells.Add(cell);
             }
+        }
+
+        // --- ENCUADRE DE CÁMARA/GRILLA TRAS LA CONSTRUCCIÓN ---
+        if (gridScaler != null)
+        {
+            gridScaler.FitGridToScreen();
         }
     }
 

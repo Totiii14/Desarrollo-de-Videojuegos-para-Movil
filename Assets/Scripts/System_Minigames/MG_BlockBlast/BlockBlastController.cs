@@ -13,6 +13,10 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     [SerializeField] private BlockDatabase database;
     [SerializeField] private ShapeDragHandler[] deckSlots;
 
+    [Header("Layout Responsivo")]
+    [SerializeField] private DeckViewportAnchor deckAnchor;
+    [SerializeField] private WorldGridOrthographicScaler gridScaler;
+
     [Header("Balance de Recompensas")]
     [Tooltip("Puntos requeridos para generar 1 moneda de bonificación.")]
     [SerializeField] private int pointsPerCoin = 100;
@@ -30,6 +34,52 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     private ShapeDragHandler lastHoveredHandler = null;
 
     private readonly List<BlockShapeData> currentAvailableShapes = new List<BlockShapeData>(3);
+
+    void OnEnable()
+    {
+        if (gridScaler != null && deckAnchor != null)
+        {
+            gridScaler.OnGridFitted += deckAnchor.ForceSyncWithViewport;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (gridScaler != null && deckAnchor != null)
+        {
+            gridScaler.OnGridFitted -= deckAnchor.ForceSyncWithViewport;
+        }
+    }
+
+    public void Initialize(MinigameInitData data)
+    {
+        minigameID = string.IsNullOrEmpty(data.MinigameID) ? "block_blast" : data.MinigameID;
+        score = 0;
+        coinsFromCombos = 0;
+        comboChain = 0;
+        lastPreviewX = -1;
+        lastPreviewY = -1;
+        lastHoveredHandler = null;
+
+        gridModel.ResetBoard();
+        if (gridView != null) gridView.ClearAllVisuals();
+        if (hudView != null) hudView.ResetHUD();
+
+        if (gridScaler != null)
+        {
+            gridScaler.FitGridToScreen();
+        }
+
+        if (deckAnchor != null)
+        {
+            deckAnchor.ForceSyncWithViewport();
+        }
+    }
+
+
+
+
+
 
     void Awake()
     {
@@ -52,7 +102,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
 
     void Start()
     {
-        // Debug harness para pruebas aisladas en el Editor
         if (MinigameManager.Instance == null)
         {
             Initialize(new MinigameInitData("block_blast_debug", 1f, null));
@@ -60,20 +109,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         }
     }
 
-    public void Initialize(MinigameInitData data)
-    {
-        minigameID = string.IsNullOrEmpty(data.MinigameID) ? "block_blast" : data.MinigameID;
-        score = 0;
-        coinsFromCombos = 0;
-        comboChain = 0;
-        lastPreviewX = -1;
-        lastPreviewY = -1;
-        lastHoveredHandler = null;
-
-        gridModel.ResetBoard();
-        if (gridView != null) gridView.ClearAllVisuals();
-        if (hudView != null) hudView.ResetHUD();
-    }
 
     public void StartMinigame()
     {
@@ -93,9 +128,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         }
     }
 
-    /// <summary>
-    /// Permite al jugador salir manualmente conservando las recompensas obtenidas hasta el momento.
-    /// </summary>
     public void AbandonMinigame()
     {
         if (!isRunning) return;
@@ -130,9 +162,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         }
     }
 
-
-
-
     void HandleShapeDrop(ShapeDragHandler handler, Vector2 worldPos)
     {
         if (!isRunning || gridView == null) return;
@@ -145,18 +174,15 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         if (gridView.TryGetGridCoordinates(worldPos, out int gridX, out int gridY) &&
             gridModel.CanPlace(handler.CurrentShape, gridX, gridY))
         {
-            // 1. Colocar Pieza en matriz y pintar celdas del tablero
             gridModel.PlaceShape(handler.CurrentShape, gridX, gridY);
             gridView.BakeShapeVisuals(handler.CurrentShape, gridX, gridY);
 
             score += handler.CurrentShape.baseScore;
 
-            // Reciclamos los bloques del slot al PoolManager antes de apagarlo
             handler.ClearCurrentVisuals();
             handler.gameObject.SetActive(false);
             currentAvailableShapes.Remove(handler.CurrentShape);
 
-            // 2. Evaluar Líneas
             gridModel.EvaluateLines(out var rows, out var cols);
             int linesCleared = rows.Count + cols.Count;
 
@@ -176,7 +202,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
                 if (hudView != null) hudView.ShowCombo(0);
             }
 
-            // 3. Actualizar UI
             if (hudView != null)
             {
                 hudView.UpdateScore(score);
@@ -184,7 +209,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
                 hudView.UpdateCoins(totalCoinsSoFar);
             }
 
-            // 4. Reabastecimiento si se consumieron las piezas
             if (currentAvailableShapes.Count == 0)
             {
                 comboChain = 0;
@@ -192,7 +216,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
                 RefillDeck();
             }
 
-            // 5. Comprobar Game Over
             CheckGameOver();
         }
         else
@@ -200,11 +223,6 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
             handler.ReturnToStart();
         }
     }
-
-
-
-
-
 
     void RefillDeck()
     {
@@ -235,11 +253,11 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         string reason = wasAbandoned ? "ABANDONO MANUAL" : "SIN MOVIMIENTOS DISPONIBLES";
 
         Debug.Log($"<color=cyan>[BlockBlast] FINALIZANDO PARTIDA ({reason})</color>\n" +
-                         $"• Puntuación Final: {score} pts\n" +
-                         $"• Monedas por Puntos: {coinsFromScore}\n" +
-                         $"• Monedas por Combos: {coinsFromCombos}\n" +
-                         $"• TOTAL MONEDAS RECLAMADAS: {totalCoinsEarned}\n" +
-                         $"• Duración: {duration:F1}s");
+                  $"• Puntuación Final: {score} pts\n" +
+                  $"• Monedas por Puntos: {coinsFromScore}\n" +
+                  $"• Monedas por Combos: {coinsFromCombos}\n" +
+                  $"• TOTAL MONEDAS RECLAMADAS: {totalCoinsEarned}\n" +
+                  $"• Duración: {duration:F1}s");
 
         MinigameResult result = new MinigameResult(minigameID, score, totalCoinsEarned, duration, score > 0);
         OnMinigameCompleted?.Invoke(result);
