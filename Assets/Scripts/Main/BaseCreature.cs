@@ -11,6 +11,10 @@ public class BaseCreature : MonoBehaviour
     [SerializeField] private ParticleSystem happyParticles;
     [SerializeField] private ParticleSystem sleepParticles;
 
+    [Header("Sockets de CosmÃ©ticos")]
+    [SerializeField] private SpriteRenderer headSocket;
+    [SerializeField] private SpriteRenderer eyesSocket;
+
     private Vector3 originalScale;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
@@ -23,10 +27,32 @@ public class BaseCreature : MonoBehaviour
             originalPosition = spriteTransform.localPosition;
             originalRotation = spriteTransform.localRotation;
         }
+
+        SpriteRenderer bodyRenderer = spriteTransform != null ? spriteTransform.GetComponent<SpriteRenderer>() : null;
+        AlignSocketRenderOrder(headSocket, bodyRenderer);
+        AlignSocketRenderOrder(eyesSocket, bodyRenderer);
+    }
+
+    void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer)
+    {
+        if (socket == null) return;
+
+        if (spriteTransform != null)
+        {
+            Vector3 pos = socket.transform.localPosition;
+            pos.z = spriteTransform.localPosition.z - 0.01f;
+            socket.transform.localPosition = pos;
+        }
+
+        if (bodyRenderer != null)
+        {
+            socket.sortingLayerID = bodyRenderer.sortingLayerID;
+            socket.sortingOrder = bodyRenderer.sortingOrder + 1;
+        }
     }
 
     /// <summary>
-    /// Limpia tweens activos y restaura la transformación local al estado neutro original.
+    /// Limpia tweens activos y restaura la transformaciï¿½n local al estado neutro original.
     /// </summary>
     private void ResetTransformState()
     {
@@ -62,7 +88,7 @@ public class BaseCreature : MonoBehaviour
         if (anim != null) anim.SetTrigger("Sad");
 
         ResetTransformState();
-        // Shake / Punch de rotación limpio que siempre terminará en Quaternion.identity
+        // Shake / Punch de rotaciï¿½n limpio que siempre terminarï¿½ en Quaternion.identity
         spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
     }
 
@@ -77,5 +103,34 @@ public class BaseCreature : MonoBehaviour
     void OnDisable()
     {
         ResetTransformState();
+    }
+
+    SpriteRenderer GetSocket(CosmeticSlot slot)
+    {
+        switch (slot)
+        {
+            case CosmeticSlot.Head: return headSocket;
+            case CosmeticSlot.Eyes: return eyesSocket;
+            default: return null;
+        }
+    }
+
+    public void SetCosmeticSprite(CosmeticSlot slot, Sprite sprite)
+    {
+        SpriteRenderer socket = GetSocket(slot);
+        if (socket == null) return;
+
+        socket.sprite = sprite;
+        socket.enabled = sprite != null;
+    }
+
+    public void RefreshCosmetics()
+    {
+        if (CosmeticInventoryManager.Instance == null) return;
+
+        SetCosmeticSprite(CosmeticSlot.Head, CosmeticInventoryManager.Instance.GetEquipped(CosmeticSlot.Head)?.FrontSprite);
+        SetCosmeticSprite(CosmeticSlot.Eyes, CosmeticInventoryManager.Instance.GetEquipped(CosmeticSlot.Eyes)?.FrontSprite);
+        SetCosmeticSprite(CosmeticSlot.Body, CosmeticInventoryManager.Instance.GetEquipped(CosmeticSlot.Body)?.FrontSprite);
+        SetCosmeticSprite(CosmeticSlot.Back, CosmeticInventoryManager.Instance.GetEquipped(CosmeticSlot.Back)?.FrontSprite);
     }
 }

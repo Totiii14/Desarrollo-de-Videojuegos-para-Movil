@@ -9,7 +9,7 @@ public class Creature : MonoBehaviour
     [SerializeField] private CreatureSpecies species;
     public CreatureSpecies Species => species;
 
-    [Header("Anclaje Visual (Hijo de la Cámara)")]
+    [Header("Anclaje Visual (Hijo de la Cï¿½mara)")]
     [SerializeField] private Transform visualAnchor;
     private BaseCreature currentPuppet;
 
@@ -34,6 +34,23 @@ public class Creature : MonoBehaviour
 
     bool isSleeping;
 
+    void OnEnable()
+    {
+        if (CosmeticInventoryManager.Instance != null)
+            CosmeticInventoryManager.Instance.OnEquipmentChanged += HandleEquipmentChanged;
+    }
+
+    void OnDisable()
+    {
+        if (CosmeticInventoryManager.Instance != null)
+            CosmeticInventoryManager.Instance.OnEquipmentChanged -= HandleEquipmentChanged;
+    }
+
+    void HandleEquipmentChanged()
+    {
+        if (currentPuppet != null) currentPuppet.RefreshCosmetics();
+    }
+
     public int Level => level;
     public float Xp => xp;
     public float XpToNextLevel => level * XpPerLevelBase;
@@ -50,7 +67,7 @@ public class Creature : MonoBehaviour
 
         SpawnPuppet();
 
-        // Notificación instantánea a la UI
+        // Notificaciï¿½n instantï¿½nea a la UI
         OnCreatureStateChanged?.Invoke();
     }
 
@@ -77,7 +94,11 @@ public class Creature : MonoBehaviour
         puppetObj.transform.localScale = Vector3.one;
 
         currentPuppet = puppetObj.GetComponent<BaseCreature>();
-        if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
+        if (currentPuppet != null)
+        {
+            currentPuppet.SetSleeping(isSleeping);
+            currentPuppet.RefreshCosmetics();
+        }
 
         // Si el prefab tiene su propio TouchHandler, le asignamos esta criatura
         if (puppetObj.TryGetComponent<CreatureTouchHandler>(out var touchHandler))
@@ -142,16 +163,16 @@ public class Creature : MonoBehaviour
                 break;
         }
 
-        // 2. Aplicamos matemáticas
+        // 2. Aplicamos matemï¿½ticas
         hunger = Mathf.Clamp(hunger + hungerGain, 0f, 100f);
         affinity = Mathf.Clamp(affinity + affinityDelta, 0f, 100f);
 
-        // 3. Feedback Visual basado puramente en el GUSTO, no en las matemáticas
+        // 3. Feedback Visual basado puramente en el GUSTO, no en las matemï¿½ticas
         if (currentPuppet != null)
         {
             if (isRejected)
             {
-                currentPuppet.PlaySad(); // Solo hace animación triste si realmente la odia
+                currentPuppet.PlaySad(); // Solo hace animaciï¿½n triste si realmente la odia
             }
             else
             {
@@ -173,7 +194,7 @@ public class Creature : MonoBehaviour
         affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
         if (currentPuppet != null) currentPuppet.PlayHappy();
 
-        Debug.Log("[Creature] Pet recibido con éxito.");
+        Debug.Log("[Creature] Pet recibido con ï¿½xito.");
         OnCreatureStateChanged?.Invoke();
     }
 

@@ -10,6 +10,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private CreatureSelectorController selector;
     [SerializeField] private EconomyManager economy;
     [SerializeField] private FoodInventoryManager inventory;
+    [SerializeField] private CosmeticInventoryManager cosmetics;
 
     string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -64,6 +65,22 @@ public class SaveManager : MonoBehaviour
             });
         }
 
+        if (cosmetics != null)
+        {
+            foreach (CosmeticItem item in cosmetics.KnownCosmetics)
+            {
+                if (item != null && cosmetics.IsOwned(item))
+                    data.ownedCosmeticIDs.Add(item.ItemID);
+            }
+
+            foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
+            {
+                CosmeticItem equipped = cosmetics.GetEquipped(slot);
+                if (equipped != null)
+                    data.equippedCosmeticIDs.Add(equipped.ItemID);
+            }
+        }
+
         File.WriteAllText(SavePath, JsonUtility.ToJson(data));
     }
 
@@ -97,6 +114,23 @@ public class SaveManager : MonoBehaviour
             FoodType food = inventory.FindByName(stack.foodName);
             if (food != null)
                 inventory.SetCount(food, stack.count);
+        }
+
+        if (cosmetics != null)
+        {
+            foreach (string itemID in data.ownedCosmeticIDs)
+            {
+                CosmeticItem item = cosmetics.FindByID(itemID);
+                if (item != null)
+                    cosmetics.GrantOwnership(item);
+            }
+
+            foreach (string itemID in data.equippedCosmeticIDs)
+            {
+                CosmeticItem item = cosmetics.FindByID(itemID);
+                if (item != null)
+                    cosmetics.Equip(item);
+            }
         }
 
         selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
