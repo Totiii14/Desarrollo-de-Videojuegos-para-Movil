@@ -13,6 +13,10 @@ public class Creature : MonoBehaviour
     [SerializeField] private Transform visualAnchor;
     private BaseCreature currentPuppet;
 
+    [Header("Alimentación")]
+    [SerializeField] private CreatureFeedingReceiver feedingReceiver;
+    [SerializeField] private FoodInventoryManager inventoryManager;
+
     [Header("Stats (0-100)")]
     [Range(0, 100)] public float hunger = 80f;
     [Range(0, 100)] public float energy = 80f;
@@ -54,6 +58,23 @@ public class Creature : MonoBehaviour
     public int Level => level;
     public float Xp => xp;
     public float XpToNextLevel => level * XpPerLevelBase;
+
+
+    void Awake()
+    {
+        if (feedingReceiver != null)
+        {
+            feedingReceiver.BindCreature(this, inventoryManager);
+
+            FoodDragMediator mediator = FindAnyObjectByType<FoodDragMediator>();
+            if (mediator != null)
+            {
+                mediator.SetReceiver(feedingReceiver);
+            }
+        }
+    }
+
+
 
     public void SetSpecies(CreatureSpecies newSpecies, CreatureSaveState state)
     {

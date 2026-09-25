@@ -13,7 +13,7 @@ TagManager:
   - 
   - Water
   - UI
-  - 
+  - FoodSlot
   - 
   - 
   - 
@@ -45,6 +45,9 @@ TagManager:
     locked: 0
   - name: Creature
     uniqueID: 1344320963
+    locked: 0
+  - name: Food
+    uniqueID: 1692008159
     locked: 0
   m_RenderingLayers:
   - Default

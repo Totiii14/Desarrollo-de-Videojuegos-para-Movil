@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
 
@@ -114,6 +115,11 @@ public class RoomCarouselController : MonoBehaviour
     private void OnDragBegan(DragSource source, Vector2 screenPosition)
     {
         if (activeDragSource != DragSource.None) return;
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            return;
+        }
 
         // --- FILTRO DE PRIORIDAD: Si toca la mascota, NO mover la habitación ---
         if (CreatureTouchHandler.IsPointerOverCreature(screenPosition)) return;
