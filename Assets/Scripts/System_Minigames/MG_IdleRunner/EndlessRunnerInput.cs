@@ -28,8 +28,6 @@ public sealed class PointerAndKeyboardJumpInput : IJumpInputSource
 
         if (Pointer.current == null) return keyPressed;
 
-        // Registra el inicio del arrastre en el mismo press que ya usa el salto (un tap corto
-        // salta; si ese mismo dedo/click sigue abajo y baja lo suficiente, cuenta como slide).
         if (Pointer.current.press.wasPressedThisFrame)
         {
             pressStartPosition = Pointer.current.position.ReadValue();
@@ -43,7 +41,7 @@ public sealed class PointerAndKeyboardJumpInput : IJumpInputSource
             if (draggedDown >= SwipeDownThresholdPixels)
             {
                 swipeDetected = true;
-                fastFallConsumedThisPress = true; // un solo disparo por gesto, no uno por frame mientras se mantiene abajo
+                fastFallConsumedThisPress = true;
             }
         }
 

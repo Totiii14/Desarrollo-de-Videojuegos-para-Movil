@@ -29,15 +29,10 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     [SerializeField] private float groundCheckRadius = 0.15f;
     [SerializeField] private LayerMask groundLayer;
 
-    [Header("Visual")]
-    [Tooltip("Punto donde se instancia la marioneta visual. Si se deja vacío, se usa este mismo transform.")]
-    [SerializeField] private Transform visualPivot;
-
     [Header("Física")]
     [SerializeField] private Rigidbody2D playerRigidbody;
 
     IJumpInputSource inputSource = new PointerAndKeyboardJumpInput();
-    GameObject currentPuppet;
     Vector3 startPosition;
     bool jumpRequested;
     bool fastFallRequested;
@@ -48,30 +43,12 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         if (playerRigidbody == null) playerRigidbody = GetComponent<Rigidbody2D>();
         startPosition = transform.position;
 
-        // El mundo se mueve, el jugador solo sube/baja: congelamos X y rotación física.
         playerRigidbody.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
     }
 
     public void SetInputSource(IJumpInputSource source)
     {
         inputSource = source ?? new PointerAndKeyboardJumpInput();
-    }
-
-    public void SetupPuppet(GameObject puppetPrefab)
-    {
-        if (currentPuppet != null)
-        {
-            Destroy(currentPuppet);
-            currentPuppet = null;
-        }
-
-        if (puppetPrefab == null) return;
-
-        Transform targetPivot = visualPivot != null ? visualPivot : transform;
-        currentPuppet = Instantiate(puppetPrefab, targetPivot);
-        currentPuppet.transform.localPosition = Vector3.zero;
-        currentPuppet.transform.localRotation = Quaternion.identity;
-        currentPuppet.transform.localScale = Vector3.one;
     }
 
     public void ResetForNewRun()
@@ -121,8 +98,6 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         bool isGrounded = groundCheck != null &&
             Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
-        // Salto simple: solo despega si está apoyado. En el aire el input se descarta
-        // (no se guarda para el próximo aterrizaje) — así no hay doble salto posible.
         if (jumpRequested)
         {
             if (isGrounded)
@@ -135,8 +110,6 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
             jumpRequested = false;
         }
 
-        // Fast fall: solo tiene sentido en el aire (contra el suelo no hay nada que "tirar").
-        // Se descarta igual si está apoyado, para no arrastrar un pedido viejo al próximo salto.
         if (fastFallRequested)
         {
             if (!isGrounded)

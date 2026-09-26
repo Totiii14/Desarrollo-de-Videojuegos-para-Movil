@@ -12,7 +12,6 @@ public class EndlessLevelSegment : MonoBehaviour
 
     void Awake()
     {
-        // Hijos fijos del prefab (armados a mano en el Editor) — se cachean una sola vez.
         collectibles = GetComponentsInChildren<Collectible2D>(true);
     }
 

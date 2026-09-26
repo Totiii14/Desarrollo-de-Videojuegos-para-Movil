@@ -42,7 +42,6 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
 
     void Start()
     {
-        // Debug harness para pruebas aisladas en el Editor, mismo patrón que los demás minijuegos.
         if (MinigameManager.Instance == null)
         {
             Initialize(new MinigameInitData("idle_runner_debug", 1f, null));
@@ -59,10 +58,7 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
             hudView.ResetHUD();
 
         if (player != null)
-        {
             player.ResetForNewRun();
-            player.SetupPuppet(data.VisualPuppetPrefab);
-        }
     }
 
     public void StartMinigame()
@@ -94,9 +90,8 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
     {
         if (!isRunning || hudView == null || difficulty == null) return;
 
-        // Refresco continuo: en un endless runner el puntaje crece todo el tiempo con la distancia.
         hudView.UpdateScore(CalculateScore(), animate: false);
-        hudView.UpdateTimer(difficulty.ElapsedSeconds); // Reutilizado como "tiempo transcurrido", no como cuenta regresiva.
+        hudView.UpdateTimer(difficulty.ElapsedSeconds);
     }
 
     void HandleCoinCollected(int amount)

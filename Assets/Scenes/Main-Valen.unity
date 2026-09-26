@@ -5485,6 +5485,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4efb904fc02f2d441bca710bb38b6d65, type: 2}
   - {fileID: 11400000, guid: 8ce2e9c9fef77754294354be5e8b2228, type: 2}
   - {fileID: 11400000, guid: 60703d6cea521df44ab850be5c3a3410, type: 2}
+  - {fileID: 11400000, guid: ec616c4e3cadce64fa5b0edb3c6be64a, type: 2}
   buttonContainer: {fileID: 609532975}
   buttonPrefab: {fileID: -5616255013830424391, guid: f3cae4e30bd6175489a1899d3394de57, type: 3}
   canvasGroup: {fileID: 949965444}
