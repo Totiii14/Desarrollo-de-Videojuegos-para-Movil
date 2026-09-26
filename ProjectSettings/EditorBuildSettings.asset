@@ -5,7 +5,7 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Main.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
@@ -20,6 +20,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Minigames/MG_MemoryMatch.unity
     guid: f2b42cd3de925544e8aafecbae1f1561
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_SimonSays.unity
+    guid: c54fa0cdb6c8e7b48ab8126ba08c83bf
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_ColorTap.unity
+    guid: b369f7d9b03e0fe4cb9bd819714760d8
+  - enabled: 1
+    path: Assets/Scenes/Minigames/MG_Minesweeper.unity
+    guid: f6720d0894fa925478aae3f71d15ce0f
   - enabled: 1
     path: Assets/Scenes/Minigames/MG_IdleRun.unity
     guid: b1487b73ac0f1e84eb38ee73fc0a8791

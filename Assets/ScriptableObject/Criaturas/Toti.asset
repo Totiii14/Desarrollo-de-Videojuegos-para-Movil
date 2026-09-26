@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Toti
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Toti
+  basePuppetPrefab: {fileID: 7487602851321220318, guid: e5b742a5423b7db43bc856a1e3f57100, type: 3}
   minigamePuppets:
   - profile: 0
     puppetPrefab: {fileID: 8506227362310560903, guid: bd92a720bcedaf141b32ef1604778afc, type: 3}

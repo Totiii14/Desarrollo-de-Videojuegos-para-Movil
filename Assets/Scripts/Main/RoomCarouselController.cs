@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
 
@@ -64,7 +65,6 @@ public class RoomCarouselController : MonoBehaviour
     }
 
     // Celular (EnhancedTouch)
-
     private void HandleTouch()
     {
         if (Touch.activeTouches.Count == 0)
@@ -73,7 +73,6 @@ public class RoomCarouselController : MonoBehaviour
             {
                 OnDragCanceled(DragSource.Touch);
             }
-
             return;
         }
 
@@ -100,7 +99,6 @@ public class RoomCarouselController : MonoBehaviour
     }
 
     // PC: mouse (arrastrar con click)
-
     private void HandleMouse()
     {
         Mouse mouse = Mouse.current;
@@ -117,6 +115,16 @@ public class RoomCarouselController : MonoBehaviour
     private void OnDragBegan(DragSource source, Vector2 screenPosition)
     {
         if (activeDragSource != DragSource.None) return;
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            return;
+        }
+
+        // --- FILTRO DE PRIORIDAD: Si toca la mascota, NO mover la habitación ---
+        if (CreatureTouchHandler.IsPointerOverCreature(screenPosition)) return;
+
+        if (UIManager.IsUIBlocking) return;
 
         if (snapCoroutine != null)
         {

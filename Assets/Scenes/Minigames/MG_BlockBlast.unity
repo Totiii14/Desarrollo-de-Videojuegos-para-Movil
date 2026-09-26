@@ -177,10 +177,10 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
+  near clip plane: 0.01
+  far clip plane: 12
   field of view: 60
-  orthographic: 0
+  orthographic: 1
   orthographic size: 5
   m_Depth: -1
   m_CullingMask:
@@ -378,7 +378,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &201005182
 Transform:
@@ -393,8 +393,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 652693889}
   - {fileID: 541768062}
+  - {fileID: 652693889}
   - {fileID: 1225201059}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -508,7 +508,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 75, y: -100}
+  m_AnchoredPosition: {x: 75, y: -150}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &432618490
@@ -650,7 +650,7 @@ Transform:
   m_GameObject: {fileID: 465502933}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.7, y: 0, z: 0}
+  m_LocalPosition: {x: -1.8, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -719,7 +719,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 7866945982896999795, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &541768062
 Transform:
@@ -730,7 +730,7 @@ Transform:
   m_GameObject: {fileID: 541768061}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2, y: 6, z: 0}
+  m_LocalPosition: {x: -1.64, y: 5.02, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -745,6 +745,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 652693889}
+  - component: {fileID: 652693891}
   m_Layer: 0
   m_Name: DeckSlots
   m_TagString: Untagged
@@ -760,8 +761,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652693888}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -3, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -3.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -770,6 +771,25 @@ Transform:
   - {fileID: 1207048437}
   m_Father: {fileID: 201005182}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &652693891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652693888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc6ef553146a406409d6489e5baa9007, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeckViewportAnchor
+  targetCamera: {fileID: 34234278}
+  marginFromBottom: 0.9
+  slotSpacing: 1.8
+  slots:
+  - {fileID: 465502934}
+  - {fileID: 1537118680}
+  - {fileID: 1207048437}
 --- !u!1 &731037350
 GameObject:
   m_ObjectHideFlags: 0
@@ -780,12 +800,13 @@ GameObject:
   m_Component:
   - component: {fileID: 731037351}
   - component: {fileID: 731037353}
+  - component: {fileID: 731037354}
   m_Layer: 0
   m_Name: BlockBlast_Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!4 &731037351
 Transform:
@@ -821,7 +842,38 @@ MonoBehaviour:
   - {fileID: 465502935}
   - {fileID: 1537118681}
   - {fileID: 1207048438}
+  deckAnchor: {fileID: 652693891}
+  gridScaler: {fileID: 731037354}
   pointsPerCoin: 100
+--- !u!114 &731037354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731037350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42647a353bb01f044919b97cda92265a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldGridOrthographicScaler
+  _targetCamera: {fileID: 34234278}
+  _gridRoot: {fileID: 1225201059}
+  _fitMode: 0
+  _boundsSource: 1
+  _columns: 8
+  _rows: 8
+  _spacingX: 1.2
+  _spacingY: 1.2
+  _horizontalPadding: 0.05
+  _verticalPadding: 0.45
+  _verticalCenterOffset: 0
+  _minOrthoSize: 1
+  _maxOrthoSize: 50
+  _minGridScale: 2
+  _maxGridScale: 10
+  _referenceOrthoSize: 5
+  _autoRefitOnScreenChange: 1
 --- !u!1 &951235553
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,11 +907,11 @@ RectTransform:
   - {fileID: 276915168}
   m_Father: {fileID: 1721864706}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 389.8, y: -204.7}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -75, y: -150}
   m_SizeDelta: {x: 300, y: 100}
-  m_Pivot: {x: 0.5, y: 1}
+  m_Pivot: {x: 1, y: 1}
 --- !u!114 &951235555
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -994,7 +1046,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -350}
+  m_AnchoredPosition: {x: 0, y: -250}
   m_SizeDelta: {x: 1000, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1019219919
@@ -1123,7 +1175,7 @@ Transform:
   m_GameObject: {fileID: 1207048436}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.7, y: 0, z: 0}
+  m_LocalPosition: {x: 1.8, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1436,7 +1488,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -200}
+  m_AnchoredPosition: {x: 0, y: -150}
   m_SizeDelta: {x: 1000, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1580025218
@@ -1708,6 +1760,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameHUDView
   scoreText: {fileID: 1580025218}
   coinsText: {fileID: 951235555}
+  timerText: {fileID: 0}
   comboText: {fileID: 1019219919}
   comboGroup: {fileID: 2086542950}
   quitButton: {fileID: 432618490}
@@ -1804,6 +1857,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5212666741069132079, guid: e857e6978ab6596448313678f62c9094, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1869,8 +1926,8 @@ SceneRoots:
   - {fileID: 731037351}
   - {fileID: 1304769163}
   - {fileID: 201005182}
+  - {fileID: 1721864706}
   - {fileID: 1738282480}
   - {fileID: 1676716238}
   - {fileID: 125432540}
   - {fileID: 1809530568}
-  - {fileID: 1721864706}

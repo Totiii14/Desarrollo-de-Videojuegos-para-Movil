@@ -1,10 +1,21 @@
+using System;
 using UnityEngine;
 
 public class Creature : MonoBehaviour
 {
+    public event Action OnCreatureStateChanged;
+
     [Header("Especie")]
     [SerializeField] private CreatureSpecies species;
     public CreatureSpecies Species => species;
+
+    [Header("Anclaje Visual (Hijo de la C�mara)")]
+    [SerializeField] private Transform visualAnchor;
+    private BaseCreature currentPuppet;
+
+    [Header("Alimentación")]
+    [SerializeField] private CreatureFeedingReceiver feedingReceiver;
+    [SerializeField] private FoodInventoryManager inventoryManager;
 
     [Header("Stats (0-100)")]
     [Range(0, 100)] public float hunger = 80f;
@@ -27,9 +38,43 @@ public class Creature : MonoBehaviour
 
     bool isSleeping;
 
+    void OnEnable()
+    {
+        if (CosmeticInventoryManager.Instance != null)
+            CosmeticInventoryManager.Instance.OnEquipmentChanged += HandleEquipmentChanged;
+    }
+
+    void OnDisable()
+    {
+        if (CosmeticInventoryManager.Instance != null)
+            CosmeticInventoryManager.Instance.OnEquipmentChanged -= HandleEquipmentChanged;
+    }
+
+    void HandleEquipmentChanged()
+    {
+        if (currentPuppet != null) currentPuppet.RefreshCosmetics();
+    }
+
     public int Level => level;
     public float Xp => xp;
     public float XpToNextLevel => level * XpPerLevelBase;
+
+
+    void Awake()
+    {
+        if (feedingReceiver != null)
+        {
+            feedingReceiver.BindCreature(this, inventoryManager);
+
+            FoodDragMediator mediator = FindAnyObjectByType<FoodDragMediator>();
+            if (mediator != null)
+            {
+                mediator.SetReceiver(feedingReceiver);
+            }
+        }
+    }
+
+
 
     public void SetSpecies(CreatureSpecies newSpecies, CreatureSaveState state)
     {
@@ -40,6 +85,47 @@ public class Creature : MonoBehaviour
         isSleeping = state.isSleeping;
         level = state.level;
         xp = state.xp;
+
+        SpawnPuppet();
+
+        // Notificaci�n instant�nea a la UI
+        OnCreatureStateChanged?.Invoke();
+    }
+
+    private void SpawnPuppet()
+    {
+        if (currentPuppet != null)
+        {
+            if (PoolManager.Instance != null) PoolManager.Instance.Despawn(currentPuppet.gameObject);
+            else Destroy(currentPuppet.gameObject);
+        }
+
+        if (species == null || species.basePuppetPrefab == null) return;
+
+        Transform parentAnchor = visualAnchor != null ? visualAnchor : transform;
+
+        GameObject puppetObj;
+        if (PoolManager.Instance != null)
+            puppetObj = PoolManager.Instance.Spawn(species.basePuppetPrefab, parentAnchor.position, Quaternion.identity, parentAnchor);
+        else
+            puppetObj = Instantiate(species.basePuppetPrefab, parentAnchor);
+
+        puppetObj.transform.localPosition = Vector3.zero;
+        puppetObj.transform.localRotation = Quaternion.identity;
+        puppetObj.transform.localScale = Vector3.one;
+
+        currentPuppet = puppetObj.GetComponent<BaseCreature>();
+        if (currentPuppet != null)
+        {
+            currentPuppet.SetSleeping(isSleeping);
+            currentPuppet.RefreshCosmetics();
+        }
+
+        // Si el prefab tiene su propio TouchHandler, le asignamos esta criatura
+        if (puppetObj.TryGetComponent<CreatureTouchHandler>(out var touchHandler))
+        {
+            touchHandler.RefreshReferences();
+        }
     }
 
     public CreatureSaveState CaptureState() => new CreatureSaveState
@@ -76,16 +162,21 @@ public class Creature : MonoBehaviour
 
         float hungerGain;
         float affinityDelta;
+        bool isFavorite = false;
+        bool isRejected = false; // <--- Nueva variable
 
+        // 1. Evaluamos la preferencia independientemente de las barras
         switch (species.GetPreference(food))
         {
             case FoodPreferenceLevel.Favorite:
                 hungerGain = BaseFeedAmount * 1.5f;
                 affinityDelta = 6f;
+                isFavorite = true;
                 break;
             case FoodPreferenceLevel.Rejected:
                 hungerGain = 0f;
                 affinityDelta = -4f;
+                isRejected = true; // <--- Marcamos que la odia
                 break;
             default:
                 hungerGain = BaseFeedAmount;
@@ -93,38 +184,66 @@ public class Creature : MonoBehaviour
                 break;
         }
 
+        // 2. Aplicamos matem�ticas
         hunger = Mathf.Clamp(hunger + hungerGain, 0f, 100f);
         affinity = Mathf.Clamp(affinity + affinityDelta, 0f, 100f);
 
-        if (hungerGain > 0f)
-            AddXp(XpPerFeed);
+        // 3. Feedback Visual basado puramente en el GUSTO, no en las matem�ticas
+        if (currentPuppet != null)
+        {
+            if (isRejected)
+            {
+                currentPuppet.PlaySad(); // Solo hace animaci�n triste si realmente la odia
+            }
+            else
+            {
+                // Si la comida no es rechazada, siempre la come (incluso si ya estaba lleno)
+                currentPuppet.PlayEat(isFavorite);
+            }
+        }
+
+        if (hungerGain > 0f) AddXp(XpPerFeed);
+        OnCreatureStateChanged?.Invoke();
     }
 
 
+
+    public void Pet()
+    {
+        if (isSleeping) return;
+
+        affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
+        if (currentPuppet != null) currentPuppet.PlayHappy();
+
+        Debug.Log("[Creature] Pet recibido con �xito.");
+        OnCreatureStateChanged?.Invoke();
+    }
 
     public void RewardFromMinigame(float energyCost, float affinityGain, float xpGain)
     {
         energy = Mathf.Clamp(energy - energyCost, 0f, 100f);
         affinity = Mathf.Clamp(affinity + affinityGain, 0f, 100f);
         AddXp(xpGain);
+        OnCreatureStateChanged?.Invoke();
     }
-
-
-
-
 
     public void Play()
     {
-        if (isSleeping) return;
-        if (energy < PlayEnergyCost) return;
+        if (isSleeping || energy < PlayEnergyCost) return;
+
         energy = Mathf.Clamp(energy - PlayEnergyCost, 0f, 100f);
         affinity = Mathf.Clamp(affinity + PlayAfinidadGain, 0f, 100f);
         AddXp(XpPerPlay);
+
+        if (currentPuppet != null) currentPuppet.PlayHappy();
+        OnCreatureStateChanged?.Invoke();
     }
 
     public void Sleep()
     {
         isSleeping = !isSleeping;
+        if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
+        OnCreatureStateChanged?.Invoke();
     }
 
     void AddXp(float amount)
@@ -134,6 +253,7 @@ public class Creature : MonoBehaviour
         {
             xp -= XpToNextLevel;
             level++;
+            if (currentPuppet != null) currentPuppet.PlayHappy();
         }
     }
 }

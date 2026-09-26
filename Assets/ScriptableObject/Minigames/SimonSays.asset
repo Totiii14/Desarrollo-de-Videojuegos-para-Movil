@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90850cd7626d4a64c844430050b4f4d8, type: 3}
+  m_Name: SimonSays
+  m_EditorClassIdentifier: Assembly-CSharp::MinigameData
+  minigameID: MG_SimonSays
+  displayName: Simon Says
+  icon: {fileID: 21300000, guid: 8335eec71a880464c93d11b9502937ec, type: 3}
+  gameplaySceneName: MG_SimonSays
+  defaultUnlockedState: 1
+  requiredPuppetProfile: 3

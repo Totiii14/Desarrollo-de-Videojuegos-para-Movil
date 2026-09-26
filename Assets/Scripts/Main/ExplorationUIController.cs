@@ -10,7 +10,7 @@ public class ExplorationUIController : MonoBehaviour
     [SerializeField] private Button searchButton;
     [SerializeField] private TMP_Text resultText;
 
-    const int SearchReward = 10;
+    public int SearchReward = 10;
 
     void Start()
     {
