@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameData
   minigameID: MG_Minesweeper
   displayName: Minesweeper
-  icon: {fileID: 21300000, guid: 25474e63f962410478e9b39f41cf9173, type: 3}
+  icon: {fileID: 1743843036, guid: 8699bf05b186c2e4691dfada191f4d11, type: 3}
   gameplaySceneName: MG_Minesweeper
   defaultUnlockedState: 1
   requiredPuppetProfile: 3

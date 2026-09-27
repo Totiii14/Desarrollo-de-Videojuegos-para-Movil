@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameData
   minigameID: MG_ColorTap
   displayName: Color Tap
-  icon: {fileID: 21300000, guid: ff10a2d655a52324b93a9f57276cbbd5, type: 3}
+  icon: {fileID: -1884291362, guid: 8699bf05b186c2e4691dfada191f4d11, type: 3}
   gameplaySceneName: MG_ColorTap
   defaultUnlockedState: 1
   requiredPuppetProfile: 3
