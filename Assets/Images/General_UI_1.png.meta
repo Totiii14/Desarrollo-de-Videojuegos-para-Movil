@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e9b29cebc692ae74d912ae42ad7b3724
+guid: 64236fad76cb8ec4b8cd86d3d3175fd9
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -110,11 +110,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: General_UI_0
+      name: General_UI_1_0
       rect:
         serializedVersion: 2
-        x: 58
-        y: 450
+        x: 92
+        y: 862
         width: 382
         height: 97
       alignment: 0
@@ -125,18 +125,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 51b25d4e272cdec46a45cb9b4af65d23
-      internalID: -1960321783
+      spriteID: 8786e8414b766494fa13e6d67edb2494
+      internalID: -1332391280
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_1
+      name: General_UI_1_1
       rect:
         serializedVersion: 2
-        x: 489
-        y: 442
+        x: 523
+        y: 854
         width: 80
         height: 80
       alignment: 0
@@ -147,20 +147,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 890df997b8b9b574f90bda5e47dd0139
-      internalID: -1621804900
+      spriteID: cd7cbfe19d98b7f4bb410af9f94a51f2
+      internalID: -144395683
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_2
+      name: General_UI_1_2
       rect:
         serializedVersion: 2
-        x: 595
-        y: 363
+        x: 629
+        y: 692
         width: 170
-        height: 168
+        height: 251
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -169,18 +169,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fd01cf812a936384383d88f18f1c6c45
-      internalID: 1409164126
+      spriteID: ad83853d6e2fdd0428e7b78430185d4c
+      internalID: 133923245
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_3
+      name: General_UI_1_3
       rect:
         serializedVersion: 2
-        x: 41
-        y: 301
+        x: 75
+        y: 713
         width: 129
         height: 133
       alignment: 0
@@ -191,18 +191,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f748160c27205b54aa446e7af8808b11
-      internalID: -739401612
+      spriteID: 344ed33ccd2b90749a635e7de3c09655
+      internalID: -14502432
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_4
+      name: General_UI_1_4
       rect:
         serializedVersion: 2
-        x: 185
-        y: 306
+        x: 219
+        y: 718
         width: 129
         height: 129
       alignment: 0
@@ -213,19 +213,19 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3729023ad80ac784bb81c8683af5ed10
-      internalID: -271758410
+      spriteID: 4ae9a5f46b0bee446970cf1d0a589d66
+      internalID: -1298650276
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_5
+      name: General_UI_1_5
       rect:
         serializedVersion: 2
-        x: 327
-        y: 304
-        width: 123
+        x: 362
+        y: 716
+        width: 122
         height: 133
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -235,18 +235,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 103581e2a49999e439792dec263fc68d
-      internalID: 1635285258
+      spriteID: 6aab566442c0a8044afabd58b5449dc5
+      internalID: 1907270773
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_6
+      name: General_UI_1_6
       rect:
         serializedVersion: 2
-        x: 489
-        y: 327
+        x: 523
+        y: 739
         width: 77
         height: 83
       alignment: 0
@@ -257,20 +257,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 782f9a1faf5ce5648a6d066cc319877d
-      internalID: -1629368835
+      spriteID: c47277234d7600649ada660abf87593d
+      internalID: -966556234
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_7
+      name: General_UI_1_7
       rect:
         serializedVersion: 2
-        x: 35
-        y: 198
-        width: 221
-        height: 46
+        x: 71
+        y: 638
+        width: 243
+        height: 66
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -279,40 +279,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8c9c174e5a6f9d949975360f5566ad58
-      internalID: -1206609883
+      spriteID: 244a6ee90f7299145ab5871be7906729
+      internalID: 402301093
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_8
+      name: General_UI_1_8
       rect:
         serializedVersion: 2
-        x: 49
-        y: 242
-        width: 221
-        height: 35
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e4d8f5abc99b596408585750110efc8e
-      internalID: 1503134571
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: General_UI_9
-      rect:
-        serializedVersion: 2
-        x: 302
-        y: 98
+        x: 336
+        y: 510
         width: 198
         height: 200
       alignment: 0
@@ -323,20 +301,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ce571f8173fa9e646aab67b4444ad435
-      internalID: 351219601
+      spriteID: 7ac262ee97fa88f41bcc23584398430d
+      internalID: -545641061
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_10
+      name: General_UI_1_9
       rect:
         serializedVersion: 2
-        x: 517
-        y: 119
-        width: 128
-        height: 124
+        x: 553
+        y: 532
+        width: 122
+        height: 122
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -345,20 +323,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 79d175817c435624c898f3311cf36239
-      internalID: -74418831
+      spriteID: d29d35d5073da7b408b0acdd1550ebf4
+      internalID: 1377067504
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_11
+      name: General_UI_1_10
       rect:
         serializedVersion: 2
-        x: 35
-        y: 131
-        width: 249
-        height: 61
+        x: 74
+        y: 598
+        width: 194
+        height: 33
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -367,18 +345,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b44528a09f6f51a4ea2e08ecf458d15c
-      internalID: 453422111
+      spriteID: 37e285d3ad3373845ac83c72b8230338
+      internalID: -709996265
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: General_UI_12
+      name: General_UI_1_11
       rect:
         serializedVersion: 2
-        x: 673
-        y: 137
+        x: 707
+        y: 549
         width: 91
         height: 83
       alignment: 0
@@ -389,8 +367,96 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3b3f49423f7070944bb863b4784061aa
-      internalID: 1095238055
+      spriteID: d6361e2587f7bf24195e240f37e2d228
+      internalID: -828220465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: General_UI_1_12
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 494
+        width: 244
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a4a0a62255942d40b1bad1ecab1fde0
+      internalID: -1201095209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: General_UI_1_13
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 390
+        width: 243
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d0ae198862ce7e40be4218dab580729
+      internalID: -1868638275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: General_UI_1_14
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 279
+        width: 546
+        height: 209
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bc0a5177063c05458a3e6d2dd71af87
+      internalID: 232489479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: General_UI_1_15
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 288
+        width: 208
+        height: 79
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f20ae8e92839b184b8f0cc40070083e6
+      internalID: -490899746
       vertices: []
       indices: 
       edges: []
@@ -399,7 +465,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 45f55339e9f9ae04c93e1187c57bec12
+    spriteID: e5c21ca5b7f0fbf43921425066f8199c
     internalID: 0
     vertices: []
     indices: 
@@ -411,19 +477,22 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      General_UI_0: -1960321783
-      General_UI_1: -1621804900
-      General_UI_10: -74418831
-      General_UI_11: 453422111
-      General_UI_12: 1095238055
-      General_UI_2: 1409164126
-      General_UI_3: -739401612
-      General_UI_4: -271758410
-      General_UI_5: 1635285258
-      General_UI_6: -1629368835
-      General_UI_7: -1206609883
-      General_UI_8: 1503134571
-      General_UI_9: 351219601
+      General_UI_1_0: -1332391280
+      General_UI_1_1: -144395683
+      General_UI_1_10: -709996265
+      General_UI_1_11: -828220465
+      General_UI_1_12: -1201095209
+      General_UI_1_13: -1868638275
+      General_UI_1_14: 232489479
+      General_UI_1_15: -490899746
+      General_UI_1_2: 133923245
+      General_UI_1_3: -14502432
+      General_UI_1_4: -1298650276
+      General_UI_1_5: 1907270773
+      General_UI_1_6: -966556234
+      General_UI_1_7: 402301093
+      General_UI_1_8: -545641061
+      General_UI_1_9: 1377067504
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

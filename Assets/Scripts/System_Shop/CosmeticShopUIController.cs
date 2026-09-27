@@ -51,13 +51,13 @@ public class CosmeticShopUIController : MonoBehaviour
         if (inventory.IsOwned(item))
         {
             inventory.Equip(item);
-            SetResultText("Equipado.");
+            SetResultText("Equiped.");
             return;
         }
 
         if (item.CurrencyType != CurrencyType.Soft)
         {
-            SetResultText("Disponible próximamente.");
+            SetResultText("Coming Soon...");
             return;
         }
 
@@ -69,7 +69,7 @@ public class CosmeticShopUIController : MonoBehaviour
         }
         else
         {
-            SetResultText("No te alcanza la plata.");
+            SetResultText("Not enough money.");
         }
     }
 

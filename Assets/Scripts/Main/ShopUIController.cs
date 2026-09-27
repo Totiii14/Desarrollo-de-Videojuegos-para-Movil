@@ -59,7 +59,7 @@ public class ShopUIController : MonoBehaviour
             inventory.Add(food, 1);
             SetResultText("");
 
-            // Juice: Animación de "Inflado/Punch" en la cantidad comprada
+            // Juice: Animaciï¿½n de "Inflado/Punch" en la cantidad comprada
             if (index < ownedLabels.Length && ownedLabels[index] != null)
             {
                 ownedLabels[index].transform.DOKill();
@@ -69,7 +69,7 @@ public class ShopUIController : MonoBehaviour
         }
         else
         {
-            SetResultText("No te alcanza la plata.");
+            SetResultText("Not enough money.");
             if (resultText != null) resultText.transform.DOShakePosition(0.3f, 10f);
         }
     }
