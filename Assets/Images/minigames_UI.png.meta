@@ -226,7 +226,7 @@ TextureImporter:
         x: 155
         y: 84
         width: 496
-        height: 80
+        height: 37
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -237,6 +237,28 @@ TextureImporter:
       bones: []
       spriteID: 33f0be69b715842428561ef97a28c9a3
       internalID: -813172159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: minigames_UI_6
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 123
+        width: 496
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01035637039687c4da95a32b87957dce
+      internalID: -1561738351
       vertices: []
       indices: 
       edges: []
@@ -263,6 +285,7 @@ TextureImporter:
       minigames_UI_3: -771952991
       minigames_UI_4: -1368253280
       minigames_UI_5: -813172159
+      minigames_UI_6: -1561738351
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
