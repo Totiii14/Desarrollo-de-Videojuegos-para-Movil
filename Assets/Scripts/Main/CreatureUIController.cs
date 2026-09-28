@@ -145,7 +145,7 @@ public class CreatureUIController : MonoBehaviour
                 xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutQuad);
         }
 
-        UIUtils.SetText(levelLabel, "Nv. " + creature.Level);
+        UIUtils.SetText(levelLabel, "Lv. " + creature.Level);
     }
 
 

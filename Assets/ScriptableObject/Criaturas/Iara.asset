@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: Iara
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Iara
+  basePuppetPrefab: {fileID: 7487602851321220318, guid: e1c1cca60de283c4abb3d84603ff5c89, type: 3}
+  minigamePuppets:
+  - profile: 0
+    puppetPrefab: {fileID: 8506227362310560903, guid: 6b44e95c8a726ec4d8d607a21e1d7886, type: 3}
   hungerDecayPerSecond: 0.5
   energyDecayPerSecond: 0.3
   energyRegenPerSecondWhileSleeping: 8
