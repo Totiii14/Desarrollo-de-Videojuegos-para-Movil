@@ -127,6 +127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 973193063863725910, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2962631805123428088, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
       propertyPath: m_LocalPosition.x
       value: -588.963
@@ -167,6 +171,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4287214144979092917, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      propertyPath: m_Icon
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 4508082964243017745, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
       propertyPath: m_Name
       value: Player
@@ -175,10 +183,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6450670907476029786, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8378580509366733223, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
       propertyPath: jumpForce
       value: 10.17
       objectReference: {fileID: 0}
+    - target: {fileID: 8378580509366733223, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      propertyPath: visualPivot
+      value: 
+      objectReference: {fileID: 1782823510}
     - target: {fileID: 8378580509366733223, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
       propertyPath: fallGravityMultiplier
       value: 4
@@ -187,9 +203,17 @@ PrefabInstance:
       propertyPath: riseGravityMultiplier
       value: 2.5
       objectReference: {fileID: 0}
+    - target: {fileID: 8893377103537880783, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8893377103537880783, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2962631805123428088, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1782823510}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ed05c5b29161c664ab29ab0d3d0b6132, type: 3}
 --- !u!1 &34234276
@@ -716,8 +740,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 7.6, y: 1.5}
-  m_SizeDelta: {x: 214.19876, y: 50}
+  m_AnchoredPosition: {x: 6.575, y: -0.8336}
+  m_SizeDelta: {x: 230.9038, y: 77.5143}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &321052050
 MonoBehaviour:
@@ -741,8 +765,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Touch to jump
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d86e933e6ca983a45ad912f7d7fa9882, type: 2}
+  m_sharedMaterial: {fileID: -5660775149628104760, guid: d86e933e6ca983a45ad912f7d7fa9882, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -766,8 +790,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -846,15 +870,15 @@ RectTransform:
   m_GameObject: {fileID: 338447793}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.570244, y: 1.631075, z: 1.5348406}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 4, y: 1.1712773, z: 1.1021712}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 321052049}
   m_Father: {fileID: 1721864706}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 387}
+  m_AnchoredPosition: {x: 0, y: 150}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &338447795
@@ -1336,7 +1360,7 @@ GameObject:
   - component: {fileID: 731037352}
   - component: {fileID: 731037354}
   m_Layer: 0
-  m_Name: IdleRunne_Manager
+  m_Name: IdleRunner_Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2275,6 +2299,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1782823509
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1782823510}
+  m_Layer: 0
+  m_Name: VisualPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1782823510
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1782823509}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.075, z: 0}
+  m_LocalScale: {x: 0.04, y: 0.04, z: 0.04}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 910735616}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1809530568
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2374,7 +2429,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -156}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &2086542950
@@ -2400,9 +2455,9 @@ SceneRoots:
   - {fileID: 731037351}
   - {fileID: 1304769163}
   - {fileID: 201005182}
+  - {fileID: 1721864706}
   - {fileID: 1738282480}
   - {fileID: 1676716238}
   - {fileID: 125432540}
   - {fileID: 1809530568}
-  - {fileID: 1721864706}
   - {fileID: 13072502}

@@ -58,8 +58,13 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
             hudView.ResetHUD();
 
         if (player != null)
+        {
+            player.SetupPuppet(data.VisualPuppetPrefab);
             player.ResetForNewRun();
+        }
     }
+
+
 
     public void StartMinigame()
     {

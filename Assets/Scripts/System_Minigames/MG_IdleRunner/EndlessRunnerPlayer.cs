@@ -7,21 +7,21 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     public event Action OnObstacleHit;
     public event Action<int> OnCoinCollected;
 
+    [Header("Anclaje Visual (Puppet)")]
+    [SerializeField] private Transform visualPivot;
+    private GameObject currentPuppet;
+
     [Header("Salto")]
     [Tooltip("Velocidad vertical instantánea aplicada al saltar. La gravedad real se configura en Rigidbody2D.gravityScale.")]
     [SerializeField] private float jumpForce = 11f;
 
-    [Tooltip("Multiplicador de gravedad aplicado mientras el player sube (velocidad vertical positiva). " +
-        "1 = sin cambio; valores mayores acortan la subida para que el salto se sienta rápido y contundente " +
-        "en vez de 'flotar' o deslizarse hacia arriba.")]
+    [Tooltip("Multiplicador de gravedad aplicado mientras el player sube (velocidad vertical positiva).")]
     [SerializeField] private float riseGravityMultiplier = 1.6f;
 
-    [Tooltip("Multiplicador de gravedad aplicado solo mientras el player está cayendo (velocidad vertical negativa). " +
-        "1 = sin cambio; valores mayores hacen la caída más rápida y pesada sin afectar la subida del salto.")]
+    [Tooltip("Multiplicador de gravedad aplicado solo mientras el player está cayendo (velocidad vertical negativa).")]
     [SerializeField] private float fallGravityMultiplier = 2f;
 
-    [Tooltip("Velocidad vertical instantánea (hacia abajo) aplicada al deslizar/soltar en el aire. " +
-        "Permite reaccionar rápido contra obstáculos: en vez de esperar la caída normal, el player se tira de una.")]
+    [Tooltip("Velocidad vertical instantánea (hacia abajo) aplicada al deslizar/soltar en el aire.")]
     [SerializeField] private float fastFallForce = 20f;
 
     [Header("Detección de Suelo")]
@@ -44,6 +44,28 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         startPosition = transform.position;
 
         playerRigidbody.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+    }
+
+    public void SetupPuppet(GameObject puppetPrefab)
+    {
+        if (currentPuppet != null)
+        {
+            Destroy(currentPuppet);
+            currentPuppet = null;
+        }
+
+        if (puppetPrefab == null) return;
+
+        Transform targetPivot = visualPivot != null ? visualPivot : transform;
+        currentPuppet = Instantiate(puppetPrefab, targetPivot);
+        currentPuppet.transform.localPosition = Vector3.zero;
+        currentPuppet.transform.localRotation = Quaternion.identity;
+        currentPuppet.transform.localScale = Vector3.one;
+
+        if (currentPuppet.TryGetComponent<BaseCreature>(out var creatureView))
+        {
+            creatureView.RefreshCosmetics();
+        }
     }
 
     public void SetInputSource(IJumpInputSource source)

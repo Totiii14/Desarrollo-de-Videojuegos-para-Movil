@@ -85,6 +85,7 @@ public class Creature : MonoBehaviour
         isSleeping = state.isSleeping;
         level = state.level;
         xp = state.xp;
+        isSleeping = false;
 
         SpawnPuppet();
 

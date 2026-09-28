@@ -64,6 +64,28 @@ public class RoomCarouselController : MonoBehaviour
         HandleMouse();
     }
 
+
+
+
+    [Header("Bloqueo de Navegación")]
+    [SerializeField] private bool isLocked;
+    public bool IsLocked
+    {
+        get => isLocked;
+        set
+        {
+            if (isLocked == value) return;
+            isLocked = value;
+
+            if (isLocked && isDragging)
+            {
+                OnDragCanceled(activeDragSource);
+            }
+        }
+    }
+
+
+
     // Celular (EnhancedTouch)
     private void HandleTouch()
     {
@@ -114,6 +136,7 @@ public class RoomCarouselController : MonoBehaviour
 
     private void OnDragBegan(DragSource source, Vector2 screenPosition)
     {
+        if (isLocked) return;
         if (activeDragSource != DragSource.None) return;
 
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
@@ -121,7 +144,6 @@ public class RoomCarouselController : MonoBehaviour
             return;
         }
 
-        // --- FILTRO DE PRIORIDAD: Si toca la mascota, NO mover la habitación ---
         if (CreatureTouchHandler.IsPointerOverCreature(screenPosition)) return;
 
         if (UIManager.IsUIBlocking) return;
@@ -240,4 +262,18 @@ public class RoomCarouselController : MonoBehaviour
         SetCameraTo(target);
         snapCoroutine = null;
     }
+
+
+
+
+    // Inicia el juego en la habitacion -- Eliminar isSleeping = false en SetSpecies de Creature
+
+    //public void SnapToRoom(int roomIndex)
+    //{
+    //    currentRoom = WrapIndex(roomIndex);
+    //    SetCameraTo(roomCameraPoints[currentRoom]);
+    //    OnRoomChanged?.Invoke(currentRoom);
+    //}
+
+
 }

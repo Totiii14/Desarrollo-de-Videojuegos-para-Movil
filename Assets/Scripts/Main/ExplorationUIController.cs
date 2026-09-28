@@ -21,6 +21,6 @@ public class ExplorationUIController : MonoBehaviour
     {
         bool found = collection.TryUnlockNext();
         economy.Add(SearchReward);
-        resultText.text = found ? $"¡Encontraste una criatura nueva! (+{SearchReward} plata)" : $"No hay más criaturas para encontrar por ahora. (+{SearchReward} plata)";
+        resultText.text = found ? $"¡Encontraste una criatura nueva! (+{SearchReward} plata)" : $"No hay mas criaturas para encontrar por ahora. (+{SearchReward} monedas)";
     }
 }
