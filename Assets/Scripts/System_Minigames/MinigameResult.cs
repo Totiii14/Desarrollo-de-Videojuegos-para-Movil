@@ -1,9 +1,6 @@
 using System;
 
-/// <summary>
-/// Resultado inmutable de una partida. Se construye una sola vez, al morir/terminar
-/// el minijuego, y se propaga vía evento — nunca se allocan resultados intermedios.
-/// </summary>
+// Se construye una sola vez, al morir/terminar el minijuego -- funciona mediante evento
 [Serializable]
 public readonly struct MinigameResult
 {

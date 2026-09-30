@@ -13,7 +13,6 @@ public class CreatureTouchHandler : MonoBehaviour
     [SerializeField] private Collider2D creatureCollider;
 
     [Header("Configuración de Caricia")]
-    [Tooltip("Distancia mínima acumulada para registrar caricia continua")]
     [SerializeField] private float strokeDistanceThreshold = 50f;
     [SerializeField] private float petCooldown = 0.35f;
 
@@ -57,9 +56,6 @@ public class CreatureTouchHandler : MonoBehaviour
             targetCreature = GetComponent<Creature>();
     }
 
-    /// <summary>
-    /// Consulta global para que el carrusel sepa si el puntero está sobre la mascota.
-    /// </summary>
     public static bool IsPointerOverCreature(Vector2 screenPosition)
     {
         if (instance == null) return false;
@@ -72,7 +68,8 @@ public class CreatureTouchHandler : MonoBehaviour
         HandleMouseInput();
     }
 
-    // --- ENTRADA MOBILE (TOUCH) ---
+
+    // --- ENTRADA MOBILE ---
     private void HandleTouchInput()
     {
         if (Touch.activeTouches.Count == 0)
@@ -92,7 +89,7 @@ public class CreatureTouchHandler : MonoBehaviour
                     isTouchingMe = true;
                     lastTouchPos = screenPos;
                     currentStrokeDistance = 0f;
-                    TryTriggerPet(); // Feedback instantáneo al primer toque
+                    TryTriggerPet(); // Feedback
                 }
                 break;
 
@@ -125,7 +122,7 @@ public class CreatureTouchHandler : MonoBehaviour
         }
     }
 
-    // --- ENTRADA PC / EDITOR (MOUSE) ---
+    // --- ENTRADA PC / EDITOR ---
     private void HandleMouseInput()
     {
         Mouse mouse = Mouse.current;
@@ -140,7 +137,7 @@ public class CreatureTouchHandler : MonoBehaviour
                 isTouchingMe = true;
                 lastTouchPos = mousePos;
                 currentStrokeDistance = 0f;
-                TryTriggerPet(); // Feedback instantáneo al hacer clic
+                TryTriggerPet(); // Feedback al hacer clic
             }
         }
         else if (isTouchingMe && mouse.leftButton.isPressed)
@@ -153,7 +150,7 @@ public class CreatureTouchHandler : MonoBehaviour
 
                 if (currentStrokeDistance >= strokeDistanceThreshold)
                 {
-                    TryTriggerPet(); // Caricia continua con mouse
+                    TryTriggerPet(); // Caricia con mouse
                     currentStrokeDistance = 0f;
                 }
             }
@@ -189,13 +186,12 @@ public class CreatureTouchHandler : MonoBehaviour
         if (mainCam == null) mainCam = Camera.main;
         if (mainCam == null) return false;
 
-        // Auto-recuperación si el collider se instanció después
         if (creatureCollider == null)
             creatureCollider = GetComponentInChildren<Collider2D>();
 
         if (creatureCollider == null || !creatureCollider.enabled) return false;
 
-        // Proyección mediante Raycast 2D (funciona 100% con Triggers y cualquier cámara)
+        // Raycast 2D
         Ray ray = mainCam.ScreenPointToRay(screenPos);
         RaycastHit2D hit = Physics2D.GetRayIntersection(ray, Mathf.Infinity);
 
@@ -204,7 +200,6 @@ public class CreatureTouchHandler : MonoBehaviour
             return true;
         }
 
-        // Fallback matemático por coordenadas directas
         float planeZ = creatureCollider.transform.position.z - mainCam.transform.position.z;
         Vector3 worldPoint = mainCam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, planeZ));
         return creatureCollider.OverlapPoint((Vector2)worldPoint);

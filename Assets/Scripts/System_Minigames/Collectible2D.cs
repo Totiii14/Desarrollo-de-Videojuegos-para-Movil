@@ -16,7 +16,6 @@ public class Collectible2D : MonoBehaviour
     {
         transform.localScale = Vector3.one;
 
-        // Animación pasiva continua de rotación
         idleRotateTween = transform.DORotate(new Vector3(0f, 360f, 0f), rotationDuration, RotateMode.FastBeyond360)
             .SetLoops(-1, LoopType.Restart)
             .SetEase(Ease.Linear);
@@ -44,7 +43,6 @@ public class Collectible2D : MonoBehaviour
                 PoolManager.Instance.Spawn(collectionVfxPrefab, transform.position, Quaternion.identity);
             }
 
-            // Game Feel: La moneda se encoge e infla (Pop) antes de ocultarse
             transform.DOKill();
             transform.DOScale(Vector3.zero, 0.15f)
                 .SetEase(Ease.InBack)
@@ -59,6 +57,6 @@ public class Collectible2D : MonoBehaviour
 
     void OnDisable()
     {
-        transform.DOKill(); // Blindaje de seguridad para objetos pooleados
+        transform.DOKill();
     }
 }

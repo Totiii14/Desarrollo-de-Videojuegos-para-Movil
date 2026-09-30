@@ -18,7 +18,7 @@ public class PipeSpawner : MonoBehaviour
 
     [Header("Configuración de Monedas (Coleccionables)")]
     [Range(0f, 1f)]
-    [SerializeField] private float coinSpawnChance = 0.6f; // Probabilidad del 60% de que aparezca moneda
+    [SerializeField] private float coinSpawnChance = 0.6f; // Probabilidad de que aparezca moneda
 
     IObjectPool<PipeController> pool;
     Coroutine spawnRoutine;
@@ -45,7 +45,6 @@ public class PipeSpawner : MonoBehaviour
 
     void OnGetPipe(PipeController pipe)
     {
-        // BLINDAJE DEFENSIVO ANTE REFERENCIAS DESTRUIDAS POR DESCARGA DE ESCENA
         if (pipe == null || pipe.gameObject == null) return;
 
         pipe.gameObject.SetActive(true);
@@ -121,7 +120,7 @@ public class PipeSpawner : MonoBehaviour
         pipe.transform.SetPositionAndRotation(position, Quaternion.identity);
         pipe.Configure(pool, birdController);
 
-        // LÓGICA MODULAR DE APARICIÓN ALEATORIA DE MONEDAS
+        // LÓGICA DE APARICIÓN ALEATORIA DE MONEDAS
         bool shouldSpawnCoin = Random.value <= coinSpawnChance;
         pipe.ToggleCoin(shouldSpawnCoin);
     }

@@ -89,7 +89,6 @@ public class Creature : MonoBehaviour
 
         SpawnPuppet();
 
-        // Notificaci�n instant�nea a la UI
         OnCreatureStateChanged?.Invoke();
     }
 

@@ -7,21 +7,14 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     public event Action OnObstacleHit;
     public event Action<int> OnCoinCollected;
 
-    [Header("Anclaje Visual (Puppet)")]
+    [Header("Puppet")]
     [SerializeField] private Transform visualPivot;
     private GameObject currentPuppet;
 
     [Header("Salto")]
-    [Tooltip("Velocidad vertical instantánea aplicada al saltar. La gravedad real se configura en Rigidbody2D.gravityScale.")]
     [SerializeField] private float jumpForce = 11f;
-
-    [Tooltip("Multiplicador de gravedad aplicado mientras el player sube (velocidad vertical positiva).")]
     [SerializeField] private float riseGravityMultiplier = 1.6f;
-
-    [Tooltip("Multiplicador de gravedad aplicado solo mientras el player está cayendo (velocidad vertical negativa).")]
     [SerializeField] private float fallGravityMultiplier = 2f;
-
-    [Tooltip("Velocidad vertical instantánea (hacia abajo) aplicada al deslizar/soltar en el aire.")]
     [SerializeField] private float fastFallForce = 20f;
 
     [Header("Detección de Suelo")]
@@ -102,11 +95,9 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     {
         if (!isRunning) return;
 
-        if (inputSource.WasJumpPressedThisFrame())
-            jumpRequested = true;
+        if (inputSource.WasJumpPressedThisFrame()) jumpRequested = true;
 
-        if (inputSource.WasFastFallRequestedThisFrame())
-            fastFallRequested = true;
+        if (inputSource.WasFastFallRequestedThisFrame()) fastFallRequested = true;
     }
 
     void FixedUpdate()
@@ -117,8 +108,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
 
         if (!jumpRequested && !fastFallRequested) return;
 
-        bool isGrounded = groundCheck != null &&
-            Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        bool isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
         if (jumpRequested)
         {

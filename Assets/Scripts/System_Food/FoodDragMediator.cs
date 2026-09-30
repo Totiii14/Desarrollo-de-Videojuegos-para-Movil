@@ -6,7 +6,6 @@ public class FoodDragMediator : MonoBehaviour
 {
     [Header("Cámara y Proyección")]
     [SerializeField] private Camera mainCamera;
-    [Tooltip("Distancia de separación en Z hacia la cámara para asegurar que el sprite renderice delante del suelo 3D.")]
     [SerializeField] private float zOffsetTowardsCamera = 0.5f;
 
     [Header("Receptor")]

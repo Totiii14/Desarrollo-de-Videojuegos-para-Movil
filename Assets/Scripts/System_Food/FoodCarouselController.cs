@@ -40,13 +40,12 @@ public class FoodCarouselController : MonoBehaviour
     [SerializeField] private float visibleWorldWidth = 4f;
     [SerializeField] private bool loopScroll = false;
 
-    [Header("Umbrales de gesto (en unidades de mundo)")]
+    [Header("Umbrales de gesto en unidades de mundo")]
     [SerializeField] private LayerMask foodSlotLayerMask;
     [SerializeField] private float scrollActivationThreshold = 0.12f;
     [SerializeField] private float liftActivationThreshold = 0.25f;
 
     [Header("Alimentación")]
-    [Tooltip("Plano Z de mundo que sigue la comida una vez despegada del carrusel.")]
     [SerializeField] private float creaturePlaneZ;
 
     readonly Dictionary<Collider2D, DraggableFoodActor> colliderLookup = new Dictionary<Collider2D, DraggableFoodActor>(16);
@@ -58,6 +57,8 @@ public class FoodCarouselController : MonoBehaviour
     float scrollOffset;
     float scrollDragAnchorOffset;
     float scrollDragAnchorX;
+
+
 
     void Awake()
     {
@@ -78,11 +79,6 @@ public class FoodCarouselController : MonoBehaviour
 
 
 
-
-
-    // -----------------------------------------------------------------
-    // Construcción de slots (única vez, sin reinstanciar jamás después)
-    // -----------------------------------------------------------------
 
     void BuildSlots()
     {
@@ -113,10 +109,6 @@ public class FoodCarouselController : MonoBehaviour
 
 
 
-
-    // -----------------------------------------------------------------
-    // Layout procedural (Zero-GC): sólo matemática de índice + offset
-    // -----------------------------------------------------------------
 
     void ApplyScrollOffset(float rawOffset)
     {
@@ -160,9 +152,7 @@ public class FoodCarouselController : MonoBehaviour
 
 
 
-    // -----------------------------------------------------------------
-    // Árbitro de gestos (único punto de polling de Pointer.current)
-    // -----------------------------------------------------------------
+    // Inputs mobile
 
     void Update()
     {

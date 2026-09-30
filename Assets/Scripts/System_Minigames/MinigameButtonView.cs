@@ -15,7 +15,6 @@ public class MinigameButtonView : MonoBehaviour
 
     void Awake()
     {
-        // El listener del UnityEvent se suscribe UNA sola vez en el ciclo de vida del componente
         if (button != null)
         {
             button.onClick.AddListener(HandleClick);
@@ -30,7 +29,7 @@ public class MinigameButtonView : MonoBehaviour
         if (iconImage != null) iconImage.sprite = data.Icon;
         if (nameLabel != null) nameLabel.text = data.DisplayName;
 
-        // NOTA: Conectar con SaveSystem para verificar si está desbloqueado
+        // Conectar con SaveSystem para verificar si está desbloqueado
         bool isUnlocked = data.DefaultUnlockedState;
 
         if (lockedOverlay != null) lockedOverlay.SetActive(!isUnlocked);

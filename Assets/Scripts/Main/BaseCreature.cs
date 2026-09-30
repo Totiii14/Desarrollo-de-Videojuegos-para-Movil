@@ -51,9 +51,7 @@ public class BaseCreature : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Limpia tweens activos y restaura la transformaci�n local al estado neutro original.
-    /// </summary>
+    // restaura la transformacion local al estado original.
     private void ResetTransformState()
     {
         if (spriteTransform == null) return;
@@ -88,7 +86,6 @@ public class BaseCreature : MonoBehaviour
         if (anim != null) anim.SetTrigger("Sad");
 
         ResetTransformState();
-        // Shake / Punch de rotaci�n limpio que siempre terminar� en Quaternion.identity
         spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
     }
 

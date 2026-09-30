@@ -22,12 +22,12 @@ public class DraggableFoodActor : MonoBehaviour
 
     [Header("Referencias visuales")]
     [SerializeField] private SpriteRenderer iconRenderer;
-    [SerializeField] private TMP_Text countLabel; // TextMeshPro (3D), world space — NO TextMeshProUGUI
+    [SerializeField] private TMP_Text countLabel;
     [SerializeField] private Collider2D hitCollider;
 
-    [Header("Retorno a slot (interpolación libre de allocations)")]
-    [SerializeField] private float returnSpeed = 10f; // unidades de mundo / segundo
-    [SerializeField] private float snapDistanceSqr = 0.0004f; // ~2cm, umbral para considerar "llegó"
+    [Header("Retorno a slot")]
+    [SerializeField] private float returnSpeed = 10f;
+    [SerializeField] private float snapDistanceSqr = 0.0004f;
 
     static readonly Color DepletedTint = new Color(1f, 1f, 1f, 0.35f);
 
@@ -42,8 +42,6 @@ public class DraggableFoodActor : MonoBehaviour
 
 
 
-
-    /// <summary>Llamado UNA vez por el carrusel al instanciar el slot.</summary>
     public void Bind(FoodType food, CreatureFeedingReceiver receiver)
     {
         Food = food;
@@ -57,16 +55,12 @@ public class DraggableFoodActor : MonoBehaviour
 
 
 
-    /// <summary>
-    /// Refresca stock/etiqueta. Se llama sólo ante FoodInventoryManager.OnInventoryChanged,
-    /// nunca por frame, así que el ToString() del contador es un costo aceptado y aislado.
-    /// </summary>
     public void Refresh(int count)
     {
         HasStock = count > 0;
         if (countLabel != null)
         {
-            // Zero-Allocation nativo de TextMeshPro
+            // Zero-Allocation
             countLabel.SetText("{0}", count);
         }
         if (iconRenderer != null)
@@ -76,11 +70,6 @@ public class DraggableFoodActor : MonoBehaviour
     }
 
 
-    /// <summary>
-    /// Posición local autorizada por el carrusel (índice de slot + scrollOffset).
-    /// Si el actor está Idle, se aplica de inmediato; si está Lifted/Returning,
-    /// sólo se memoriza como destino para cuando termine su propio gesto.
-    /// </summary>
     public void SetSlotLocalPosition(Vector3 localPos)
     {
         slotLocalPosition = localPos;
@@ -105,11 +94,6 @@ public class DraggableFoodActor : MonoBehaviour
 
 
 
-    /// <summary>
-    /// Se llama al soltar el input. Ejecuta la comprobación espacial sobre el
-    /// receptor de la mascota y, si corresponde, invoca la alimentación.
-    /// Siempre termina en Returning (aceptado o no: el slot vuelve a su lugar).
-    /// </summary>
     public void EndLift()
     {
         if (state != ActorState.Lifted) return;
@@ -125,24 +109,17 @@ public class DraggableFoodActor : MonoBehaviour
     }
 
 
-    /// <summary>Cancelación defensiva (ej. si el carrusel pierde el input a mitad de gesto).</summary>
     public void CancelLift()
     {
         if (state == ActorState.Lifted) state = ActorState.Returning;
     }
 
 
-
-
-
-
     void Update()
     {
         if (state != ActorState.Returning) return;
 
-        Vector3 targetWorld = transform.parent != null
-            ? transform.parent.TransformPoint(slotLocalPosition)
-            : slotLocalPosition;
+        Vector3 targetWorld = transform.parent != null ? transform.parent.TransformPoint(slotLocalPosition) : slotLocalPosition;
 
         transform.position = Vector3.MoveTowards(transform.position, targetWorld, returnSpeed * Time.deltaTime);
 

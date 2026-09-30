@@ -84,7 +84,7 @@ public class MinigameManager : MonoBehaviour
 
         activeController.OnMinigameCompleted += HandleMinigameCompleted;
 
-        // Selección dinámica de marioneta según el perfil requerido por el minijuego
+        // Selección dinámica de visual puppet según el requerido por el minijuego
         GameObject puppetPrefab = null;
         if (activeCreature != null && activeCreature.Species != null)
         {
@@ -158,6 +158,5 @@ public class MinigameManager : MonoBehaviour
     {
         if (baseCanvasRoot != null) baseCanvasRoot.SetActive(true);
         if (baseObjects != null) baseObjects.SetActive(true);
-
     }
 }

@@ -11,7 +11,7 @@ public class PipeController : MonoBehaviour
     IObjectPool<PipeController> ownerPool;
     FlappyBirdController scoringTarget;
     bool hasScored;
-    const float MaxWorldXToDespawn = -15f; // Límite de seguridad absoluto en el eje X
+    const float MaxWorldXToDespawn = -15f; // Límite
 
     public void Configure(IObjectPool<PipeController> pool, FlappyBirdController target)
     {
@@ -35,7 +35,6 @@ public class PipeController : MonoBehaviour
 
     void Update()
     {
-        // Fallback de seguridad: Si por alguna razón pasa la zona de despawn, se recicla solo
         if (transform.position.x < MaxWorldXToDespawn && ownerPool != null)
         {
             ownerPool.Release(this);

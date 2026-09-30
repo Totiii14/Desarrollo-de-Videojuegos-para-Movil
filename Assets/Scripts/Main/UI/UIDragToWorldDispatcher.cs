@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Despachador agnóstico de UI. Redirige el drag al ScrollRect si es horizontal, 
-/// o dispara eventos hacia el mediador 3D/2D si el drag es vertical.
-/// </summary>
 [RequireComponent(typeof(Image))]
 public class UIDragToWorldDispatcher : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
@@ -15,7 +11,6 @@ public class UIDragToWorldDispatcher : MonoBehaviour, IBeginDragHandler, IDragHa
     public event Action<UIDragToWorldDispatcher, PointerEventData> OnDragEnded;
 
     [Header("Configuración de Gesto")]
-    [Tooltip("ScrollRect padre. Si es nulo, se resuelve automáticamente en Awake/Initialize.")]
     [SerializeField] private ScrollRect parentScrollRect;
 
     private bool _isDraggingToWorld;
@@ -26,9 +21,6 @@ public class UIDragToWorldDispatcher : MonoBehaviour, IBeginDragHandler, IDragHa
             parentScrollRect = GetComponentInParent<ScrollRect>();
     }
 
-    /// <summary>
-    /// Inyección de dependencias explícita para prefabs instanciados dinámicamente.
-    /// </summary>
     public void SetParentScrollRect(ScrollRect scrollRect)
     {
         parentScrollRect = scrollRect;

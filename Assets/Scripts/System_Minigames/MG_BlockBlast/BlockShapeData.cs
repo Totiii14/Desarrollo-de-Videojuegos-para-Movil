@@ -55,7 +55,6 @@ public class BlockShapeData : ScriptableObject
             }
         }
         cachedOffsets = tempOffsets.ToArray();
-        // Radio dinámico basado en la pieza más lejana al centro (+ un margen de 0.5 para el dedo)
         cachedHitRadius = Mathf.Sqrt(maxDistSqr) + 0.8f;
     }
 }

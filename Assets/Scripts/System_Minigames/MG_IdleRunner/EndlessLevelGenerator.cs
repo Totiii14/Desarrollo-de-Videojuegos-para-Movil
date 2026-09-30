@@ -5,7 +5,6 @@ using UnityEngine.Pool;
 public class EndlessLevelGenerator : MonoBehaviour
 {
     [Header("Segmentos")]
-    [Tooltip("Variantes de segmento armadas a mano (monedas/obstáculos ya ubicados en cada prefab). Se elige una al azar por cada segmento nuevo.")]
     [SerializeField] private EndlessLevelSegment[] segmentPrefabs;
 
     [Header("Referencias")]

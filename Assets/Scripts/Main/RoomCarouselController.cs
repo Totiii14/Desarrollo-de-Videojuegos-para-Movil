@@ -13,7 +13,8 @@ public class RoomCarouselController : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] private Transform cameraToMove;
 
-    [Header("Habitaciones (un Transform vacío por habitación, en orden)")]
+    [Header("Habitaciones")]
+    [Tooltip("Transform vacío por habitación, en orden")]
     [SerializeField] private Transform[] roomCameraPoints;
 
     [Header("Umbrales")]
@@ -21,6 +22,9 @@ public class RoomCarouselController : MonoBehaviour
     [SerializeField] private float flickSpeedThreshold = 1200f;
     [SerializeField] private float flickMinDistance = 30f;
     [SerializeField] private float snapDuration = 0.4f;
+
+    [Header("Bloqueo de Navegación")]
+    [SerializeField] private bool isLocked;
 
     private enum DragSource { None, Touch, Mouse }
 
@@ -36,6 +40,10 @@ public class RoomCarouselController : MonoBehaviour
     public int RoomCount => roomCameraPoints.Length;
 
     public event Action<int> OnRoomChanged;
+
+
+
+
 
     private void Awake()
     {
@@ -67,8 +75,6 @@ public class RoomCarouselController : MonoBehaviour
 
 
 
-    [Header("Bloqueo de Navegación")]
-    [SerializeField] private bool isLocked;
     public bool IsLocked
     {
         get => isLocked;
@@ -86,7 +92,6 @@ public class RoomCarouselController : MonoBehaviour
 
 
 
-    // Celular (EnhancedTouch)
     private void HandleTouch()
     {
         if (Touch.activeTouches.Count == 0)
@@ -120,7 +125,8 @@ public class RoomCarouselController : MonoBehaviour
         }
     }
 
-    // PC: mouse (arrastrar con click)
+
+
     private void HandleMouse()
     {
         Mouse mouse = Mouse.current;

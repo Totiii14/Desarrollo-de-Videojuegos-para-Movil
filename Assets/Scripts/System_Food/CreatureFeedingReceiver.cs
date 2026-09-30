@@ -12,7 +12,6 @@ public class CreatureFeedingReceiver : MonoBehaviour
     public event Action<FoodType> OnFoodRejected;
 
     [Header("Detección")]
-    [Tooltip("Radio de detección esférico en unidades de mundo centrado en este objeto.")]
     [SerializeField] private float feedingRadius = 0.8f;
 
     public void BindCreature(Creature targetCreature, FoodInventoryManager targetInventory)
@@ -36,10 +35,8 @@ public class CreatureFeedingReceiver : MonoBehaviour
 
         creature.Feed(food);
 
-        if (preference == FoodPreferenceLevel.Rejected)
-            OnFoodRejected?.Invoke(food);
-        else
-            OnFoodAccepted?.Invoke(food, preference);
+        if (preference == FoodPreferenceLevel.Rejected) OnFoodRejected?.Invoke(food);
+        else OnFoodAccepted?.Invoke(food, preference);
 
         return true;
     }

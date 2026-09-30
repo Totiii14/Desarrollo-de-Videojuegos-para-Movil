@@ -1,7 +1,5 @@
-/// <summary>
-/// Define la ranura del cuerpo donde se equipa el cosmético.
-/// Coincide con los puntos de anclaje (Sockets) del Puppet.
-/// </summary>
+// Define la parte del cuerpo donde se equipa el cosmético.
+// Coincide con los Sockets del Puppet.
 public enum CosmeticSlot
 {
     Head,       // Sombreros, Gorras, Coronas
@@ -11,9 +9,7 @@ public enum CosmeticSlot
     Skin        // Modificadores de color/textura de piel
 }
 
-/// <summary>
-/// Rango de rareza para filtrado de UI, bordes en la tienda y gacha.
-/// </summary>
+// Rango de rareza
 public enum ItemRarity
 {
     Common,
@@ -23,11 +19,9 @@ public enum ItemRarity
     Legendary
 }
 
-/// <summary>
-/// Tipo de moneda requerida para adquirir el ítem.
-/// </summary>
+// Tipo de moneda requerida
 public enum CurrencyType
 {
-    Soft, // Moneda básica (obtenida en minijuegos)
-    Hard  // Moneda Premium (obtenida por IAP / Logros)
+    Soft, // Moneda básica
+    Hard  // Moneda Premium
 }

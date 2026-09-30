@@ -8,9 +8,9 @@ public class PuppetRotator2D : MonoBehaviour
     [SerializeField] private Transform targetVisualTransform;
 
     [Header("Ajustes de Inclinación")]
-    [SerializeField] private float upRotationAngle = 30f;   // Ángulo al subir
-    [SerializeField] private float downRotationAngle = -70f; // Ángulo al caer
-    [SerializeField] private float duration = 0.15f;       // Tiempo de transición
+    [SerializeField] private float upRotationAngle = 30f;
+    [SerializeField] private float downRotationAngle = -70f;
+    [SerializeField] private float duration = 0.15f;
 
     float currentTargetAngle;
 
@@ -23,7 +23,6 @@ public class PuppetRotator2D : MonoBehaviour
 
         if (Mathf.Abs(verticalVelocity) < 0.1f) desiredAngle = 0f;
 
-        // Solo disparamos el Tween si hubo cambio de inclinación pretendida
         if (!Mathf.Approximately(currentTargetAngle, desiredAngle))
         {
             currentTargetAngle = desiredAngle;
@@ -46,6 +45,6 @@ public class PuppetRotator2D : MonoBehaviour
     void OnDisable()
     {
         if (targetVisualTransform != null)
-            targetVisualTransform.DOKill(); // Blindaje contra leaks
+            targetVisualTransform.DOKill();
     }
 }

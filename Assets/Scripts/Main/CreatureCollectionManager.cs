@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class CreatureCollectionManager : MonoBehaviour
 {
-    [Header("Especies disponibles (orden = orden de desbloqueo)")]
-    [SerializeField] private CreatureSpecies[] allSpecies;
+    [Header("Especies disponibles")]
+    [SerializeField] private CreatureSpecies[] allSpecies; // El orden asignado es el orden de desbloqueo
 
     bool[] unlocked;
     CreatureSaveState[] states;

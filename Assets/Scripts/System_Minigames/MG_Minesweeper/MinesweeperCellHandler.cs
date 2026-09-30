@@ -15,10 +15,10 @@ public class MinesweeperCellHandler : MonoBehaviour
 
     [Header("Detección de toque")]
     [SerializeField] private float hitRadius = 0.5f;
-    [Tooltip("Mantener presionado más que esto = marcar bandera. Menos = revelar.")]
+    [Tooltip("Mantener presionado más que esto = marcar bandera")]
     [SerializeField] private float holdDurationThreshold = 0.4f;
 
-    [Header("Colores según cantidad de minas adyacentes (índice = número)")]
+    [Header("Colores según cantidad de minas")]
     [SerializeField] private Color[] numberColors = new Color[]
     {
         Color.white,
@@ -57,10 +57,6 @@ public class MinesweeperCellHandler : MonoBehaviour
 
     void Awake()
     {
-        // Bomb ya se ve bien porque Covered se desactiva antes de mostrarla
-        // (no compiten por el mismo espacio). Flag en cambio se prende con
-        // Covered todavía activo, así que necesita quedar más cerca de la
-        // cámara que Covered para no quedar tapada por ella.
         if (flagIconRenderer != null && coveredRenderer != null)
         {
             Vector3 pos = flagIconRenderer.transform.localPosition;

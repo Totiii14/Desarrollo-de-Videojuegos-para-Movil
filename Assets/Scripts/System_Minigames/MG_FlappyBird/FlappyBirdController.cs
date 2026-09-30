@@ -21,7 +21,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
     string minigameID;
     int score;
-    int coinsCollected; // NUEVO
+    int coinsCollected;
     float startTime;
     bool isRunning;
     bool wantsToFlap;
@@ -40,9 +40,10 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     {
         minigameID = data.MinigameID;
         score = 0;
-        coinsCollected = 0; // Reseteo
+        coinsCollected = 0; 
         isRunning = false;
         wantsToFlap = false;
+        // Reseteo
 
         birdRigidbody.linearVelocity = Vector2.zero;
         birdRigidbody.angularVelocity = 0f;
@@ -90,13 +91,11 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     {
         if (!isRunning) return;
 
-        // Capturamos cualquier presión ocurrida en este frame, sin importar cuántas veces se pulse
         if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
         {
             tapRequested = true;
         }
 
-        // Fallback robusto para teclado por si se usa Spacebar en PC
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             tapRequested = true;
@@ -112,12 +111,12 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
         Vector2 currentVelocity = birdRigidbody.linearVelocity;
 
-        // Si hubo al menos un toque registrado en el ciclo físico anterior, aleteamos
+        // Usa el input guardado
         if (tapRequested || wantsToFlap)
         {
             currentVelocity.y = flapImpulse;
-            tapRequested = false;   // Consumimos el tap
-            wantsToFlap = false;    // Limpiamos la bandera auxiliar
+            tapRequested = false;   // Se consume el tap
+            wantsToFlap = false;    // Se limpia la flag
         }
 
         if (currentVelocity.y < maxFallSpeed)
@@ -161,7 +160,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
 
         float duration = Time.time - startTime;
 
-        // Enviamos el resultado con Score Y Monedas Recolectadas
+        // Se envía el resultado y Monedas Recolectadas
         MinigameResult result = new MinigameResult(minigameID, score, coinsCollected, duration, score > 0);
         OnMinigameCompleted?.Invoke(result);
     }

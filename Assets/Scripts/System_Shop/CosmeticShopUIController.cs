@@ -9,7 +9,7 @@ public class CosmeticShopUIController : MonoBehaviour
     [SerializeField] private EconomyManager economy;
     [SerializeField] private CosmeticInventoryManager inventory;
 
-    [Header("Filas (mismo indice = mismo cosmético)")]
+    [Header("Filas")]
     [SerializeField] private CosmeticItem[] cosmetics;
     [SerializeField] private Button[] buyButtons;
     [SerializeField] private TMP_Text[] nameLabels;

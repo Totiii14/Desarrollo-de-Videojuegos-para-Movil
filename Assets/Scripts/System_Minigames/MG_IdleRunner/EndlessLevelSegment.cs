@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EndlessLevelSegment : MonoBehaviour
 {
-    [Tooltip("Ancho en unidades de mundo de este segmento. Lo usa el Generator para encadenar el siguiente.")]
+    [Tooltip("Ancho en unidades de mundo")]
     [SerializeField] private float segmentLength = 10f;
 
     Collectible2D[] collectibles;

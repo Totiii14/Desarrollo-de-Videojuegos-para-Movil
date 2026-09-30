@@ -11,7 +11,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private Transform boardParent;
     [SerializeField] private MinesweeperCellHandler cellPrefab;
-    [SerializeField] private WorldGridOrthographicScaler gridScaler; // <--- Inyección del Scaler
+    [SerializeField] private WorldGridOrthographicScaler gridScaler;
 
     [Header("Tablero")]
     [SerializeField] private int rows = 9;
@@ -117,7 +117,6 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
             }
         }
 
-        // --- ENCUADRE DE CÁMARA/GRILLA TRAS LA CONSTRUCCIÓN ---
         if (gridScaler != null)
         {
             gridScaler.FitGridToScreen();

@@ -27,12 +27,12 @@ public class UIButtonAction : MonoBehaviour
     [Header("Acciones de Paneles (Múltiples)")]
     [SerializeField] private List<PanelCommand> panelCommands = new List<PanelCommand>();
 
-    [Header("Eventos Adicionales (Extensibilidad)")]
-    [Tooltip("Permite ejecutar cualquier método público en la escena (Audio, Minijuegos, Stats, etc.)")]
+    [Header("Eventos Adicionales")]
+    [Tooltip("Permite ejecutar cualquier método público en la escena")]
     [SerializeField] private UnityEvent onButtonClicked;
 
     [Header("GameFeel")]
-    [SerializeField] private bool punchScaleOnClick = false; // Desactivar si el botón ya usa el CustomButton con hundimiento
+    [SerializeField] private bool punchScaleOnClick = false;
 
     private Button btn;
 
@@ -51,7 +51,6 @@ public class UIButtonAction : MonoBehaviour
             transform.DOPunchScale(Vector3.one * -0.08f, 0.12f, 1);
         }
 
-        // 1. Ejecutar la secuencia de paneles
         for (int i = 0; i < panelCommands.Count; i++)
         {
             PanelCommand cmd = panelCommands[i];
@@ -76,7 +75,6 @@ public class UIButtonAction : MonoBehaviour
             }
         }
 
-        // 2. Disparar el bus de eventos
         onButtonClicked?.Invoke();
     }
 

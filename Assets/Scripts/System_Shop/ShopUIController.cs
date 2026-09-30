@@ -10,7 +10,7 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private EconomyManager economy;
     [SerializeField] private FoodInventoryManager inventory;
 
-    [Header("Filas (mismo indice = misma comida)")]
+    [Header("Filas")]
     [SerializeField] private FoodType[] foodTypes;
     [SerializeField] private Button[] buyButtons;
     [SerializeField] private TMP_Text[] nameLabels;
@@ -25,7 +25,6 @@ public class ShopUIController : MonoBehaviour
 
     void Awake()
     {
-        // Enlazar listeners UNA sola vez en Awake para evitar alocaciones de lambdas
         int count = Mathf.Min(foodTypes.Length, buyButtons.Length);
         for (int i = 0; i < count; i++)
         {
@@ -59,7 +58,6 @@ public class ShopUIController : MonoBehaviour
             inventory.Add(food, 1);
             SetResultText("");
 
-            // Juice: Animaci�n de "Inflado/Punch" en la cantidad comprada
             if (index < ownedLabels.Length && ownedLabels[index] != null)
             {
                 ownedLabels[index].transform.DOKill();

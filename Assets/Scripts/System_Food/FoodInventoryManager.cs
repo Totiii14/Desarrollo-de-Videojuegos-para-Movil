@@ -67,8 +67,7 @@ public class FoodInventoryManager : MonoBehaviour
     {
         foreach (var food in knownFoodTypes)
         {
-            if (food != null && food.foodName == foodName)
-                return food;
+            if (food != null && food.foodName == foodName) return food;
         }
         return null;
     }

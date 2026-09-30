@@ -13,9 +13,7 @@ public class BlockDatabase : ScriptableObject
 
     public ShapeWeight[] availableShapes;
 
-    /// <summary>
-    /// Obtiene una figura aleatoria evitando repetir las que ya están en la mano actual.
-    /// </summary>
+    // Obtiene una figura aleatoria -- evita repetir las que ya tiene actualmente
     public BlockShapeData GetRandomShape(List<BlockShapeData> excludeList = null)
     {
         if (availableShapes == null || availableShapes.Length == 0) return null;
@@ -26,7 +24,6 @@ public class BlockDatabase : ScriptableObject
         {
             if (availableShapes[i].shape == null) continue;
 
-            // Si la figura ya está en la lista de exclusión, penalizamos su peso a 0 (o un valor mínimo)
             bool isExcluded = excludeList != null && excludeList.Contains(availableShapes[i].shape);
             if (!isExcluded)
             {
@@ -34,7 +31,6 @@ public class BlockDatabase : ScriptableObject
             }
         }
 
-        // Si todas las opciones posibles quedaron excluidas (ej. base de datos muy chica), fallback con peso total
         if (totalWeight <= 0f)
         {
             for (int i = 0; i < availableShapes.Length; i++)

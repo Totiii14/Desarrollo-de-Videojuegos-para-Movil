@@ -39,7 +39,6 @@ public class RoomUIManager : MonoBehaviour
 
     private void Start()
     {
-        // Forzamos el estado visual inicial sin animación
         if (carousel != null)
         {
             ApplyRoomInstant(carousel.CurrentRoom);
@@ -59,7 +58,7 @@ public class RoomUIManager : MonoBehaviour
 
             if (panel.roomIndex == newRoomIndex)
             {
-                // Encender panel actual con Fade In interactivo
+                // Encender panel
                 panel.canvasGroup.gameObject.SetActive(true);
                 panel.canvasGroup.DOFade(1f, fadeDuration).OnComplete(() =>
                 {
@@ -69,7 +68,7 @@ public class RoomUIManager : MonoBehaviour
             }
             else if (panel.canvasGroup.gameObject.activeSelf)
             {
-                // Apagar panel anterior con Fade Out
+                // Apagar panel
                 panel.canvasGroup.interactable = false;
                 panel.canvasGroup.blocksRaycasts = false;
                 panel.canvasGroup.DOFade(0f, fadeDuration).OnComplete(() =>

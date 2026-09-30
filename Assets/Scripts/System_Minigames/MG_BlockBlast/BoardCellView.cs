@@ -11,7 +11,7 @@ public class BoardCellView : MonoBehaviour
     private Color defaultColor;
     private Material defaultMat;
 
-    public bool IsFilled { get; private set; } // O(1) Check
+    public bool IsFilled { get; private set; } 
 
     void Awake()
     {
@@ -34,14 +34,12 @@ public class BoardCellView : MonoBehaviour
     {
         if (shape.cellSprite != null)
         {
-            //spriteRenderer.sprite = shape.cellSprite;
             spriteRenderer.material = previewMat;
         }
 
         Color previewColor = shape.shapeColor;
         previewColor.a = 0.5f;
         spriteRenderer.color = previewColor;
-        // No marcamos IsFilled = true porque es solo preview
     }
 
     public void SetFilled(BlockShapeData shape)

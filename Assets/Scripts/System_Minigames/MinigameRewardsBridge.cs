@@ -4,12 +4,13 @@ public class MinigameRewardsBridge : MonoBehaviour
 {
     [Header("Referencias a la Base")]
     [SerializeField] private Creature activeCreature;
-    [SerializeField] private EconomyManager economyManager; // NUEVO
+    [SerializeField] private EconomyManager economyManager;
 
     [Header("Balance de recompensas")]
     [SerializeField] private float energyCostPerMinigame = 15f;
     [SerializeField] private float affinityPerScorePoint = 0.5f;
     [SerializeField] private float maxAffinityGainPerMinigame = 20f;
+
 
     void OnEnable()
     {
@@ -20,6 +21,7 @@ public class MinigameRewardsBridge : MonoBehaviour
     {
         MinigameManager.OnAnyMinigameCompleted -= HandleResult;
     }
+
 
     void HandleResult(MinigameResult result)
     {

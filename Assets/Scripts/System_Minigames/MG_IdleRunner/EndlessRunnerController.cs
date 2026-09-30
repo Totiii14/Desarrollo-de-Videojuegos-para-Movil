@@ -12,9 +12,7 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
 
     [Header("Puntaje")]
-    [Tooltip("Puntos otorgados por cada unidad de distancia recorrida.")]
     [SerializeField] private int pointsPerMeter = 1;
-    [Tooltip("Puntos otorgados por cada moneda recolectada.")]
     [SerializeField] private int pointsPerCoin = 25;
 
     [Header("Condición de Éxito")]

@@ -74,6 +74,6 @@ public class MinigameSelectionUI : MonoBehaviour
     void OnDisable()
     {
         if (canvasGroup != null) canvasGroup.DOKill();
-        transform.DOKill(); // Blindaje contra leaks
+        transform.DOKill();
     }
 }

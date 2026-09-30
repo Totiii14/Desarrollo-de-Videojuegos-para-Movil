@@ -40,7 +40,7 @@ public class FoodInventoryUI : MonoBehaviour
             return;
         }
 
-        // Limpiar cualquier slot previo colocado manualmente o por error en la escena
+        // Limpiar cualquier slot previo
         for (int i = contentRoot.childCount - 1; i >= 0; i--)
         {
             Destroy(contentRoot.GetChild(i).gameObject);
@@ -66,14 +66,11 @@ public class FoodInventoryUI : MonoBehaviour
 
             FoodSlotUI slotInstance = Instantiate(slotPrefab, contentRoot);
 
-            // Inyectar ScrollRect para reenvío de eventos
             slotInstance.DragDispatcher.SetParentScrollRect(scrollRect);
 
-            // Vincular datos
             int stock = inventoryManager.GetCount(food);
             slotInstance.Bind(food, stock);
 
-            // Registrar en el mediador de World Space
             if (dragMediator != null)
             {
                 dragMediator.RegisterSlot(slotInstance);

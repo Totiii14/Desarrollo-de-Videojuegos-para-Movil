@@ -18,7 +18,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     [SerializeField] private WorldGridOrthographicScaler gridScaler;
 
     [Header("Balance de Recompensas")]
-    [Tooltip("Puntos requeridos para generar 1 moneda de bonificación.")]
+    [Tooltip("Puntos requeridos para generar 1 moneda")]
     [SerializeField] private int pointsPerCoin = 100;
 
     private BoardGridModel gridModel;

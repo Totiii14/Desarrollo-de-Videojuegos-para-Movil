@@ -17,9 +17,9 @@ public class MinigameHUDView : MonoBehaviour
     [Header("Botones de Control")]
     [SerializeField] private Button quitButton;
 
-    [Header("VFX Prefabs para Pool")]
-    [SerializeField] private GameObject comboVFXPrefab;      // Prefab con AutoDespawnVFX
-    [SerializeField] private GameObject coinEarnedVFXPrefab;  // Prefab con AutoDespawnVFX
+    [Header("VFX Prefabs para Pool")] // Prefabs con AutoDespawnVFX
+    [SerializeField] private GameObject comboVFXPrefab;      
+    [SerializeField] private GameObject coinEarnedVFXPrefab; 
 
     private int displayedScore;
     private Tween scoreTween;

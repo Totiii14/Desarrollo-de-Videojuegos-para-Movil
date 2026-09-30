@@ -51,12 +51,10 @@ public class ShapeDragHandler : MonoBehaviour
         transform.position = startWorldPos;
         transform.localScale = restScale;
 
-        // 1. Despawn limpio hacia el pool
         ClearCurrentVisuals();
 
         if (shape == null || blockVisualPrefab == null) return;
 
-        // 2. Spawn y posicionamiento con escala normalizada
         var offsets = shape.LocalOffsets;
         for (int i = 0; i < offsets.Count; i++)
         {
@@ -75,10 +73,9 @@ public class ShapeDragHandler : MonoBehaviour
                 blockObj = Instantiate(blockVisualPrefab, transform);
             }
 
-            // Restauramos transform local exacto
             blockObj.transform.localPosition = localPos;
             blockObj.transform.localRotation = Quaternion.identity;
-            blockObj.transform.localScale = blockVisualPrefab.transform.localScale; // Conserva la escala original del prefab
+            blockObj.transform.localScale = blockVisualPrefab.transform.localScale;
 
             if (blockObj.TryGetComponent<SpriteRenderer>(out var sr))
             {
@@ -100,7 +97,7 @@ public class ShapeDragHandler : MonoBehaviour
         {
             if (activeBlockVisuals[i] == null) continue;
 
-            activeBlockVisuals[i].transform.DOKill(); // Matamos cualquier tween residual
+            activeBlockVisuals[i].transform.DOKill();
 
             if (PoolManager.Instance != null)
                 PoolManager.Instance.Despawn(activeBlockVisuals[i]);

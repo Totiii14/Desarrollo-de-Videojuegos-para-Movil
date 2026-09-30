@@ -4,7 +4,6 @@ public class BoardGridModel
 {
     private readonly int[,] grid = new int[8, 8];
 
-    // B�feres pre-alocados para Zero-Alloc en limpieza de l�neas
     private readonly List<int> rowsToClear = new List<int>(8);
     private readonly List<int> colsToClear = new List<int>(8);
 
@@ -24,8 +23,9 @@ public class BoardGridModel
             int checkX = pivotX + offsets[i].x;
             int checkY = pivotY + offsets[i].y;
 
-            // Fuera de l�mites
+            // Fuera de limites
             if (checkX < 0 || checkX >= 8 || checkY < 0 || checkY >= 8) return false;
+
             // Casilla ocupada
             if (grid[checkX, checkY] == 1) return false;
         }
@@ -63,7 +63,6 @@ public class BoardGridModel
             if (isFull) colsToClear.Add(x);
         }
 
-        // Limpieza l�gica en matriz
         for (int i = 0; i < rowsToClear.Count; i++)
             for (int x = 0; x < 8; x++) grid[x, rowsToClear[i]] = 0;
 

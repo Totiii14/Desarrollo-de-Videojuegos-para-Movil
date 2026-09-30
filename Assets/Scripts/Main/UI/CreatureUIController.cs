@@ -6,7 +6,7 @@ using DG.Tweening;
 
 public class CreatureUIController : MonoBehaviour
 {
-    [Header("Referencias")]
+    [Header("References")]
     [SerializeField] private Creature creature;
     [SerializeField] private FoodInventoryManager inventory;
 
@@ -15,7 +15,7 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private Slider energySlider;
     [SerializeField] private Slider affinitySlider;
 
-    [Header("UI - Comida")]
+    [Header("UI - food")]
     [SerializeField] private FoodType[] foodTypes;
     [SerializeField] private Button[] feedButtons;
     [SerializeField] private TMP_Text feedFeedbackText;
@@ -23,15 +23,15 @@ public class CreatureUIController : MonoBehaviour
 
     Coroutine clearFeedbackCoroutine;
 
-    [Header("UI - Otros botones")]
+    [Header("UI - buttons")]
     [SerializeField] private Button playButton;
     [SerializeField] private Button sleepButton;
 
-    [Header("UI - Nivel")]
+    [Header("UI - level")]
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private Slider xpSlider;
 
-    [Header("Animación de barras")]
+    [Header("Slider anim")]
     [SerializeField] private float sliderAnimationDuration = 0.3f;
     [SerializeField] private float refreshInterval = 1f;
 
@@ -117,7 +117,7 @@ public class CreatureUIController : MonoBehaviour
         float targetAffinity = creature.affinity / 100f;
         float targetXp = creature.XpToNextLevel > 0 ? creature.Xp / creature.XpToNextLevel : 0f;
 
-        // Se detienen las animaciones previas obligatoriamente en AMBOS casos
+        // Se detienen las animaciones previas
         if (hungerSlider != null) hungerSlider.DOKill();
         if (energySlider != null) energySlider.DOKill();
         if (affinitySlider != null) affinitySlider.DOKill();

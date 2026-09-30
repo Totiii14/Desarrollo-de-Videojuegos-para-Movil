@@ -6,7 +6,7 @@ using TMPro;
 public class FoodSlotUI : MonoBehaviour
 {
     [SerializeField] private Image iconImage;
-    [SerializeField] private TMP_Text countLabel; // Ahora es TextMeshProUGUI (Canvas)
+    [SerializeField] private TMP_Text countLabel;
 
     public FoodType CurrentFood { get; private set; }
     public UIDragToWorldDispatcher DragDispatcher { get; private set; }
@@ -34,7 +34,7 @@ public class FoodSlotUI : MonoBehaviour
     {
         _currentStock = count;
         if (countLabel != null)
-            countLabel.SetText("{0}", count); // Zero-Allocation nativo de TMP
+            countLabel.SetText("{0}", count); // Zero-Allocation
 
         if (iconImage != null)
             iconImage.color = HasStock ? Color.white : new Color(1f, 1f, 1f, 0.35f);

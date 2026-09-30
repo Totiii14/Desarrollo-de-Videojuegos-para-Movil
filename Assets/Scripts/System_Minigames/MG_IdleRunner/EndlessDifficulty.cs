@@ -5,10 +5,8 @@ public class EndlessDifficulty : MonoBehaviour
     [Header("Velocidad")]
     [SerializeField] private float initialSpeed = 5f;
     [SerializeField] private float maxSpeed = 12f;
-    [Tooltip("Ganancia de velocidad lineal por segundo (rampa base, antes de aplicar la curva).")]
+    [Tooltip("Ganancia de velocidad lineal por segundo")]
     [SerializeField] private float acceleration = 0.05f;
-    [Tooltip("Multiplicador sobre la rampa lineal, evaluado con el tiempo transcurrido (segundos) en el eje X. " +
-             "Dejarla en 1 en todo el rango equivale a una rampa puramente lineal.")]
     [SerializeField] private AnimationCurve difficultyCurve = AnimationCurve.Linear(0f, 1f, 180f, 1f);
 
     public float CurrentSpeed { get; private set; }
