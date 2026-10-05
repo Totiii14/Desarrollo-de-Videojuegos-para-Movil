@@ -2,10 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-/// <summary>
-/// Sistema de Object Pooling Centralizado y Agnóstico.
-/// Blindado contra destrucción de instancias en descargas de escenas aditivas.
-/// </summary>
+// Sistema de Object Pooling Centralizado y Agnóstico.
 public class PoolManager : MonoBehaviour
 {
     public static PoolManager Instance { get; private set; }
@@ -26,9 +23,7 @@ public class PoolManager : MonoBehaviour
         Instance = this;
     }
 
-    /// <summary>
-    /// Spawnea un objeto reciclado desde el pool correspondiente o crea uno nuevo si fue destruido.
-    /// </summary>
+    // Spawnea un objeto desde el pool o crea uno nuevo
     public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent = null)
     {
         if (prefab == null) return null;
@@ -89,9 +84,7 @@ public class PoolManager : MonoBehaviour
         return spawnedObj;
     }
 
-    /// <summary>
-    /// Devuelve el objeto a su piscina original.
-    /// </summary>
+    // Devuelve el objeto a su pool original
     public void Despawn(GameObject instance)
     {
         if (instance == null) return;
@@ -107,9 +100,6 @@ public class PoolManager : MonoBehaviour
     }
 }
 
-/// <summary>
-/// Componente de rastreo interno que almacena la llave del pool al que pertenece la instancia.
-/// </summary>
 public class PooledItemTracker : MonoBehaviour
 {
     [HideInInspector] public int PoolKey;

@@ -28,7 +28,7 @@ public class CosmeticItem : ScriptableObject
     int cachedHash = -1;
     bool isHashCached;
 
-    // Propiedades Públicas de Lectura
+    // Propiedades Públicas de Lectura --------------------------
     public string ItemID => itemID;
     public string DisplayName => displayName;
     public string Description => description;
@@ -42,6 +42,7 @@ public class CosmeticItem : ScriptableObject
     public Sprite FrontSprite => frontSprite;
     public Sprite SideSprite => sideSprite;
     public Sprite TopDownSprite => topDownSprite;
+    // ----------------------------------------------------------
 
 
     public Sprite GetSpriteForProfile(PuppetViewProfile profile)
