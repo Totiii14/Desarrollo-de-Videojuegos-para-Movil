@@ -11,6 +11,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private EconomyManager economy;
     [SerializeField] private FoodInventoryManager inventory;
     [SerializeField] private CosmeticInventoryManager cosmetics;
+    [SerializeField] private DailyQuestManager dailyQuests;
 
     string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -81,6 +82,9 @@ public class SaveManager : MonoBehaviour
             }
         }
 
+        if (dailyQuests != null)
+            data.dailyQuests = dailyQuests.CaptureState();
+
         File.WriteAllText(SavePath, JsonUtility.ToJson(data));
     }
 
@@ -133,6 +137,9 @@ public class SaveManager : MonoBehaviour
             }
         }
 
+        if (dailyQuests != null)
+            dailyQuests.RestoreState(data.dailyQuests);
+
         selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
     }
 }
@@ -148,6 +155,9 @@ public class GameSaveData
     // COSMETICOS
     public List<string> ownedCosmeticIDs = new List<string>();
     public List<string> equippedCosmeticIDs = new List<string>();
+
+    // MISIONES DIARIAS
+    public DailyQuestSaveData dailyQuests = new DailyQuestSaveData();
 }
 
 [Serializable]

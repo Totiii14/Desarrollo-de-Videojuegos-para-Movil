@@ -203,6 +203,8 @@ public class Creature : MonoBehaviour
         }
 
         if (hungerGain > 0f) AddXp(XpPerFeed);
+        if (!isRejected) 
+            QuestEvents.Report(QuestEventType.FeedCreature, 1, food != null ? food.foodName : "");
         OnCreatureStateChanged?.Invoke();
     }
 
@@ -213,6 +215,7 @@ public class Creature : MonoBehaviour
         if (isSleeping) return;
 
         affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
+        QuestEvents.Report(QuestEventType.PetCreature);
         if (currentPuppet != null) currentPuppet.PlayHappy();
 
         Debug.Log("[Creature] Pet recibido con �xito.");
@@ -234,6 +237,7 @@ public class Creature : MonoBehaviour
         energy = Mathf.Clamp(energy - PlayEnergyCost, 0f, 100f);
         affinity = Mathf.Clamp(affinity + PlayAfinidadGain, 0f, 100f);
         AddXp(XpPerPlay);
+        QuestEvents.Report(QuestEventType.PlayWithCreature);
 
         if (currentPuppet != null) currentPuppet.PlayHappy();
         OnCreatureStateChanged?.Invoke();
@@ -242,6 +246,8 @@ public class Creature : MonoBehaviour
     public void Sleep()
     {
         isSleeping = !isSleeping;
+        if (isSleeping) 
+            QuestEvents.Report(QuestEventType.SleepCreature);
         if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
         OnCreatureStateChanged?.Invoke();
     }
@@ -253,6 +259,7 @@ public class Creature : MonoBehaviour
         {
             xp -= XpToNextLevel;
             level++;
+            QuestEvents.Report(QuestEventType.LevelUp);
             if (currentPuppet != null) currentPuppet.PlayHappy();
         }
     }
