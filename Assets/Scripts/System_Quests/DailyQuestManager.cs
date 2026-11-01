@@ -37,6 +37,7 @@ public class DailyQuestManager : MonoBehaviour
     float nextDayCheckTime;
 
     public event Action OnQuestsChanged;
+    public event Action OnQuestClaimed;
 
     public IReadOnlyList<ActiveQuest> Quests => quests;
     public int AdRewardMultiplier => adRewardMultiplier;
@@ -196,6 +197,7 @@ public class DailyQuestManager : MonoBehaviour
                 Grant(reward, multiplier);
         }
 
+        OnQuestClaimed?.Invoke();
         OnQuestsChanged?.Invoke();
         return true;
     }

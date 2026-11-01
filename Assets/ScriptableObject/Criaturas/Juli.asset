@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Juli
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Juli
+  requiredPlayerLevel: 7
   basePuppetPrefab: {fileID: 7487602851321220318, guid: ff68b5a85c59395459b504978d86d298, type: 3}
   minigamePuppets:
   - profile: 0

@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Pablito
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Pablito
+  requiredPlayerLevel: 9
+  basePuppetPrefab: {fileID: 0}
+  minigamePuppets: []
   hungerDecayPerSecond: 0.5
   energyDecayPerSecond: 0.3
   energyRegenPerSecondWhileSleeping: 8

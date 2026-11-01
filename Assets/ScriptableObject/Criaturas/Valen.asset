@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Valen
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
   speciesName: Valen
+  requiredPlayerLevel: 3
   basePuppetPrefab: {fileID: 7487602851321220318, guid: 70702c2d6e1ef694b87b4d087817168c, type: 3}
   minigamePuppets:
   - profile: 0

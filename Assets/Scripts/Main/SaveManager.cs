@@ -12,8 +12,10 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private FoodInventoryManager inventory;
     [SerializeField] private CosmeticInventoryManager cosmetics;
     [SerializeField] private DailyQuestManager dailyQuests;
+    [SerializeField] private PlayerProgressionManager progression;
 
     string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+    PlayerProgressionManager Progression => progression != null ? progression : PlayerProgressionManager.Instance;
 
     void Awake()
     {
@@ -85,6 +87,12 @@ public class SaveManager : MonoBehaviour
         if (dailyQuests != null)
             data.dailyQuests = dailyQuests.CaptureState();
 
+        if (Progression != null)
+        {
+            data.playerLevel = Progression.Level;
+            data.playerXp = Progression.Xp;
+        }
+
         File.WriteAllText(SavePath, JsonUtility.ToJson(data));
     }
 
@@ -95,6 +103,9 @@ public class SaveManager : MonoBehaviour
         GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
 
         economy.SetMoney(data.money);
+
+        if (Progression != null)
+            Progression.SetProgress(data.playerLevel, data.playerXp);
 
         foreach (CreatureEntrySave entry in data.creatures)
         {
@@ -149,6 +160,11 @@ public class GameSaveData
 {
     public int money;
     public string activeSpeciesName;
+
+    // NIVEL GENERAL
+    public int playerLevel = 1;
+    public int playerXp;
+
     public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
     public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
 

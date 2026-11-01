@@ -35,6 +35,8 @@ public class Creature : MonoBehaviour
     const float XpPerLevelBase = 50f;
     const float DecayReductionPerLevel = 0.02f;
     const float MinDecayMultiplier = 0.2f;
+    const float NeglectAffinityThreshold = 30f;
+    const float MaxNeglectDecayMultiplier = 1.5f;
 
     bool isSleeping;
 
@@ -142,7 +144,10 @@ public class Creature : MonoBehaviour
     {
         if (species == null) return;
 
-        float decayMultiplier = Mathf.Max(MinDecayMultiplier, 1f - DecayReductionPerLevel * (level - 1));
+        // Subir de nivel reduce el desgaste; una afinidad baja (descuido) lo acelera
+        float levelMultiplier = Mathf.Max(MinDecayMultiplier, 1f - DecayReductionPerLevel * (level - 1));
+        float neglectMultiplier = Mathf.Lerp(MaxNeglectDecayMultiplier, 1f, affinity / NeglectAffinityThreshold);
+        float decayMultiplier = levelMultiplier * neglectMultiplier;
 
         float hungerDecay = species.hungerDecayPerSecond * decayMultiplier * (isSleeping ? species.hungerDecayMultiplierWhileSleeping : 1f);
         hunger = Mathf.Clamp(hunger - hungerDecay * Time.deltaTime, 0f, 100f);

@@ -11,6 +11,12 @@ public class MinigameRewardsBridge : MonoBehaviour
     [SerializeField] private float affinityPerScorePoint = 0.5f;
     [SerializeField] private float maxAffinityGainPerMinigame = 20f;
 
+    [Header("Experiencia de la mascota")]
+    [SerializeField] private float baseXpPerMinigame = 5f;
+    [SerializeField] private float xpPerScorePoint = 0.25f;
+    [SerializeField] private float maxXpPerMinigame = 25f;
+    [SerializeField] private float winXpBonus = 5f;
+
     void OnEnable()
     {
         MinigameManager.OnAnyMinigameCompleted += HandleResult;
@@ -25,13 +31,15 @@ public class MinigameRewardsBridge : MonoBehaviour
     {
         if (activeCreature != null)
         {
-            // Consumo de energía y ganancia de Afinidad
-            activeCreature.energy = Mathf.Clamp(activeCreature.energy - energyCostPerMinigame, 0f, 100f);
+            // Consumo de energÃ­a, ganancia de afinidad y experiencia de la mascota
             float affinityGain = Mathf.Min(result.FinalScore * affinityPerScorePoint, maxAffinityGainPerMinigame);
-            activeCreature.affinity = Mathf.Clamp(activeCreature.affinity + affinityGain, 0f, 100f);
+            float xpGain = Mathf.Min(baseXpPerMinigame + result.FinalScore * xpPerScorePoint, maxXpPerMinigame);
+            if (result.WasSuccess) xpGain += winXpBonus;
+
+            activeCreature.RewardFromMinigame(energyCostPerMinigame, affinityGain, xpGain);
         }
 
-        // Acreditación de Monedas en la Economía Global
+        // AcreditaciÃ³n de Monedas en la EconomÃ­a Global
         if (economyManager != null && result.CoinsCollected > 0)
         {
             economyManager.Add(result.CoinsCollected);

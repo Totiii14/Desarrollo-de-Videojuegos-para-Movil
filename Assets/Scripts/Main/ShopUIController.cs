@@ -39,12 +39,14 @@ public class ShopUIController : MonoBehaviour
         Refresh();
         if (inventory != null) inventory.OnInventoryChanged += Refresh;
         if (economy != null) economy.OnMoneyChanged += Refresh;
+        if (Progression != null) Progression.OnProgressChanged += Refresh;
     }
 
     void OnDisable()
     {
         if (inventory != null) inventory.OnInventoryChanged -= Refresh;
         if (economy != null) economy.OnMoneyChanged -= Refresh;
+        if (Progression != null) Progression.OnProgressChanged -= Refresh;
 
         if (resultText != null) resultText.transform.DOKill();
     }
@@ -53,6 +55,12 @@ public class ShopUIController : MonoBehaviour
     {
         FoodType food = foodTypes[index];
         if (food == null) return;
+
+        if (!IsUnlocked(food))
+        {
+            SetResultText($"Unlocks at level {food.requiredPlayerLevel}.");
+            return;
+        }
 
         if (economy.TrySpend(food.price))
         {
@@ -101,9 +109,16 @@ public class ShopUIController : MonoBehaviour
             FoodType food = foodTypes[i];
             if (food == null) continue;
 
+            bool unlocked = IsUnlocked(food);
+            buyButtons[i].interactable = unlocked;
+
             if (i < nameLabels.Length) UIUtils.SetText(nameLabels[i], food.foodName);
-            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], food.price.ToString());
+            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], unlocked ? food.price.ToString() : "Nv. " + food.requiredPlayerLevel);
             if (i < ownedLabels.Length) UIUtils.SetText(ownedLabels[i], inventory.GetCount(food).ToString());
         }
     }
+
+    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
+
+    bool IsUnlocked(FoodType food) => Progression == null || Progression.IsUnlocked(food.requiredPlayerLevel);
 }

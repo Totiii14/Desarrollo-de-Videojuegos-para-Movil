@@ -35,13 +35,19 @@ public class CosmeticShopUIController : MonoBehaviour
         Refresh();
         inventory.OnInventoryChanged += Refresh;
         economy.OnMoneyChanged += Refresh;
+        if (Progression != null) Progression.OnProgressChanged += Refresh;
     }
 
     void OnDisable()
     {
         inventory.OnInventoryChanged -= Refresh;
         economy.OnMoneyChanged -= Refresh;
+        if (Progression != null) Progression.OnProgressChanged -= Refresh;
     }
+
+    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
+
+    bool IsUnlocked(CosmeticItem item) => Progression == null || Progression.IsUnlocked(item.RequiredPlayerLevel);
 
     void Buy(int index)
     {
@@ -52,6 +58,12 @@ public class CosmeticShopUIController : MonoBehaviour
         {
             inventory.Equip(item);
             SetResultText("Equiped.");
+            return;
+        }
+
+        if (!IsUnlocked(item))
+        {
+            SetResultText($"Unlocks at level {item.RequiredPlayerLevel}.");
             return;
         }
 
@@ -100,8 +112,12 @@ public class CosmeticShopUIController : MonoBehaviour
             CosmeticItem item = cosmetics[i];
             if (item == null) continue;
 
+            // Lo ya comprado sigue equipable aunque el requisito cambie
+            bool available = inventory.IsOwned(item) || IsUnlocked(item);
+            buyButtons[i].interactable = available;
+
             if (i < nameLabels.Length) UIUtils.SetText(nameLabels[i], item.DisplayName);
-            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], item.Price.ToString());
+            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], available ? item.Price.ToString() : "Nv. " + item.RequiredPlayerLevel);
             if (i < ownedLabels.Length) UIUtils.SetText(ownedLabels[i], inventory.IsOwned(item) ? "Comprado" : "");
         }
     }

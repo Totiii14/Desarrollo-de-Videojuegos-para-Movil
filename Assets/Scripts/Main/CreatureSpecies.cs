@@ -22,6 +22,10 @@ public class CreatureSpecies : ScriptableObject
 {
     public string speciesName = "Placeholder";
 
+    [Header("Progresión")]
+    [Tooltip("Nivel general del jugador necesario para encontrarla en la exploración.")]
+    [Min(1)] public int requiredPlayerLevel = 1;
+
     [Header("Puppet para la Base (Visual 2D/3D)")]
     public GameObject basePuppetPrefab; // <--- NUEVO: El prefab principal de la mascota
 

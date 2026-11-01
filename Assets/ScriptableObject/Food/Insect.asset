@@ -15,4 +15,5 @@ MonoBehaviour:
   foodName: Insect
   price: 100
   nutritionValue: 20
+  requiredPlayerLevel: 4
   icon: {fileID: 1360875474, guid: a4a158bc8d743e248bd52bd0e8e3b18a, type: 3}

@@ -15,4 +15,5 @@ MonoBehaviour:
   foodName: Fruta
   price: 25
   nutritionValue: 20
+  requiredPlayerLevel: 1
   icon: {fileID: -919719177, guid: a4a158bc8d743e248bd52bd0e8e3b18a, type: 3}
