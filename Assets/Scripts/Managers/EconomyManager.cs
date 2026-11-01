@@ -34,6 +34,7 @@ public class EconomyManager : MonoBehaviour
         if (money < amount) return false;
         money -= amount;
         OnMoneyChanged?.Invoke();
+        QuestEvents.Report(QuestEventType.SpendCoins, amount);
         return true;
     }
 

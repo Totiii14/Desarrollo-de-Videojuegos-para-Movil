@@ -19,8 +19,22 @@ public class ExplorationUIController : MonoBehaviour
 
     void OnSearch()
     {
-        bool found = collection.TryUnlockNext();
+        PlayerProgressionManager progression = PlayerProgressionManager.Instance;
+        int playerLevel = progression != null ? progression.Level : int.MaxValue;
+
+        bool found = collection.TryUnlockNext(playerLevel);
         economy.Add(SearchReward);
-        resultText.text = found ? $"¡Encontraste una criatura nueva! (+{SearchReward} plata)" : $"No hay mas criaturas para encontrar por ahora. (+{SearchReward} monedas)";
+        QuestEvents.Report(QuestEventType.Explore);
+
+        if (found)
+        {
+            resultText.text = $"¡Encontraste una criatura nueva! (+{SearchReward} plata)";
+            return;
+        }
+
+        int nextLevel = collection.GetNextRequiredLevel();
+        resultText.text = nextLevel > 0
+            ? $"Llegá a nivel {nextLevel} para encontrar nuevas criaturas. (+{SearchReward} plata)"
+            : $"No hay más criaturas para encontrar por ahora. (+{SearchReward} plata)";
     }
 }

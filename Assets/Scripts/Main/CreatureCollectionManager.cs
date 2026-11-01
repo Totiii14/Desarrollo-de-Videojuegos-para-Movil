@@ -87,12 +87,12 @@ public class CreatureCollectionManager : MonoBehaviour
         OnCollectionChanged?.Invoke();
     }
 
-    public bool TryUnlockNext()
+    public bool TryUnlockNext(int playerLevel)
     {
         EnsureInitialized();
         for (int i = 0; i < unlocked.Length; i++)
         {
-            if (!unlocked[i])
+            if (!unlocked[i] && allSpecies[i] != null && allSpecies[i].requiredPlayerLevel <= playerLevel)
             {
                 unlocked[i] = true;
                 OnCollectionChanged?.Invoke();
@@ -100,5 +100,21 @@ public class CreatureCollectionManager : MonoBehaviour
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// Nivel general más bajo que desbloquea alguna especie todavía no encontrada, o -1 si no queda ninguna.
+    /// </summary>
+    public int GetNextRequiredLevel()
+    {
+        EnsureInitialized();
+        int next = -1;
+        for (int i = 0; i < unlocked.Length; i++)
+        {
+            if (unlocked[i] || allSpecies[i] == null) continue;
+            if (next < 0 || allSpecies[i].requiredPlayerLevel < next)
+                next = allSpecies[i].requiredPlayerLevel;
+        }
+        return next;
     }
 }

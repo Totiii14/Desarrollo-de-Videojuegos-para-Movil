@@ -22,8 +22,12 @@ public class CreatureSpecies : ScriptableObject
 {
     public string speciesName = "Placeholder";
 
-    [Header("Puppet para la Base")]
-    public GameObject basePuppetPrefab;
+    [Header("Progresión")]
+    [Tooltip("Nivel general del jugador necesario para encontrarla en la exploración.")]
+    [Min(1)] public int requiredPlayerLevel = 1;
+
+    [Header("Puppet para la Base (Visual 2D/3D)")]
+    public GameObject basePuppetPrefab; // <--- NUEVO: El prefab principal de la mascota
 
     [Header("Puppets para Minijuegos")]
     [SerializeField] private SpeciesPuppetEntry[] minigamePuppets;
@@ -38,8 +42,6 @@ public class CreatureSpecies : ScriptableObject
 
     [Header("Preferencias de comida")]
     public FoodPreference[] foodPreferences;
-
-
 
     public FoodPreferenceLevel GetPreference(FoodType food)
     {

@@ -7,6 +7,9 @@ public class FoodType : ScriptableObject
     public int price = 10;
     public float nutritionValue = 20f;
 
+    [Header("Progresión")]
+    [Min(1)] public int requiredPlayerLevel = 1;
+
     [Header("Visual")]
     public Sprite icon;
 }

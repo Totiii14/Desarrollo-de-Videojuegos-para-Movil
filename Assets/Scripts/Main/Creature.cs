@@ -35,6 +35,8 @@ public class Creature : MonoBehaviour
     const float XpPerLevelBase = 50f;
     const float DecayReductionPerLevel = 0.02f;
     const float MinDecayMultiplier = 0.2f;
+    const float NeglectAffinityThreshold = 30f;
+    const float MaxNeglectDecayMultiplier = 1.5f;
 
     bool isSleeping;
 
@@ -142,7 +144,10 @@ public class Creature : MonoBehaviour
     {
         if (species == null) return;
 
-        float decayMultiplier = Mathf.Max(MinDecayMultiplier, 1f - DecayReductionPerLevel * (level - 1));
+        // Subir de nivel reduce el desgaste; una afinidad baja (descuido) lo acelera
+        float levelMultiplier = Mathf.Max(MinDecayMultiplier, 1f - DecayReductionPerLevel * (level - 1));
+        float neglectMultiplier = Mathf.Lerp(MaxNeglectDecayMultiplier, 1f, affinity / NeglectAffinityThreshold);
+        float decayMultiplier = levelMultiplier * neglectMultiplier;
 
         float hungerDecay = species.hungerDecayPerSecond * decayMultiplier * (isSleeping ? species.hungerDecayMultiplierWhileSleeping : 1f);
         hunger = Mathf.Clamp(hunger - hungerDecay * Time.deltaTime, 0f, 100f);
@@ -203,6 +208,8 @@ public class Creature : MonoBehaviour
         }
 
         if (hungerGain > 0f) AddXp(XpPerFeed);
+        if (!isRejected) 
+            QuestEvents.Report(QuestEventType.FeedCreature, 1, food != null ? food.foodName : "");
         OnCreatureStateChanged?.Invoke();
     }
 
@@ -213,6 +220,7 @@ public class Creature : MonoBehaviour
         if (isSleeping) return;
 
         affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
+        QuestEvents.Report(QuestEventType.PetCreature);
         if (currentPuppet != null) currentPuppet.PlayHappy();
 
         Debug.Log("[Creature] Pet recibido con �xito.");
@@ -234,6 +242,7 @@ public class Creature : MonoBehaviour
         energy = Mathf.Clamp(energy - PlayEnergyCost, 0f, 100f);
         affinity = Mathf.Clamp(affinity + PlayAfinidadGain, 0f, 100f);
         AddXp(XpPerPlay);
+        QuestEvents.Report(QuestEventType.PlayWithCreature);
 
         if (currentPuppet != null) currentPuppet.PlayHappy();
         OnCreatureStateChanged?.Invoke();
@@ -242,6 +251,8 @@ public class Creature : MonoBehaviour
     public void Sleep()
     {
         isSleeping = !isSleeping;
+        if (isSleeping) 
+            QuestEvents.Report(QuestEventType.SleepCreature);
         if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
         OnCreatureStateChanged?.Invoke();
     }
@@ -253,6 +264,7 @@ public class Creature : MonoBehaviour
         {
             xp -= XpToNextLevel;
             level++;
+            QuestEvents.Report(QuestEventType.LevelUp);
             if (currentPuppet != null) currentPuppet.PlayHappy();
         }
     }

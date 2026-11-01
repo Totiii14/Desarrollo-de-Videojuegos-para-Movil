@@ -15,4 +15,5 @@ MonoBehaviour:
   foodName: Carne
   price: 50
   nutritionValue: 20
+  requiredPlayerLevel: 2
   icon: {fileID: -719516129, guid: a4a158bc8d743e248bd52bd0e8e3b18a, type: 3}

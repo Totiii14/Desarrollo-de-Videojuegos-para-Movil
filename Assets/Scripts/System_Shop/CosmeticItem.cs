@@ -19,6 +19,8 @@ public class CosmeticItem : ScriptableObject
     [SerializeField] private int price = 100;
     [SerializeField] private CurrencyType currencyType = CurrencyType.Soft;
     [SerializeField] private bool isPurchasableInShop = true;
+    [Tooltip("Nivel general del jugador necesario para comprarlo.")]
+    [Min(1), SerializeField] private int requiredPlayerLevel = 1;
 
     [Header("Sprites por Perfil de Vista (Puppet Sockets)")]
     [SerializeField] private Sprite frontSprite;
@@ -38,6 +40,7 @@ public class CosmeticItem : ScriptableObject
     public int Price => price;
     public CurrencyType CurrencyType => currencyType;
     public bool IsPurchasableInShop => isPurchasableInShop;
+    public int RequiredPlayerLevel => requiredPlayerLevel;
 
     public Sprite FrontSprite => frontSprite;
     public Sprite SideSprite => sideSprite;
