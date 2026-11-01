@@ -11963,6 +11963,55 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!1 &1323079776
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1323079777}
+  - component: {fileID: 1323079778}
+  m_Layer: 0
+  m_Name: PlayerProgression
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1323079777
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323079776}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 980.8634, y: 1513.783, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1323079778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323079776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b87a91ad0a9ab04ea829443fa5419d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerProgressionManager
+  xpPerLevelBase: 100
+  xpPerFeed: 4
+  xpPerPlay: 4
+  dailyQuests: {fileID: 0}
+  xpPerQuestClaimed: 25
 --- !u!1 &1327983720
 GameObject:
   m_ObjectHideFlags: 0
@@ -16573,11 +16622,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3854633732630734867, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: -384
       objectReference: {fileID: 0}
     - target: {fileID: 3854633732630734867, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 118
+      value: 433
       objectReference: {fileID: 0}
     - target: {fileID: 3854633732630734867, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -18358,7 +18407,7 @@ MonoBehaviour:
   inventory: {fileID: 2119062314}
   cosmetics: {fileID: 2119062316}
   dailyQuests: {fileID: 0}
-  progression: {fileID: 0}
+  progression: {fileID: 1323079778}
 --- !u!114 &2119062314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19211,6 +19260,7 @@ SceneRoots:
   - {fileID: 1965327971}
   - {fileID: 465733449}
   - {fileID: 1348746262}
+  - {fileID: 1323079777}
   - {fileID: 1421153908}
   - {fileID: 1363460899}
   - {fileID: 1839997596}
