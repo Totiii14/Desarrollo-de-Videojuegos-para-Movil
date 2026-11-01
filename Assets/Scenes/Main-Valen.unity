@@ -230,6 +230,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 11466584}
   m_CullTransparentMesh: 1
+--- !u!1 &13365508
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 13365509}
+  - component: {fileID: 13365510}
+  m_Layer: 0
+  m_Name: MinigameQuestBridge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &13365509
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 13365508}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2119062312}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &13365510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 13365508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc2d777ac35850c469ad8ae66545ad9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinigameQuestBridge
 --- !u!1 &15925696
 GameObject:
   m_ObjectHideFlags: 0
@@ -680,6 +724,62 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 49502224}
   m_CullTransparentMesh: 1
+--- !u!1 &60297650
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 60297651}
+  - component: {fileID: 60297652}
+  m_Layer: 0
+  m_Name: DailyQuestManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &60297651
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60297650}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2119062312}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &60297652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60297650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40634f30a0a05b3478c9a4e988e9a6b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DailyQuestManager
+  questPool:
+  - {fileID: 11400000, guid: 84c9bf8602f1ae648a7bb65a2ae1a14a, type: 2}
+  - {fileID: 11400000, guid: 8d8423f5982738c48b465e5df9716b5a, type: 2}
+  - {fileID: 11400000, guid: 0c4102e5076f74d488668f727553d42e, type: 2}
+  - {fileID: 11400000, guid: a653e554aa61d0149809b6d5b68e4a7b, type: 2}
+  - {fileID: 11400000, guid: e19fe33197566cc40906cc5b7bd181c8, type: 2}
+  dailyQuestCount: 3
+  resetHour: 0
+  economy: {fileID: 2119062315}
+  foodInventory: {fileID: 2119062314}
+  adProvider: {fileID: 0}
+  adRewardMultiplier: 2
 --- !u!1 &62133869
 GameObject:
   m_ObjectHideFlags: 0
@@ -11194,6 +11294,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3804122589646665749, guid: 6438e44aaee58d94e84ca6a22d6b4f32, type: 3}
+      propertyPath: manager
+      value: 
+      objectReference: {fileID: 60297652}
     - target: {fileID: 4156996635272258649, guid: 6438e44aaee58d94e84ca6a22d6b4f32, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
@@ -18386,7 +18490,9 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 60297651}
+  - {fileID: 13365509}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2119062313
@@ -18406,7 +18512,7 @@ MonoBehaviour:
   economy: {fileID: 2119062315}
   inventory: {fileID: 2119062314}
   cosmetics: {fileID: 2119062316}
-  dailyQuests: {fileID: 0}
+  dailyQuests: {fileID: 60297652}
   progression: {fileID: 1323079778}
 --- !u!114 &2119062314
 MonoBehaviour:
