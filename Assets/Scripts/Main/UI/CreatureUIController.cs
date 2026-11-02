@@ -39,12 +39,20 @@ public class CreatureUIController : MonoBehaviour
     {
         if (creature != null)
             creature.OnCreatureStateChanged += HandleStateChangedImmediate;
+
+        if (PlayerProgressionManager.Instance != null)
+            PlayerProgressionManager.Instance.OnProgressChanged += HandleStateChangedImmediate;
+
+        RefreshAllBars(instant: true);
     }
 
     void OnDisable()
     {
         if (creature != null)
             creature.OnCreatureStateChanged -= HandleStateChangedImmediate;
+
+        if (PlayerProgressionManager.Instance != null)
+            PlayerProgressionManager.Instance.OnProgressChanged -= HandleStateChangedImmediate;
 
         StopAllCoroutines();
 
@@ -53,6 +61,9 @@ public class CreatureUIController : MonoBehaviour
         if (affinitySlider != null) affinitySlider.DOKill();
         if (xpSlider != null) xpSlider.DOKill();
     }
+
+
+
 
     void Start()
     {
@@ -112,40 +123,42 @@ public class CreatureUIController : MonoBehaviour
     {
         if (creature == null) return;
 
-        float targetHunger = creature.hunger / 100f;
-        float targetEnergy = creature.energy / 100f;
-        float targetAffinity = creature.affinity / 100f;
-        float targetXp = creature.XpToNextLevel > 0 ? creature.Xp / creature.XpToNextLevel : 0f;
+        float targetHunger = Mathf.Clamp01(creature.hunger / 100f);
+        float targetEnergy = Mathf.Clamp01(creature.energy / 100f);
+        float targetAffinity = Mathf.Clamp01(creature.affinity / 100f);
 
-        // Se detienen las animaciones previas
-        if (hungerSlider != null) hungerSlider.DOKill();
-        if (energySlider != null) energySlider.DOKill();
-        if (affinitySlider != null) affinitySlider.DOKill();
-        if (xpSlider != null) xpSlider.DOKill();
+        // Cálculo normalizado de XP de la mascota (0.0 a 1.0)
+        float targetXp = creature.XpToNextLevel > 0f ? Mathf.Clamp01(creature.Xp / creature.XpToNextLevel) : 0f;
 
         if (instant)
         {
-            if (hungerSlider != null) hungerSlider.value = targetHunger;
-            if (energySlider != null) energySlider.value = targetEnergy;
-            if (affinitySlider != null) affinitySlider.value = targetAffinity;
-            if (xpSlider != null) xpSlider.value = targetXp;
+            if (hungerSlider != null) { hungerSlider.DOKill(); hungerSlider.value = targetHunger; }
+            if (energySlider != null) { energySlider.DOKill(); energySlider.value = targetEnergy; }
+            if (affinitySlider != null) { affinitySlider.DOKill(); affinitySlider.value = targetAffinity; }
+            if (xpSlider != null)
+            {
+                xpSlider.DOKill();
+                xpSlider.minValue = 0f;
+                xpSlider.maxValue = 1f;
+                xpSlider.value = targetXp;
+            }
         }
         else
         {
-            if (hungerSlider != null && !Mathf.Approximately(hungerSlider.value, targetHunger))
-                hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutQuad);
-
-            if (energySlider != null && !Mathf.Approximately(energySlider.value, targetEnergy))
-                energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutQuad);
-
-            if (affinitySlider != null && !Mathf.Approximately(affinitySlider.value, targetAffinity))
-                affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutQuad);
-
-            if (xpSlider != null && !Mathf.Approximately(xpSlider.value, targetXp))
+            if (hungerSlider != null) hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutQuad);
+            if (energySlider != null) energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutQuad);
+            if (affinitySlider != null) affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutQuad);
+            if (xpSlider != null)
+            {
+                xpSlider.minValue = 0f;
+                xpSlider.maxValue = 1f;
+                xpSlider.DOKill();
                 xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutQuad);
+            }
         }
 
-        UIUtils.SetText(levelLabel, "Lv. " + creature.Level);
+        if (levelLabel != null)
+            UIUtils.SetText(levelLabel, $"Nv. {creature.Level}");
     }
 
 

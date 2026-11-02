@@ -302,5 +302,7 @@ public class Creature : MonoBehaviour
             AudioManager.Play(levelUpSound, overlap: false);
             if (currentPuppet != null) currentPuppet.PlayHappy();
         }
+
+        OnCreatureStateChanged?.Invoke();
     }
 }
