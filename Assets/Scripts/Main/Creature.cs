@@ -17,6 +17,13 @@ public class Creature : MonoBehaviour
     [SerializeField] private CreatureFeedingReceiver feedingReceiver;
     [SerializeField] private FoodInventoryManager inventoryManager;
 
+    [Header("Sonidos")]
+    [SerializeField] private AudioClip petSound;
+    [SerializeField] private AudioClip sleepSound;
+    [SerializeField] private AudioClip wakeSound;
+    [SerializeField] private AudioClip eatSound;
+    [SerializeField] private AudioClip levelUpSound;
+
     [Header("Stats (0-100)")]
     [Range(0, 100)] public float hunger = 80f;
     [Range(0, 100)] public float energy = 80f;
@@ -207,6 +214,8 @@ public class Creature : MonoBehaviour
             }
         }
 
+        if (!isRejected) AudioManager.Play(eatSound);
+
         if (hungerGain > 0f) AddXp(XpPerFeed);
         if (!isRejected) 
             QuestEvents.Report(QuestEventType.FeedCreature, 1, food != null ? food.foodName : "");
@@ -221,6 +230,7 @@ public class Creature : MonoBehaviour
 
         affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
         QuestEvents.Report(QuestEventType.PetCreature);
+        AudioManager.Play(petSound, overlap: false);
         if (currentPuppet != null) currentPuppet.PlayHappy();
 
         Debug.Log("[Creature] Pet recibido con �xito.");
@@ -251,8 +261,9 @@ public class Creature : MonoBehaviour
     public void Sleep()
     {
         isSleeping = !isSleeping;
-        if (isSleeping) 
+        if (isSleeping)
             QuestEvents.Report(QuestEventType.SleepCreature);
+        AudioManager.Play(isSleeping ? sleepSound : wakeSound);
         if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
         OnCreatureStateChanged?.Invoke();
     }
@@ -265,6 +276,7 @@ public class Creature : MonoBehaviour
             xp -= XpToNextLevel;
             level++;
             QuestEvents.Report(QuestEventType.LevelUp);
+            AudioManager.Play(levelUpSound, overlap: false);
             if (currentPuppet != null) currentPuppet.PlayHappy();
         }
     }

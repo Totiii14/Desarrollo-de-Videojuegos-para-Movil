@@ -16,6 +16,9 @@ public class CosmeticShopUIController : MonoBehaviour
     [SerializeField] private TMP_Text[] priceLabels;
     [SerializeField] private TMP_Text[] ownedLabels;
 
+    [Header("Sonidos")]
+    [SerializeField] private AudioClip buySound;
+
     [Header("UI - Otros")]
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private float resultTextDuration = 2.5f;
@@ -77,6 +80,7 @@ public class CosmeticShopUIController : MonoBehaviour
         {
             inventory.GrantOwnership(item);
             inventory.Equip(item);
+            AudioManager.Play(buySound);
             SetResultText("");
         }
         else

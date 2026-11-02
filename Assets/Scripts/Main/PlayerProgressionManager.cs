@@ -32,6 +32,9 @@ public class PlayerProgressionManager : MonoBehaviour
     [SerializeField] private DailyQuestManager dailyQuests;
     [SerializeField] private int xpPerQuestClaimed = 25;
 
+    [Header("Sonidos")]
+    [SerializeField] private AudioClip levelUpSound;
+
     int level = 1;
     int xp;
 
@@ -87,6 +90,7 @@ public class PlayerProgressionManager : MonoBehaviour
         {
             xp -= XpToNextLevel;
             level++;
+            AudioManager.Play(levelUpSound, overlap: false);
             OnLevelUp?.Invoke(level);
         }
         OnProgressChanged?.Invoke();

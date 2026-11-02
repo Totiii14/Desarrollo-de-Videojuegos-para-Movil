@@ -9430,6 +9430,151 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 977454601}
   m_CullTransparentMesh: 1
+--- !u!1 &990000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 990000002}
+  - component: {fileID: 990000003}
+  - component: {fileID: 990000004}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &990000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2119062312}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &990000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d23a467ed35ae274d8043095c8a9e409, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  sfxSource: {fileID: 990000004}
+  volume: 1
+  buttonClick: {fileID: 8300000, guid: cfbff70eb45d7fc45b4593201f7017f3, type: 3}
+--- !u!82 &990000004
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000001}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &997851114
 GameObject:
   m_ObjectHideFlags: 0
@@ -12116,6 +12261,7 @@ MonoBehaviour:
   xpPerPlay: 4
   dailyQuests: {fileID: 0}
   xpPerQuestClaimed: 25
+  levelUpSound: {fileID: 8300000, guid: 68a0bd6eff2d4f71a07c6503637544f2, type: 3}
 --- !u!1 &1327983720
 GameObject:
   m_ObjectHideFlags: 0
@@ -12531,6 +12677,11 @@ MonoBehaviour:
   visualAnchor: {fileID: 773607247}
   feedingReceiver: {fileID: 373513210}
   inventoryManager: {fileID: 2119062314}
+  petSound: {fileID: 8300000, guid: 32edfe6865d0b524d85e2e3550294268, type: 3}
+  sleepSound: {fileID: 8300000, guid: 91eac3540a950204ea6eb4bd881e375a, type: 3}
+  wakeSound: {fileID: 8300000, guid: 71340af2b9f7ce54393be6993c7ef591, type: 3}
+  eatSound: {fileID: 8300000, guid: 4fb86c11767944b7a38afaa5d066124b, type: 3}
+  levelUpSound: {fileID: 8300000, guid: 68a0bd6eff2d4f71a07c6503637544f2, type: 3}
   hunger: 80
   energy: 80
   affinity: 50
@@ -12958,6 +13109,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopUIController
   economy: {fileID: 2119062315}
   inventory: {fileID: 2119062314}
+  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   foodTypes:
   - {fileID: 11400000, guid: 4ea4eea1242bda745b7f9a54a9ef3e3c, type: 2}
   - {fileID: 11400000, guid: f85e5e7d51e80e247bb8b40738ddfb28, type: 2}
@@ -17051,6 +17203,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CosmeticShopUIController
   economy: {fileID: 2119062315}
   inventory: {fileID: 2119062316}
+  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   cosmetics:
   - {fileID: 11400000, guid: b83a082c2ad52554aa1a00adb5001f26, type: 2}
   buyButtons:
@@ -18493,6 +18646,7 @@ Transform:
   m_Children:
   - {fileID: 60297651}
   - {fileID: 13365509}
+  - {fileID: 990000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2119062313

@@ -17,6 +17,9 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private TMP_Text[] priceLabels;
     [SerializeField] private TMP_Text[] ownedLabels;
 
+    [Header("Sonidos")]
+    [SerializeField] private AudioClip buySound;
+
     [Header("UI - Otros")]
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private float resultTextDuration = 2.5f;
@@ -64,6 +67,7 @@ public class ShopUIController : MonoBehaviour
         if (economy.TrySpend(food.price))
         {
             inventory.Add(food, 1);
+            AudioManager.Play(buySound);
             SetResultText("");
 
             if (index < ownedLabels.Length && ownedLabels[index] != null)
