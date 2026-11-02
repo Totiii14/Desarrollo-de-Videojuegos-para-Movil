@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
 
+[DisallowMultipleComponent]
 public class MinigameManager : MonoBehaviour
 {
     public static MinigameManager Instance { get; private set; }
@@ -11,15 +12,17 @@ public class MinigameManager : MonoBehaviour
     public static event Action<MinigameResult> OnAnyMinigameCompleted;
 
     [Header("Referencias de Base")]
-    [SerializeField] private GameObject baseCanvasRoot, baseObjects;
+    [SerializeField] private GameObject baseCanvasRoot;
+    [SerializeField] private GameObject baseObjects;
     [SerializeField] private Creature activeCreature;
 
-    IMinigameController activeController;
-    MinigameData activeData;
-    string activeSceneName;
-    bool isBusy;
+    private IMinigameController activeController;
+    private MinigameData activeData;
+    private string activeSceneName;
+    private Scene loadedSceneInstance;
+    private bool isBusy;
 
-    void Awake()
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -29,7 +32,6 @@ public class MinigameManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-
         DOTween.SetTweensCapacity(50, 20);
         DOTween.defaultRecyclable = true;
     }
@@ -38,12 +40,12 @@ public class MinigameManager : MonoBehaviour
     {
         if (isBusy)
         {
-            Debug.LogWarning("[MinigameManager] Ya hay una carga/partida en curso, se ignora la petición.");
+            Debug.LogWarning("[MinigameManager] Transición en curso, se ignora la petición.");
             return;
         }
-        if (data == null || data.DefaultUnlockedState == false)
+        if (data == null || !data.DefaultUnlockedState)
         {
-            Debug.LogWarning("[MinigameManager] Minijuego nulo o bloqueado, no se puede lanzar.");
+            Debug.LogWarning("[MinigameManager] Minijuego nulo o bloqueado.");
             return;
         }
         if (string.IsNullOrEmpty(data.GameplaySceneName))
@@ -59,32 +61,47 @@ public class MinigameManager : MonoBehaviour
         if (baseCanvasRoot != null) baseCanvasRoot.SetActive(false);
         if (baseObjects != null) baseObjects.SetActive(false);
 
-
         StartCoroutine(LoadMinigameRoutine());
     }
 
-    IEnumerator LoadMinigameRoutine()
+    private IEnumerator LoadMinigameRoutine()
     {
+        activeController = null;
+
         AsyncOperation loadOp = SceneManager.LoadSceneAsync(activeSceneName, LoadSceneMode.Additive);
         if (loadOp == null)
         {
-            Debug.LogError("[MinigameManager] SceneManager no pudo iniciar la carga de la escena solicitada.");
+            Debug.LogError($"[MinigameManager] Falló LoadSceneAsync para: {activeSceneName}");
             AbortAndReturnToBase();
             yield break;
         }
 
-        while (!loadOp.isDone) yield return null;
+        while (!loadOp.isDone)
+            yield return null;
+
+        loadedSceneInstance = SceneManager.GetSceneByName(activeSceneName);
+
+        // Fallback defensivo si el controlador no se registró en Awake
+        if (activeController == null)
+        {
+            GameObject[] rootObjects = loadedSceneInstance.GetRootGameObjects();
+            for (int i = 0; i < rootObjects.Length; i++)
+            {
+                activeController = rootObjects[i].GetComponentInChildren<IMinigameController>();
+                if (activeController != null) break;
+            }
+        }
 
         if (activeController == null)
         {
-            Debug.LogError("[MinigameManager] La escena cargada no registró ningún IMinigameController.");
+            Debug.LogError($"[MinigameManager] La escena {activeSceneName} no posee ningún IMinigameController.");
             AbortAndReturnToBase();
             yield break;
         }
 
         activeController.OnMinigameCompleted += HandleMinigameCompleted;
 
-        // Selección dinámica de visual puppet según el requerido por el minijuego
+        // Inyección de Puppet
         GameObject puppetPrefab = null;
         if (activeCreature != null && activeCreature.Species != null)
         {
@@ -92,11 +109,22 @@ public class MinigameManager : MonoBehaviour
             puppetPrefab = activeCreature.Species.GetPuppetPrefab(requestedProfile);
         }
 
-        MinigameInitData initData = new MinigameInitData(activeData.MinigameID, 1f, puppetPrefab);
-        activeController.Initialize(initData);
-        activeController.StartMinigame();
-
-        isBusy = false;
+        try
+        {
+            MinigameInitData initData = new MinigameInitData(activeData.MinigameID, 1f, puppetPrefab);
+            activeController.Initialize(initData);
+            activeController.StartMinigame();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogException(ex);
+            AbortAndReturnToBase();
+            yield break;
+        }
+        finally
+        {
+            isBusy = false;
+        }
     }
 
     public void RegisterController(IMinigameController controller)
@@ -104,7 +132,7 @@ public class MinigameManager : MonoBehaviour
         activeController = controller;
     }
 
-    void HandleMinigameCompleted(MinigameResult result)
+    private void HandleMinigameCompleted(MinigameResult result)
     {
         if (activeController != null)
         {
@@ -112,27 +140,37 @@ public class MinigameManager : MonoBehaviour
             activeController.EndMinigame();
         }
 
-        Debug.Log($"[MinigameManager] Resultado -> ID: {result.MinigameID} | Score: {result.FinalScore} | " +
-                  $"Duración: {result.DurationInSeconds:F1}s | Éxito: {result.WasSuccess}");
+        Debug.Log($"[MinigameManager] Partida finalizada -> ID: {result.MinigameID} | Score: {result.FinalScore} | Monedas: {result.CoinsCollected}");
 
         OnAnyMinigameCompleted?.Invoke(result);
 
         StartCoroutine(UnloadMinigameRoutine());
     }
 
-    IEnumerator UnloadMinigameRoutine()
+    private IEnumerator UnloadMinigameRoutine()
     {
         isBusy = true;
-        Scene scene = SceneManager.GetSceneByName(activeSceneName);
 
-        if (scene.IsValid() && scene.isLoaded)
+        if (loadedSceneInstance.IsValid() && loadedSceneInstance.isLoaded)
         {
-            AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(scene);
-            while (unloadOp != null && !unloadOp.isDone) yield return null;
+            AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(loadedSceneInstance);
+            while (unloadOp != null && !unloadOp.isDone)
+                yield return null;
         }
         else
         {
-            Debug.LogWarning("[MinigameManager] La escena a descargar ya no era válida/estaba cargada.");
+            // Intento por nombre si el struct de escena se invalidó
+            Scene sceneByName = SceneManager.GetSceneByName(activeSceneName);
+            if (sceneByName.IsValid() && sceneByName.isLoaded)
+            {
+                AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(sceneByName);
+                while (unloadOp != null && !unloadOp.isDone)
+                    yield return null;
+            }
+            else
+            {
+                Debug.LogWarning($"[MinigameManager] Escena '{activeSceneName}' no estaba cargada para descargar.");
+            }
         }
 
         ClearActiveState();
@@ -140,21 +178,22 @@ public class MinigameManager : MonoBehaviour
         isBusy = false;
     }
 
-    void AbortAndReturnToBase()
+    private void AbortAndReturnToBase()
     {
         ClearActiveState();
         ReturnToBase();
         isBusy = false;
     }
 
-    void ClearActiveState()
+    private void ClearActiveState()
     {
         activeController = null;
         activeData = null;
         activeSceneName = null;
+        loadedSceneInstance = default;
     }
 
-    void ReturnToBase()
+    private void ReturnToBase()
     {
         if (baseCanvasRoot != null) baseCanvasRoot.SetActive(true);
         if (baseObjects != null) baseObjects.SetActive(true);
