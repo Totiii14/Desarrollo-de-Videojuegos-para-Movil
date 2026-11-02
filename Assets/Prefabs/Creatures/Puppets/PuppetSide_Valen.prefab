@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 767080811922504173}
   - component: {fileID: 1289407799941985088}
+  - component: {fileID: 5535613545367269852}
   m_Layer: 0
   m_Name: Square
   m_TagString: Untagged
@@ -25,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 285926757685336004}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 3734372927977617840}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1289407799941985088
 SpriteRenderer:
   serializedVersion: 2
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1087586902, guid: 29e34e376d5b2624aa4d08972bc0b492, type: 3}
+  m_Sprite: {fileID: 1659391852, guid: 1c2640bb109dac743943f5beed03f9a6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -91,6 +92,20 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &5535613545367269852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285926757685336004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e03368d78926aa4ea7c31035daa12f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteSheetAnimator
+  normalizeSpriteDimensions: 1
+  targetWorldSize: {x: 2, y: 2}
 --- !u!1 &8506227362310560903
 GameObject:
   m_ObjectHideFlags: 0
@@ -100,6 +115,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3734372927977617840}
+  - component: {fileID: 2453816464946704340}
   m_Layer: 0
   m_Name: PuppetSide_Valen
   m_TagString: Untagged
@@ -123,3 +139,19 @@ Transform:
   - {fileID: 767080811922504173}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2453816464946704340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8506227362310560903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28f25ab7bc4dc0b4d9dacae57f9c30a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SideViewCreaturePuppet
+  sheetAnimator: {fileID: 5535613545367269852}
+  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
+  headSocket: {fileID: 0}
+  eyesSocket: {fileID: 0}

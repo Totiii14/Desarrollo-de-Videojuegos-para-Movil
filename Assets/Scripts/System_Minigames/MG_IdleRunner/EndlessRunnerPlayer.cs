@@ -10,6 +10,9 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     [Header("Puppet")]
     [SerializeField] private Transform visualPivot;
     private GameObject currentPuppet;
+    private SideViewCreaturePuppet puppetView;
+    [Tooltip("Si es TRUE, vuelve al sprite original del prefab. Si es FALSE, congela el fotograma del impacto.")]
+    [SerializeField] private bool restoreOriginalSpriteOnDeath = false;
 
     [Header("Salto")]
     [SerializeField] private float jumpForce = 11f;
@@ -28,13 +31,14 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     [Header("Audio")]
     [SerializeField] private AudioClip footstepSound;
 
-    IJumpInputSource inputSource = new PointerAndKeyboardJumpInput();
-    Vector3 startPosition;
-    bool jumpRequested;
-    bool fastFallRequested;
-    bool isRunning;
+    private IJumpInputSource inputSource = new PointerAndKeyboardJumpInput();
+    private Vector3 startPosition;
+    private bool jumpRequested;
+    private bool fastFallRequested;
+    private bool isRunning;
+    private bool wasGroundedLastFrame;
 
-    void Awake()
+    private void Awake()
     {
         if (playerRigidbody == null) playerRigidbody = GetComponent<Rigidbody2D>();
         startPosition = transform.position;
@@ -48,6 +52,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         {
             Destroy(currentPuppet);
             currentPuppet = null;
+            puppetView = null;
         }
 
         if (puppetPrefab == null) return;
@@ -58,9 +63,14 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         currentPuppet.transform.localRotation = Quaternion.identity;
         currentPuppet.transform.localScale = Vector3.one;
 
-        if (currentPuppet.TryGetComponent<BaseCreature>(out var creatureView))
+        if (currentPuppet.TryGetComponent<SideViewCreaturePuppet>(out puppetView))
         {
-            creatureView.RefreshCosmetics();
+            puppetView.RefreshCosmetics();
+            puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Run);
+        }
+        else if (currentPuppet.TryGetComponent<BaseCreature>(out var baseView))
+        {
+            baseView.RefreshCosmetics();
         }
     }
 
@@ -77,6 +87,10 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         playerRigidbody.simulated = true;
         jumpRequested = false;
         fastFallRequested = false;
+        wasGroundedLastFrame = true;
+
+        if (puppetView != null)
+            puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Run, forceRestart: true);
     }
 
     public void SetRunning(bool running)
@@ -87,29 +101,47 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         {
             playerRigidbody.linearVelocity = Vector2.zero;
             playerRigidbody.simulated = false;
+
+            if (puppetView != null)
+                puppetView.FreezeOnDeath(restoreOriginalSpriteOnDeath);
         }
         else
         {
             playerRigidbody.simulated = true;
+
+            if (puppetView != null)
+                puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Run);
         }
     }
 
-    void Update()
+
+    private void Update()
     {
         if (!isRunning) return;
 
         if (inputSource.WasJumpPressedThisFrame()) jumpRequested = true;
-
         if (inputSource.WasFastFallRequestedThisFrame()) fastFallRequested = true;
     }
 
-    void FixedUpdate()
+    private void FixedUpdate()
     {
         if (!isRunning) return;
 
         ApplyExtraGravity();
 
         bool isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+
+        // Control FSM de Animación sin Polling Invasivo
+        if (isGrounded != wasGroundedLastFrame)
+        {
+            wasGroundedLastFrame = isGrounded;
+            if (puppetView != null)
+            {
+                puppetView.PlayLocomotion(isGrounded
+                    ? SideViewCreaturePuppet.LocomotionState.Run
+                    : SideViewCreaturePuppet.LocomotionState.Jump);
+            }
+        }
 
         if (isGrounded && !jumpRequested && playerRigidbody.linearVelocity.y <= 0f)
             AudioManager.Play(footstepSound, overlap: false);
@@ -123,6 +155,9 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
                 Vector2 velocity = playerRigidbody.linearVelocity;
                 velocity.y = jumpForce;
                 playerRigidbody.linearVelocity = velocity;
+
+                if (puppetView != null)
+                    puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Jump, forceRestart: true);
             }
 
             jumpRequested = false;
@@ -141,7 +176,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         }
     }
 
-    void ApplyExtraGravity()
+    private void ApplyExtraGravity()
     {
         Vector2 velocity = playerRigidbody.linearVelocity;
         float multiplier = velocity.y > 0f ? riseGravityMultiplier : fallGravityMultiplier;
@@ -157,7 +192,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         OnCoinCollected?.Invoke(amount);
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         if (!isRunning) return;
         if (!other.CompareTag("Obstacle")) return;
@@ -165,7 +200,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         OnObstacleHit?.Invoke();
     }
 
-    void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
         Gizmos.color = Color.green;

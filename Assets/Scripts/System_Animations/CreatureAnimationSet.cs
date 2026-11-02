@@ -12,4 +12,5 @@ public class CreatureAnimationSet : ScriptableObject
     [Header("Estados de Locomoción")]
     public SpriteAnimationData run;
     public SpriteAnimationData jump;
+    public SpriteAnimationData fly;
 }

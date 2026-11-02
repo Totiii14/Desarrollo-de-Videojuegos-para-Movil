@@ -16,6 +16,8 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     [SerializeField] private PipeSpawner pipeSpawner;
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private MinigameEndgameModalView endgameModal;
+    [Tooltip("Si es TRUE, vuelve al sprite original del prefab. Si es FALSE, congela el último fotograma de vuelo.")]
+    [SerializeField] private bool restoreOriginalSpriteOnDeath = false;
 
     [Header("Configuración de Vuelo")]
     [SerializeField] private float flapImpulse = 6f;
@@ -24,7 +26,6 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     [SerializeField] private float safeClearRadiusOnRevive = 4f;
 
     [Header("Puntuación")]
-    [Tooltip("Si es TRUE, el score son los metros recorridos. Si es FALSE, son los pares de tubos superados.")]
     [SerializeField] private bool useDistanceAsMainScore = false;
     [SerializeField] private float worldScrollSpeed = 3f;
 
@@ -32,6 +33,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     [SerializeField] private AudioClip flapSound;
 
     private GameObject currentPuppet;
+    private SideViewCreaturePuppet puppetView;
     private string minigameID = "flappy_bird";
     private int pipesPassedScore;
     private int coinsCollected;
@@ -41,7 +43,6 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     private bool tapRequested;
     private bool isInvulnerable;
 
-    // Puntuación unificada sin discrepancias entre HUD y Modal
     public int CurrentScore => useDistanceAsMainScore
         ? Mathf.FloorToInt(distanceTraveled)
         : pipesPassedScore;
@@ -105,8 +106,16 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
             currentPuppet.transform.localPosition = Vector3.zero;
             currentPuppet.transform.localRotation = Quaternion.identity;
             currentPuppet.transform.localScale = Vector3.one;
+
+            if (currentPuppet.TryGetComponent<SideViewCreaturePuppet>(out puppetView))
+            {
+                puppetView.RefreshCosmetics();
+                puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Fly);
+            }
         }
     }
+
+
 
     public void StartMinigame()
     {
@@ -123,7 +132,12 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         isRunning = false;
         if (pipeSpawner != null) pipeSpawner.StopSpawningAndFreeze();
         birdRigidbody.simulated = false;
+
+        if (puppetView != null)
+            puppetView.FreezeOnDeath(restoreOriginalSpriteOnDeath);
     }
+
+
 
     public void PauseForGameOver()
     {
@@ -134,6 +148,9 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         birdRigidbody.linearVelocity = Vector2.zero;
         birdRigidbody.simulated = false;
 
+        if (puppetView != null)
+            puppetView.FreezeOnDeath(restoreOriginalSpriteOnDeath);
+
         int finalScore = CurrentScore;
 
         if (endgameModal != null)
@@ -141,6 +158,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         else
             ConfirmGameOverAndExit(coinsCollected);
     }
+
 
     public void ResumeFromRevive()
     {
@@ -156,6 +174,9 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
             pipeSpawner.ClearPipesNearPlayer(transform.position.x, safeClearRadiusOnRevive);
             pipeSpawner.BeginSpawning();
         }
+
+        if (puppetView != null)
+            puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Jump, forceRestart: true);
 
         StartCoroutine(InvulnerabilityRoutine());
         isRunning = true;
@@ -217,6 +238,11 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         {
             currentVelocity.y = flapImpulse;
             if (flapSound != null) AudioManager.Play(flapSound);
+
+            // Batido de alas reactivo e instantáneo al impulso
+            if (puppetView != null)
+                puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Fly, forceRestart: true);
+
             tapRequested = false;
         }
 
@@ -226,16 +252,15 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         birdRigidbody.linearVelocity = currentVelocity;
     }
 
-    // Llamado por el PipeController / ScoreZone al atravesar un tubo
+
+
     public void AddScore(int amount)
     {
         if (!isRunning) return;
         pipesPassedScore += amount;
 
         if (!useDistanceAsMainScore && hudView != null)
-        {
             hudView.UpdateScore(pipesPassedScore, animate: true);
-        }
     }
 
     public void CollectCoin(int amount)

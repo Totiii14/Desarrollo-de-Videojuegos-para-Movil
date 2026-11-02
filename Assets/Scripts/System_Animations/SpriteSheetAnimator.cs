@@ -20,7 +20,6 @@ public class SpriteSheetAnimator : MonoBehaviour
     private int currentFrame = -1;
     private bool isPlaying;
 
-    // Resuelve la condición de carrera: si se invoca Play() antes de su propio Awake()
     private SpriteRenderer Renderer
     {
         get
@@ -60,6 +59,28 @@ public class SpriteSheetAnimator : MonoBehaviour
         isPlaying = false;
         currentClip = null;
         currentFrame = -1;
+    }
+
+    /// <summary>
+    /// Congela la animación exactamente en el fotograma que se está renderizando actualmente.
+    /// </summary>
+    public void FreezeCurrentFrame()
+    {
+        isPlaying = false;
+    }
+
+    /// <summary>
+    /// Detiene la animación y restaura un sprite estático original.
+    /// </summary>
+    public void ResetToStaticSprite(Sprite staticSprite)
+    {
+        isPlaying = false;
+        currentClip = null;
+        currentFrame = -1;
+        if (staticSprite != null)
+        {
+            ApplyFrame(staticSprite);
+        }
     }
 
     private void Update()

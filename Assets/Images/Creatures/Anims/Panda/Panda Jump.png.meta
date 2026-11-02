@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: f5e9447446bada44a94c6fe82026bb98
+guid: 4eff0b8c01d031a4e937b6b415cd8460
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -121,12 +121,78 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: Panda Jump_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 523
+        height: 468
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c11cdf9cd991ad489360f96481f3e01
+      internalID: -1559190770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Panda Jump_1
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 147
+        width: 586
+        height: 503
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 529faca3db80e5147be19658191d2513
+      internalID: 391702734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Panda Jump_2
+      rect:
+        serializedVersion: 2
+        x: 1229
+        y: 0
+        width: 600
+        height: 468
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33a3015fbf80fbb43a9f095e10ff00fb
+      internalID: 67390802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 9bd7e10778b73ee40b068a1ed06444d1
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +201,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Panda Jump_0: -1559190770
+      Panda Jump_1: 391702734
+      Panda Jump_2: 67390802
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
