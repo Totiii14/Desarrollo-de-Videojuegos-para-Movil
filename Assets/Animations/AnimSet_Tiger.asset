@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAnimationSet
   idle: {fileID: 11400000, guid: d58097d110b3e234280d930cbad2d02b, type: 2}
   eat: {fileID: 11400000, guid: 7b7c525c00e2b1d46bca83220684c08d, type: 2}
-  sleep: {fileID: 0}
+  sleep: {fileID: 11400000, guid: 661bafa30f6ae1e488cccc38a9a1c948, type: 2}
   pet: {fileID: 11400000, guid: 0291ffe80c35d1241b0353d7e7d4d536, type: 2}
   run: {fileID: 0}
   jump: {fileID: 0}

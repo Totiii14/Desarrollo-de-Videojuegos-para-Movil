@@ -15,7 +15,7 @@ MonoBehaviour:
   speciesName: Toti
   requiredPlayerLevel: 1
   basePuppetPrefab: {fileID: 7487602851321220318, guid: 4cd870ea276ed254aa9092f00ecdfdb9, type: 3}
-  animationSet: {fileID: 0}
+  animationSet: {fileID: 11400000, guid: 649d355dd822cc846b28a24093d93d19, type: 2}
   minigamePuppets:
   - profile: 0
     puppetPrefab: {fileID: 8506227362310560903, guid: 6b44e95c8a726ec4d8d607a21e1d7886, type: 3}

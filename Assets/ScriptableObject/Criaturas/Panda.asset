@@ -15,7 +15,7 @@ MonoBehaviour:
   speciesName: Valen
   requiredPlayerLevel: 3
   basePuppetPrefab: {fileID: 7487602851321220318, guid: 70702c2d6e1ef694b87b4d087817168c, type: 3}
-  animationSet: {fileID: 0}
+  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
   minigamePuppets:
   - profile: 0
     puppetPrefab: {fileID: 8506227362310560903, guid: 78e205227bc54fa4f92ba00050c462f6, type: 3}

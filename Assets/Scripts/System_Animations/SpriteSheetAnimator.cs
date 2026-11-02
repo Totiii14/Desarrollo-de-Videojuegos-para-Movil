@@ -20,9 +20,21 @@ public class SpriteSheetAnimator : MonoBehaviour
     private int currentFrame = -1;
     private bool isPlaying;
 
+    // Resuelve la condición de carrera: si se invoca Play() antes de su propio Awake()
+    private SpriteRenderer Renderer
+    {
+        get
+        {
+            if (spriteRenderer == null)
+                spriteRenderer = GetComponent<SpriteRenderer>();
+            return spriteRenderer;
+        }
+    }
+
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
     public void SetDefaultClip(SpriteAnimationData clip)
@@ -94,11 +106,11 @@ public class SpriteSheetAnimator : MonoBehaviour
     private void ApplyFrame(Sprite newSprite)
     {
         if (newSprite == null) return;
-        spriteRenderer.sprite = newSprite;
+
+        Renderer.sprite = newSprite;
 
         if (normalizeSpriteDimensions)
         {
-            // bounds.size entrega el tamaño nativo en unidades de mundo de acuerdo a Pixels Per Unit
             Vector2 nativeSize = newSprite.bounds.size;
             if (nativeSize.x > 0f && nativeSize.y > 0f)
             {

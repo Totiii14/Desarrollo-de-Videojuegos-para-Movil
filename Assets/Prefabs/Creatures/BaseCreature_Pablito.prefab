@@ -358,9 +358,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf3bcc38ff0f9a74193408fdeccd7531, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseCreature
-  sheetAnimator: {fileID: 0}
+  sheetAnimator: {fileID: 9052145452609617823}
   spriteTransform: {fileID: 9096254362667698095}
-  animationSet: {fileID: 0}
+  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
   happyParticles: {fileID: 0}
   sleepParticles: {fileID: 0}
   headSocket: {fileID: 6003406507640305804}
