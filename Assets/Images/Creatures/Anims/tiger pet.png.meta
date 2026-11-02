@@ -121,12 +121,100 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: tiger pet_0
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 321
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e40fa9acb51c8d4184e16d3fcd48240
+      internalID: 1135315054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tiger pet_1
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 334
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99f83d1a95819e04da2cd582c46a5f9a
+      internalID: 44879361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tiger pet_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 0
+        width: 325
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30fbc290efea49d498bc440b0f2b299e
+      internalID: -1818312724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tiger pet_3
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 0
+        width: 321
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f324d44f25b1b824bbfa7c382ac6561d
+      internalID: -1785933572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 6a5f6aa0b83d0034a86173a0f8514fe0
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +223,11 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      tiger pet_0: 1135315054
+      tiger pet_1: 44879361
+      tiger pet_2: -1818312724
+      tiger pet_3: -1785933572
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

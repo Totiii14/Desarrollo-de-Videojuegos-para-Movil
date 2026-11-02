@@ -126,8 +126,8 @@ TextureImporter:
       name: panda pet_0
       rect:
         serializedVersion: 2
-        x: 58
-        y: 2
+        x: 57
+        y: 1
         width: 363
         height: 575
       alignment: 0
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9d9118088f9a9fa44bc8da6b1c094107
-      internalID: 1138779848
+      spriteID: dd4a0af74783bd94794e31858d43809c
+      internalID: -1403740482
       vertices: []
       indices: 
       edges: []
@@ -148,9 +148,9 @@ TextureImporter:
       name: panda pet_1
       rect:
         serializedVersion: 2
-        x: 486
-        y: 2
-        width: 363
+        x: 490
+        y: 1
+        width: 345
         height: 575
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9078a04a8d265e44f982fcd17e8833aa
-      internalID: 1816043705
+      spriteID: 4072f43d6277cb74bac5046e78c4338a
+      internalID: 1047963978
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
       name: panda pet_2
       rect:
         serializedVersion: 2
-        x: 883
-        y: 2
-        width: 386
+        x: 885
+        y: 1
+        width: 383
         height: 592
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dcda99adf133c1b4eb831ff6176e7c11
-      internalID: -623402575
+      spriteID: 93656eeacc0a867438e8f1ea4e1504d1
+      internalID: 16898938
       vertices: []
       indices: 
       edges: []
@@ -192,9 +192,9 @@ TextureImporter:
       name: panda pet_3
       rect:
         serializedVersion: 2
-        x: 1328
-        y: 2
-        width: 363
+        x: 1333
+        y: 1
+        width: 355
         height: 575
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -204,8 +204,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a8e8d10d359c6cc44b53563f52a1de3d
-      internalID: -1549658960
+      spriteID: c0e790f1a416fe346b75ad8478fc8245
+      internalID: -1190431793
       vertices: []
       indices: 
       edges: []
@@ -214,7 +214,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 9e88a3b853f226e468b796c338693d8e
+    spriteID: 316ea060b20ad2c458ae6e0d4ba6d235
     internalID: 0
     vertices: []
     indices: 
@@ -222,14 +222,12 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries:
-      - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+      entries: []
     nameFileIdTable:
-      panda pet_0: 1138779848
-      panda pet_1: 1816043705
-      panda pet_2: -623402575
-      panda pet_3: -1549658960
+      panda pet_0: -1403740482
+      panda pet_1: 1047963978
+      panda pet_2: 16898938
+      panda pet_3: -1190431793
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

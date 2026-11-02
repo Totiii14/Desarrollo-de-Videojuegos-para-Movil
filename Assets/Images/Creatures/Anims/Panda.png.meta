@@ -126,10 +126,10 @@ TextureImporter:
       name: Panda_0
       rect:
         serializedVersion: 2
-        x: 18
-        y: 91
-        width: 258
-        height: 379
+        x: 14
+        y: 5
+        width: 407
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c7983e07d37b283489d7d03bf8b8f6b8
-      internalID: 782575726
+      spriteID: 151825fbc8ae5524684a9390397dd3ae
+      internalID: -420688372
       vertices: []
       indices: 
       edges: []
@@ -148,10 +148,10 @@ TextureImporter:
       name: Panda_1
       rect:
         serializedVersion: 2
-        x: 292
-        y: 91
-        width: 262
-        height: 379
+        x: 441
+        y: 5
+        width: 415
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7b34cb3920307fe429d6847ea377d237
-      internalID: -798546367
+      spriteID: 371ce8751aae04841a87b54fa4069c87
+      internalID: 1114978201
       vertices: []
       indices: 
       edges: []
@@ -170,10 +170,10 @@ TextureImporter:
       name: Panda_2
       rect:
         serializedVersion: 2
-        x: 578
-        y: 91
-        width: 251
-        height: 379
+        x: 887
+        y: 5
+        width: 401
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3e1ecb070a3cbd64e9c3dd0438fca1b2
-      internalID: -1543823582
+      spriteID: d2a1c4fafd25eef41863bccbd5f10e81
+      internalID: -1795155762
       vertices: []
       indices: 
       edges: []
@@ -192,10 +192,10 @@ TextureImporter:
       name: Panda_3
       rect:
         serializedVersion: 2
-        x: 861
-        y: 91
-        width: 244
-        height: 379
+        x: 1327
+        y: 5
+        width: 388
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -204,8 +204,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 52b0fac1b31522d48bffc33f44e3e445
-      internalID: 1538955878
+      spriteID: 00f7fee521d282149ad7d88daf226000
+      internalID: -728764131
       vertices: []
       indices: 
       edges: []
@@ -214,10 +214,10 @@ TextureImporter:
       name: Panda_4
       rect:
         serializedVersion: 2
-        x: 1135
-        y: 91
-        width: 244
-        height: 379
+        x: 1754
+        y: 5
+        width: 388
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -226,8 +226,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b8f06dcda745f04180356ba300c949d
-      internalID: -1255799717
+      spriteID: 968c7b909e74e90438e3cfa21622da71
+      internalID: -429090910
       vertices: []
       indices: 
       edges: []
@@ -236,10 +236,10 @@ TextureImporter:
       name: Panda_5
       rect:
         serializedVersion: 2
-        x: 1419
-        y: 91
-        width: 252
-        height: 379
+        x: 2196
+        y: 5
+        width: 395
+        height: 595
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -248,8 +248,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 57bda5ddc625666479937e3fa9e0fde5
-      internalID: -299786484
+      spriteID: a2dd2b9c1a2dc744895c565f0dbe9807
+      internalID: -1246777885
       vertices: []
       indices: 
       edges: []
@@ -258,7 +258,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c3472600082e80c4d8814e4687b3b16a
+    spriteID: 8da28c57a1cd19f4f9e9959401c667d6
     internalID: 0
     vertices: []
     indices: 
@@ -266,16 +266,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries:
-      - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+      entries: []
     nameFileIdTable:
-      Panda_0: 782575726
-      Panda_1: -798546367
-      Panda_2: -1543823582
-      Panda_3: 1538955878
-      Panda_4: -1255799717
-      Panda_5: -299786484
+      Panda_0: -420688372
+      Panda_1: 1114978201
+      Panda_2: -1795155762
+      Panda_3: -728764131
+      Panda_4: -429090910
+      Panda_5: -1246777885
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

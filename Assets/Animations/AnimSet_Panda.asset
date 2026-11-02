@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c6423d7d7ce2b94daa4c8e1d17ef761, type: 3}
-  m_Name: AnimSet__Panda
+  m_Name: AnimSet_Panda
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAnimationSet
   idle: {fileID: 11400000, guid: 6a3b16c31ebe8874a857def09e1d01c5, type: 2}
   eat: {fileID: 11400000, guid: 9ff3a60944400184a943b0d892a08338, type: 2}

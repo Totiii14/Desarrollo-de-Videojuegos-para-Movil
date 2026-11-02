@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7804c61351edc1e4c85acbb2595e65bf, type: 3}
+  m_Name: Tiger
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
+  speciesName: Tiger
+  requiredPlayerLevel: 1
+  basePuppetPrefab: {fileID: 7487602851321220318, guid: 4cd870ea276ed254aa9092f00ecdfdb9, type: 3}
+  animationSet: {fileID: 0}
+  minigamePuppets:
+  - profile: 0
+    puppetPrefab: {fileID: 8506227362310560903, guid: 6b44e95c8a726ec4d8d607a21e1d7886, type: 3}
+  hungerDecayPerSecond: 0.5
+  energyDecayPerSecond: 0.3
+  energyRegenPerSecondWhileSleeping: 8
+  hungerDecayMultiplierWhileSleeping: 0.2
+  foodPreferences:
+  - food: {fileID: 11400000, guid: f85e5e7d51e80e247bb8b40738ddfb28, type: 2}
+    preference: 0
+  - food: {fileID: 11400000, guid: 4ea4eea1242bda745b7f9a54a9ef3e3c, type: 2}
+    preference: 1
+  - food: {fileID: 11400000, guid: 7f569396834d7b64c9e60abc96b707d5, type: 2}
+    preference: 2

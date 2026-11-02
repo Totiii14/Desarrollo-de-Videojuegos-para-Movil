@@ -126,10 +126,10 @@ TextureImporter:
       name: panda eat_0
       rect:
         serializedVersion: 2
-        x: 44
-        y: 6
-        width: 360
-        height: 572
+        x: 41
+        y: 3
+        width: 364
+        height: 576
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1cb6a21d4492af0459a045a4e2993b5a
-      internalID: 1164080078
+      spriteID: 00554dd54541de8438a234fbc9e1b165
+      internalID: -1921984761
       vertices: []
       indices: 
       edges: []
@@ -148,10 +148,10 @@ TextureImporter:
       name: panda eat_1
       rect:
         serializedVersion: 2
-        x: 478
-        y: 6
-        width: 360
-        height: 572
+        x: 476
+        y: 3
+        width: 364
+        height: 576
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,8 +160,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0d7189a1035809f4c826f60596dd54d6
-      internalID: -2015946283
+      spriteID: 2642aa561d8d7d94594ce9a70d2c4f36
+      internalID: 1941540898
       vertices: []
       indices: 
       edges: []
@@ -171,9 +171,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 908
-        y: 6
-        width: 360
-        height: 572
+        y: 3
+        width: 364
+        height: 576
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -182,8 +182,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ab56179a8df3324458feac5748dd435a
-      internalID: 1066437631
+      spriteID: 8e65e1609374d4f46b6b9323a20df7f3
+      internalID: -1934350811
       vertices: []
       indices: 
       edges: []
@@ -192,7 +192,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 2d0cfb9edfb9a4140a30ac047e17b5bc
+    spriteID: b68657f6f5295fb409be36e6d803f829
     internalID: 0
     vertices: []
     indices: 
@@ -202,9 +202,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      panda eat_0: 1164080078
-      panda eat_1: -2015946283
-      panda eat_2: 1066437631
+      panda eat_0: -1921984761
+      panda eat_1: 1941540898
+      panda eat_2: -1934350811
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

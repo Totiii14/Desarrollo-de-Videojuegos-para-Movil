@@ -99,8 +99,8 @@ public class BaseCreature : MonoBehaviour
         if (sheetAnimator != null && animationSet != null && animationSet.eat != null)
             sheetAnimator.Play(animationSet.eat, restartIfSame: true);
 
-        ResetTransformState();
-        spriteTransform.DOPunchScale(originalScale * (isFavorite ? 0.25f : 0.1f), 0.3f, 1);
+        //ResetTransformState();
+        //spriteTransform.DOPunchScale(originalScale * (isFavorite ? 0.25f : 0.1f), 0.3f, 1);
 
         if (isFavorite && happyParticles != null)
             happyParticles.Play();
@@ -116,8 +116,8 @@ public class BaseCreature : MonoBehaviour
         if (happyParticles != null)
             happyParticles.Play();
 
-        ResetTransformState();
-        spriteTransform.DOLocalJump(originalPosition, 0.2f, 1, 0.3f);
+        //ResetTransformState();
+        //spriteTransform.DOLocalJump(originalPosition, 0.2f, 1, 0.3f);
     }
 
     public void PlaySad()

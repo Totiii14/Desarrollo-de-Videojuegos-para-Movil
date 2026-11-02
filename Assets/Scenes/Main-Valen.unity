@@ -2275,8 +2275,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -83}
-  m_SizeDelta: {x: 120, y: 100}
+  m_AnchoredPosition: {x: 0, y: -111.89108}
+  m_SizeDelta: {x: 120, y: 157.7823}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &183712131
 MonoBehaviour:
@@ -2298,7 +2298,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 587501720, guid: 1fb2cc24d53820a459be5d54f27bf8bc, type: 3}
+  m_Sprite: {fileID: -420688372, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4737,8 +4737,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -83.0001}
-  m_SizeDelta: {x: 120, y: 100}
+  m_AnchoredPosition: {x: 0, y: -112.334724}
+  m_SizeDelta: {x: 120, y: 158.6692}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &362105121
 MonoBehaviour:
@@ -4760,7 +4760,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 587501720, guid: 1fb2cc24d53820a459be5d54f27bf8bc, type: 3}
+  m_Sprite: {fileID: 1264797699, guid: 413eb3046d6d49a4fac944ec8dfe89c3, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4825,7 +4825,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CreatureFeedingReceiver
   creature: {fileID: 1348746263}
   inventoryManager: {fileID: 2119062314}
-  feedingRadius: 0.8
+  feedingRadius: 1.2
 --- !u!58 &373513211
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -8790,8 +8790,8 @@ Transform:
   m_GameObject: {fileID: 773607246}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -1.8, z: 10}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_LocalPosition: {x: 0, y: -1.32, z: 9.59}
+  m_LocalScale: {x: 1.4, y: 1.4, z: 1.4}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 373513209}
@@ -13410,8 +13410,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerProgressionManager
   xpPerLevelBase: 100
-  xpPerFeed: 4
-  xpPerPlay: 4
+  xpPerFeed: 8
+  xpPerPlay: 12
   dailyQuests: {fileID: 60297652}
   xpPerQuestClaimed: 25
   levelUpSound: {fileID: 8300000, guid: 68a0bd6eff2d4f71a07c6503637544f2, type: 3}
@@ -18511,6 +18511,10 @@ PrefabInstance:
       propertyPath: xpSlider
       value: 
       objectReference: {fileID: 101332074}
+    - target: {fileID: 1677679713335438721, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
+      propertyPath: progression
+      value: 
+      objectReference: {fileID: 1323079778}
     - target: {fileID: 2028575146160247992, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -17
@@ -20342,8 +20346,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureCollectionManager
   allSpecies:
-  - {fileID: 11400000, guid: 25c82c878644fca4e8f85d4fcd0ce621, type: 2}
-  - {fileID: 11400000, guid: e4806acf4296c0540a7500e7c527fa6a, type: 2}
+  - {fileID: 11400000, guid: 3aa9b3154dbbc6e41bcda6fead2a2fe2, type: 2}
+  - {fileID: 11400000, guid: a89f7d12364344041b107c3bef171f85, type: 2}
   - {fileID: 11400000, guid: d9e692f793981454893865c6a171e3b5, type: 2}
   - {fileID: 11400000, guid: de31b4b5d3cd3d14ea48274e830d3922, type: 2}
   - {fileID: 11400000, guid: fcde15e9daecfce49958baa00506ca36, type: 2}

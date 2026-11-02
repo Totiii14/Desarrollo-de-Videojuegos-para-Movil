@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Clip_Pet
   m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
   frames:
-  - {fileID: 1138779848, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
-  - {fileID: 1816043705, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
-  - {fileID: -623402575, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
-  - {fileID: -1549658960, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
+  - {fileID: -1403740482, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
+  - {fileID: 1047963978, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
+  - {fileID: 16898938, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
+  - {fileID: -1190431793, guid: f1fbd79181a64cd498e6aafbeb1a1361, type: 3}
   framesPerSecond: 6
   isLooping: 0

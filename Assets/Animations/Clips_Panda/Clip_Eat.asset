@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Clip_Eat
   m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
   frames:
-  - {fileID: 1164080078, guid: 390410d058611e04798f69482bc61bf1, type: 3}
-  - {fileID: -2015946283, guid: 390410d058611e04798f69482bc61bf1, type: 3}
-  - {fileID: 1066437631, guid: 390410d058611e04798f69482bc61bf1, type: 3}
+  - {fileID: -1921984761, guid: 390410d058611e04798f69482bc61bf1, type: 3}
+  - {fileID: 1941540898, guid: 390410d058611e04798f69482bc61bf1, type: 3}
+  - {fileID: -1934350811, guid: 390410d058611e04798f69482bc61bf1, type: 3}
   framesPerSecond: 6
   isLooping: 0

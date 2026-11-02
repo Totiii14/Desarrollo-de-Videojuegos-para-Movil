@@ -13,14 +13,13 @@ MonoBehaviour:
   m_Name: Clip_Idle
   m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
   frames:
-  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: -798546367, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: -798546367, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: -1543823582, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: 1538955878, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: -1255799717, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: -299786484, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
-  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -420688372, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: 1114978201, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: 1114978201, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -420688372, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -1795155762, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -728764131, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -429090910, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -1246777885, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
   framesPerSecond: 6
   isLooping: 1
