@@ -105,6 +105,20 @@ public class Creature : MonoBehaviour
     {
         if (currentPuppet != null)
         {
+            if (species != null && species.animationSet != null)
+            {
+                currentPuppet.InjectAnimationSet(species.animationSet);
+            }
+            currentPuppet.SetSleeping(isSleeping);
+            currentPuppet.RefreshCosmetics();
+        }
+
+
+
+
+
+        if (currentPuppet != null)
+        {
             if (PoolManager.Instance != null) PoolManager.Instance.Despawn(currentPuppet.gameObject);
             else Destroy(currentPuppet.gameObject);
         }

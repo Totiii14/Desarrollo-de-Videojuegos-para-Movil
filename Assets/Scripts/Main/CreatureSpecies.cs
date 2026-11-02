@@ -27,7 +27,10 @@ public class CreatureSpecies : ScriptableObject
     [Min(1)] public int requiredPlayerLevel = 1;
 
     [Header("Puppet para la Base (Visual 2D/3D)")]
-    public GameObject basePuppetPrefab; // <--- NUEVO: El prefab principal de la mascota
+    public GameObject basePuppetPrefab;
+
+    [Header("Set de Animaciones")]
+    public CreatureAnimationSet animationSet;
 
     [Header("Puppets para Minijuegos")]
     [SerializeField] private SpeciesPuppetEntry[] minigamePuppets;

@@ -1,11 +1,13 @@
 using UnityEngine;
 using DG.Tweening;
 
+[DisallowMultipleComponent]
 public class BaseCreature : MonoBehaviour
 {
-    [Header("Referencias Visuales")]
-    [SerializeField] private Animator anim;
+    [Header("Referencias Visuales y Animación")]
+    [SerializeField] private SpriteSheetAnimator sheetAnimator;
     [SerializeField] private Transform spriteTransform;
+    [SerializeField] private CreatureAnimationSet animationSet;
 
     [Header("Efectos")]
     [SerializeField] private ParticleSystem happyParticles;
@@ -18,22 +20,51 @@ public class BaseCreature : MonoBehaviour
     private Vector3 originalScale;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
+    private bool isSleeping;
 
-    void Awake()
+    private void Awake()
     {
         if (spriteTransform != null)
         {
             originalScale = spriteTransform.localScale;
             originalPosition = spriteTransform.localPosition;
             originalRotation = spriteTransform.localRotation;
+
+            if (sheetAnimator == null)
+                sheetAnimator = spriteTransform.GetComponent<SpriteSheetAnimator>();
+        }
+        else if (sheetAnimator == null)
+        {
+            sheetAnimator = GetComponentInChildren<SpriteSheetAnimator>();
         }
 
         SpriteRenderer bodyRenderer = spriteTransform != null ? spriteTransform.GetComponent<SpriteRenderer>() : null;
         AlignSocketRenderOrder(headSocket, bodyRenderer);
         AlignSocketRenderOrder(eyesSocket, bodyRenderer);
+
+        InitializeDefaultAnimation();
     }
 
-    void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer)
+    private void InitializeDefaultAnimation()
+    {
+        if (sheetAnimator != null && animationSet != null && animationSet.idle != null)
+        {
+            sheetAnimator.SetDefaultClip(animationSet.idle);
+            sheetAnimator.Play(animationSet.idle);
+        }
+    }
+
+    public void InjectAnimationSet(CreatureAnimationSet newAnimationSet)
+    {
+        animationSet = newAnimationSet;
+        if (sheetAnimator != null && animationSet != null)
+        {
+            sheetAnimator.SetDefaultClip(animationSet.idle);
+            sheetAnimator.Play(isSleeping ? animationSet.sleep : animationSet.idle, restartIfSame: true);
+        }
+    }
+
+    private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer)
     {
         if (socket == null) return;
 
@@ -51,7 +82,6 @@ public class BaseCreature : MonoBehaviour
         }
     }
 
-    // restaura la transformacion local al estado original.
     private void ResetTransformState()
     {
         if (spriteTransform == null) return;
@@ -64,18 +94,27 @@ public class BaseCreature : MonoBehaviour
 
     public void PlayEat(bool isFavorite)
     {
-        if (anim != null) anim.SetTrigger("Eat");
+        if (isSleeping) return;
+
+        if (sheetAnimator != null && animationSet != null && animationSet.eat != null)
+            sheetAnimator.Play(animationSet.eat, restartIfSame: true);
 
         ResetTransformState();
         spriteTransform.DOPunchScale(originalScale * (isFavorite ? 0.25f : 0.1f), 0.3f, 1);
 
-        if (isFavorite && happyParticles != null) happyParticles.Play();
+        if (isFavorite && happyParticles != null)
+            happyParticles.Play();
     }
 
     public void PlayHappy()
     {
-        if (anim != null) anim.SetTrigger("Happy");
-        if (happyParticles != null) happyParticles.Play();
+        if (isSleeping) return;
+
+        if (sheetAnimator != null && animationSet != null && animationSet.pet != null)
+            sheetAnimator.Play(animationSet.pet, restartIfSame: true);
+
+        if (happyParticles != null)
+            happyParticles.Play();
 
         ResetTransformState();
         spriteTransform.DOLocalJump(originalPosition, 0.2f, 1, 0.3f);
@@ -83,26 +122,43 @@ public class BaseCreature : MonoBehaviour
 
     public void PlaySad()
     {
-        if (anim != null) anim.SetTrigger("Sad");
+        if (isSleeping) return;
 
         ResetTransformState();
         spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
     }
 
-    public void SetSleeping(bool isSleeping)
+    public void SetSleeping(bool sleeping)
     {
-        if (anim != null) anim.SetBool("IsSleeping", isSleeping);
+        isSleeping = sleeping;
 
-        if (isSleeping && sleepParticles != null) sleepParticles.Play();
-        else if (!isSleeping && sleepParticles != null) sleepParticles.Stop();
+        if (sheetAnimator != null && animationSet != null)
+        {
+            if (isSleeping && animationSet.sleep != null)
+            {
+                sheetAnimator.SetDefaultClip(animationSet.sleep);
+                sheetAnimator.Play(animationSet.sleep);
+            }
+            else if (!isSleeping && animationSet.idle != null)
+            {
+                sheetAnimator.SetDefaultClip(animationSet.idle);
+                sheetAnimator.Play(animationSet.idle);
+            }
+        }
+
+        if (sleepParticles != null)
+        {
+            if (isSleeping) sleepParticles.Play();
+            else sleepParticles.Stop();
+        }
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
         ResetTransformState();
     }
 
-    SpriteRenderer GetSocket(CosmeticSlot slot)
+    private SpriteRenderer GetSocket(CosmeticSlot slot)
     {
         switch (slot)
         {

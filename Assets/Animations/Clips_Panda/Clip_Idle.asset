@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b1f3f3429ce0741b62421c0483773e, type: 3}
+  m_Name: Clip_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  frames:
+  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -798546367, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -798546367, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -1543823582, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: 1538955878, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -1255799717, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: -299786484, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  - {fileID: 782575726, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  framesPerSecond: 6
+  isLooping: 1

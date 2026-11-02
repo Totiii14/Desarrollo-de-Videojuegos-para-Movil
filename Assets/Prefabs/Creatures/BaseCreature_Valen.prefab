@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 9096254362667698095}
   - component: {fileID: 4734798614663518341}
   - component: {fileID: 4165563029654169070}
+  - component: {fileID: 6867522766020208992}
   m_Layer: 0
   m_Name: Square
   m_TagString: Untagged
@@ -152,7 +153,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c9a5e36dd4e739645b7a49132173ca40, type: 2}
+  - {fileID: 2100000, guid: 061ff3d68b0f80a4cbf80f72d515a0fc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -175,7 +176,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 587501720, guid: 1fb2cc24d53820a459be5d54f27bf8bc, type: 3}
+  m_Sprite: {fileID: -1087586902, guid: 29e34e376d5b2624aa4d08972bc0b492, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -207,6 +208,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6867522766020208992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3633662651638804405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e03368d78926aa4ea7c31035daa12f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteSheetAnimator
+  normalizeSpriteDimensions: 1
+  targetWorldSize: {x: 1, y: 1.2}
 --- !u!1 &6201319131685628752
 GameObject:
   m_ObjectHideFlags: 0
@@ -343,8 +358,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf3bcc38ff0f9a74193408fdeccd7531, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseCreature
-  anim: {fileID: 0}
+  sheetAnimator: {fileID: 6867522766020208992}
   spriteTransform: {fileID: 9096254362667698095}
+  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
   happyParticles: {fileID: 0}
   sleepParticles: {fileID: 0}
   headSocket: {fileID: 6003406507640305804}
