@@ -20347,10 +20347,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CreatureCollectionManager
   allSpecies:
   - {fileID: 11400000, guid: 3aa9b3154dbbc6e41bcda6fead2a2fe2, type: 2}
-  - {fileID: 11400000, guid: a89f7d12364344041b107c3bef171f85, type: 2}
   - {fileID: 11400000, guid: d9e692f793981454893865c6a171e3b5, type: 2}
-  - {fileID: 11400000, guid: de31b4b5d3cd3d14ea48274e830d3922, type: 2}
   - {fileID: 11400000, guid: fcde15e9daecfce49958baa00506ca36, type: 2}
+  - {fileID: 11400000, guid: a89f7d12364344041b107c3bef171f85, type: 2}
+  - {fileID: 11400000, guid: de31b4b5d3cd3d14ea48274e830d3922, type: 2}
+  unlockAllForDebug: 1
 --- !u!4 &2119062312
 Transform:
   m_ObjectHideFlags: 0

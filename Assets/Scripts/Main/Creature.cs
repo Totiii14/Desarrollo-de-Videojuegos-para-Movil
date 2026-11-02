@@ -103,30 +103,33 @@ public class Creature : MonoBehaviour
 
     private void SpawnPuppet()
     {
+        // 1. Destruir / Despawnear la marioneta visual anterior
         if (currentPuppet != null)
         {
-            if (species != null && species.animationSet != null)
-            {
-                currentPuppet.InjectAnimationSet(species.animationSet);
-            }
-            currentPuppet.SetSleeping(isSleeping);
-            currentPuppet.RefreshCosmetics();
+            if (PoolManager.Instance != null)
+                PoolManager.Instance.Despawn(currentPuppet.gameObject);
+            else
+                Destroy(currentPuppet.gameObject);
+
+            currentPuppet = null;
         }
 
-
-
-
-
-        if (currentPuppet != null)
+        // 2. Validación defensiva estricta
+        if (species == null)
         {
-            if (PoolManager.Instance != null) PoolManager.Instance.Despawn(currentPuppet.gameObject);
-            else Destroy(currentPuppet.gameObject);
+            Debug.LogError("[Creature] Species es nulo al invocar SpawnPuppet.");
+            return;
         }
 
-        if (species == null || species.basePuppetPrefab == null) return;
+        if (species.basePuppetPrefab == null)
+        {
+            Debug.LogError($"[Creature] La especie '{species.speciesName}' NO tiene asignado 'basePuppetPrefab' en su ScriptableObject.", species);
+            return;
+        }
 
         Transform parentAnchor = visualAnchor != null ? visualAnchor : transform;
 
+        // 3. Instanciar nueva marioneta
         GameObject puppetObj;
         if (PoolManager.Instance != null)
             puppetObj = PoolManager.Instance.Spawn(species.basePuppetPrefab, parentAnchor.position, Quaternion.identity, parentAnchor);
@@ -137,19 +140,25 @@ public class Creature : MonoBehaviour
         puppetObj.transform.localRotation = Quaternion.identity;
         puppetObj.transform.localScale = Vector3.one;
 
+        // 4. Configurar componentes de la nueva marioneta
         currentPuppet = puppetObj.GetComponent<BaseCreature>();
         if (currentPuppet != null)
         {
+            if (species.animationSet != null)
+            {
+                currentPuppet.InjectAnimationSet(species.animationSet);
+            }
             currentPuppet.SetSleeping(isSleeping);
             currentPuppet.RefreshCosmetics();
         }
 
-        // Si el prefab tiene su propio TouchHandler, le asignamos esta criatura
         if (puppetObj.TryGetComponent<CreatureTouchHandler>(out var touchHandler))
         {
             touchHandler.RefreshReferences();
         }
     }
+
+
 
     public CreatureSaveState CaptureState() => new CreatureSaveState
     {

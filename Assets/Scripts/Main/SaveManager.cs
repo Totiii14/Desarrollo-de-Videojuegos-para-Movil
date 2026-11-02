@@ -153,6 +153,23 @@ public class SaveManager : MonoBehaviour
 
         selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
     }
+
+
+
+    [ContextMenu("Borrar Archivo Save.json")]
+    public void DeleteSaveFile()
+    {
+        if (File.Exists(SavePath))
+        {
+            File.Delete(SavePath);
+            Debug.Log($"[SaveManager] Archivo borrado con éxito en: {SavePath}");
+        }
+        else
+        {
+            Debug.Log("[SaveManager] No existe archivo save.json para borrar.");
+        }
+    }
+
 }
 
 [Serializable]

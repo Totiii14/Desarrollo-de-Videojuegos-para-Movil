@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7804c61351edc1e4c85acbb2595e65bf, type: 3}
   m_Name: Panda
   m_EditorClassIdentifier: Assembly-CSharp::CreatureSpecies
-  speciesName: Panda
+  speciesName: Valen
   requiredPlayerLevel: 3
   basePuppetPrefab: {fileID: 7487602851321220318, guid: 70702c2d6e1ef694b87b4d087817168c, type: 3}
   animationSet: {fileID: 0}

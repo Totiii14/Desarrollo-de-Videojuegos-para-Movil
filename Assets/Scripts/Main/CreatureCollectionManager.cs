@@ -1,40 +1,53 @@
 using System;
 using UnityEngine;
 
+[DisallowMultipleComponent]
 public class CreatureCollectionManager : MonoBehaviour
 {
-    [Header("Especies disponibles")]
-    [SerializeField] private CreatureSpecies[] allSpecies; // El orden asignado es el orden de desbloqueo
+    [Header("Especies Disponibles")]
+    [SerializeField] private CreatureSpecies[] allSpecies;
 
-    bool[] unlocked;
-    CreatureSaveState[] states;
+    [Header("Herramientas de Desarrollo")]
+    [Tooltip("Fuerza el desbloqueo de todas las mascotas ignorando niveles y datos de guardado.")]
+    [SerializeField] private bool unlockAllForDebug = true;
+
+    private bool[] unlocked;
+    private CreatureSaveState[] states;
 
     public event Action OnCollectionChanged;
 
-    void Awake() => EnsureInitialized();
+    private void Awake() => EnsureInitialized();
 
-    void EnsureInitialized()
+    public void EnsureInitialized()
     {
         if (unlocked != null) return;
 
         unlocked = new bool[allSpecies.Length];
         states = new CreatureSaveState[allSpecies.Length];
+
         for (int i = 0; i < states.Length; i++)
             states[i] = CreatureSaveState.Default;
 
-        if (allSpecies.Length > 0)
+        if (unlockAllForDebug)
+        {
+            for (int i = 0; i < unlocked.Length; i++)
+                unlocked[i] = true;
+        }
+        else if (allSpecies.Length > 0)
+        {
             unlocked[0] = true;
+        }
 
         ValidateSpecies();
     }
 
-    void ValidateSpecies()
+    private void ValidateSpecies()
     {
         for (int i = 0; i < allSpecies.Length; i++)
         {
             if (allSpecies[i] == null)
             {
-                Debug.LogWarning($"CreatureCollectionManager: hay un slot vacio en All Species (indice {i}), se ignora.", this);
+                Debug.LogWarning($"[CreatureCollectionManager] Slot nulo en All Species en el índice {i}.", this);
                 continue;
             }
 
@@ -42,7 +55,7 @@ public class CreatureCollectionManager : MonoBehaviour
             {
                 if (allSpecies[j] != null && allSpecies[j].speciesName == allSpecies[i].speciesName)
                 {
-                    Debug.LogWarning($"CreatureCollectionManager: hay dos especies con el mismo nombre '{allSpecies[i].speciesName}' en All Species - el guardado no las va a poder distinguir.", this);
+                    Debug.LogWarning($"[CreatureCollectionManager] Especies duplicadas con nombre '{allSpecies[i].speciesName}'.", this);
                 }
             }
         }
@@ -65,7 +78,8 @@ public class CreatureCollectionManager : MonoBehaviour
     public bool IsUnlocked(int index)
     {
         EnsureInitialized();
-        return unlocked[index];
+        if (unlockAllForDebug) return true;
+        return index >= 0 && index < unlocked.Length && unlocked[index];
     }
 
     public CreatureSaveState GetState(int index)
@@ -77,14 +91,18 @@ public class CreatureCollectionManager : MonoBehaviour
     public void SetState(int index, CreatureSaveState state)
     {
         EnsureInitialized();
-        states[index] = state;
+        if (index >= 0 && index < states.Length)
+            states[index] = state;
     }
 
     public void SetUnlocked(int index, bool value)
     {
         EnsureInitialized();
-        unlocked[index] = value;
-        OnCollectionChanged?.Invoke();
+        if (index >= 0 && index < unlocked.Length)
+        {
+            unlocked[index] = value;
+            OnCollectionChanged?.Invoke();
+        }
     }
 
     public bool TryUnlockNext(int playerLevel)
@@ -102,9 +120,6 @@ public class CreatureCollectionManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Nivel general más bajo que desbloquea alguna especie todavía no encontrada, o -1 si no queda ninguna.
-    /// </summary>
     public int GetNextRequiredLevel()
     {
         EnsureInitialized();
