@@ -13109,7 +13109,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopUIController
   economy: {fileID: 2119062315}
   inventory: {fileID: 2119062314}
-  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   foodTypes:
   - {fileID: 11400000, guid: 4ea4eea1242bda745b7f9a54a9ef3e3c, type: 2}
   - {fileID: 11400000, guid: f85e5e7d51e80e247bb8b40738ddfb28, type: 2}
@@ -13140,6 +13139,7 @@ MonoBehaviour:
   - {fileID: 653150782}
   - {fileID: 473094207}
   - {fileID: 130558139}
+  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   resultText: {fileID: 181072786}
   resultTextDuration: 2.5
 --- !u!114 &1427649139
@@ -16800,6 +16800,10 @@ PrefabInstance:
       propertyPath: xpSlider
       value: 
       objectReference: {fileID: 101332074}
+    - target: {fileID: 2028575146160247992, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -17
+      objectReference: {fileID: 0}
     - target: {fileID: 3442491691767106080, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_fontAsset
       value: 
@@ -17203,7 +17207,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CosmeticShopUIController
   economy: {fileID: 2119062315}
   inventory: {fileID: 2119062316}
-  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   cosmetics:
   - {fileID: 11400000, guid: b83a082c2ad52554aa1a00adb5001f26, type: 2}
   buyButtons:
@@ -17214,6 +17217,7 @@ MonoBehaviour:
   - {fileID: 111794915}
   ownedLabels:
   - {fileID: 1248091460}
+  buySound: {fileID: 8300000, guid: 648c9fcb740e4f00b43c629a08fa95a4, type: 3}
   resultText: {fileID: 1790313569}
   resultTextDuration: 2.5
 --- !u!114 &1924401848

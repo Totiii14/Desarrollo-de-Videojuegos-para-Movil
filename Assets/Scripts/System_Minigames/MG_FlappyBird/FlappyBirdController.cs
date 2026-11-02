@@ -19,6 +19,9 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
     [Header("Referencias")]
     [SerializeField] private PipeSpawner pipeSpawner;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip flapSound;
+
     string minigameID;
     int score;
     int coinsCollected;
@@ -115,6 +118,7 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         if (tapRequested || wantsToFlap)
         {
             currentVelocity.y = flapImpulse;
+            AudioManager.Play(flapSound);
             tapRequested = false;   // Se consume el tap
             wantsToFlap = false;    // Se limpia la flag
         }

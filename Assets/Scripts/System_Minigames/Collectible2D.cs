@@ -10,6 +10,9 @@ public class Collectible2D : MonoBehaviour
     [SerializeField] private GameObject collectionVfxPrefab;
     [SerializeField] private float rotationDuration = 2f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip collectSound;
+
     Tween idleRotateTween;
 
     void OnEnable()
@@ -37,6 +40,7 @@ public class Collectible2D : MonoBehaviour
         if (targetCollector != null)
         {
             targetCollector.CollectCoin(coinValue);
+            AudioManager.Play(collectSound);
 
             if (collectionVfxPrefab != null && PoolManager.Instance != null)
             {

@@ -145,7 +145,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 34234276}
-  m_Enabled: 0
+  m_Enabled: 1
 --- !u!20 &34234278
 Camera:
   m_ObjectHideFlags: 0
@@ -1055,6 +1055,7 @@ MonoBehaviour:
   startingTimeSeconds: 30
   bonusTimeSecondsPerRoundCleared: 8
   coinChancePerRound: 0.65
+  tapSound: {fileID: 8300000, guid: 5b15729655fea9e41a1b0f2469ad595e, type: 3}
 --- !u!114 &731037353
 MonoBehaviour:
   m_ObjectHideFlags: 0

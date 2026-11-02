@@ -282,7 +282,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 34234276}
-  m_Enabled: 0
+  m_Enabled: 1
 --- !u!20 &34234278
 Camera:
   m_ObjectHideFlags: 0
@@ -1201,6 +1201,7 @@ MonoBehaviour:
   pointsPerSafeCell: 10
   pointsPerBoardCleared: 200
   pointsPerCoin: 100
+  cellSound: {fileID: 8300000, guid: 989a9dd45d821a9479a89d1893dab7d6, type: 3}
 --- !u!114 &731037353
 MonoBehaviour:
   m_ObjectHideFlags: 0

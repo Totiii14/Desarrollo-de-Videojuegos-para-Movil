@@ -154,3 +154,4 @@ MonoBehaviour:
   coinValue: 1
   collectionVfxPrefab: {fileID: 0}
   rotationDuration: 2
+  collectSound: {fileID: 8300000, guid: 66b94175dd113f84b8f65a041c65432a, type: 3}

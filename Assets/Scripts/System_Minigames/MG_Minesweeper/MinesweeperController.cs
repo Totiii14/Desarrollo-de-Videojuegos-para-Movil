@@ -24,6 +24,9 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     [SerializeField] private int pointsPerBoardCleared = 200;
     [SerializeField] private int pointsPerCoin = 100;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip cellSound;
+
     private string minigameID = "minesweeper";
     private MinesweeperCellHandler[,] grid;
     private bool[,] mines;
@@ -175,6 +178,8 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     {
         if (!isRunning || boardLocked || cell.IsFlagged || cell.IsRevealed) return;
 
+        AudioManager.Play(cellSound);
+
         if (!minesPlaced)
             PlaceMines(cell.Row, cell.Column);
 
@@ -194,6 +199,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     {
         if (!isRunning || boardLocked || cell.IsRevealed || !minesPlaced) return;
 
+        AudioManager.Play(cellSound);
         cell.SetFlagged(!cell.IsFlagged);
     }
 

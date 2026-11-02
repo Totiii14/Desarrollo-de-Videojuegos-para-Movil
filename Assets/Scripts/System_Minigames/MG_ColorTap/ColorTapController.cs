@@ -35,6 +35,9 @@ public class ColorTapController : MonoBehaviour, IMinigameController
     [Range(0f, 1f)]
     [SerializeField] private float coinChancePerRound = 0.65f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip tapSound;
+
     private string minigameID = "color_tap";
     private readonly List<ColorHandler> spawnedPous = new List<ColorHandler>();
 
@@ -224,6 +227,7 @@ public class ColorTapController : MonoBehaviour, IMinigameController
     {
         if (!isRunning || inputLocked) return;
 
+        AudioManager.Play(tapSound);
         pou.ToggleGroup();
 
         int countA = 0, countB = 0;

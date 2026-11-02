@@ -25,6 +25,9 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     [Header("Física")]
     [SerializeField] private Rigidbody2D playerRigidbody;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip footstepSound;
+
     IJumpInputSource inputSource = new PointerAndKeyboardJumpInput();
     Vector3 startPosition;
     bool jumpRequested;
@@ -106,9 +109,12 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
 
         ApplyExtraGravity();
 
-        if (!jumpRequested && !fastFallRequested) return;
-
         bool isGrounded = groundCheck != null && Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+
+        if (isGrounded && !jumpRequested && playerRigidbody.linearVelocity.y <= 0f)
+            AudioManager.Play(footstepSound, overlap: false);
+
+        if (!jumpRequested && !fastFallRequested) return;
 
         if (jumpRequested)
         {

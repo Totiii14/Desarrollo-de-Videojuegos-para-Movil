@@ -34,6 +34,9 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     [Tooltip("Cuánto más rápido corre el reloj cada vez que sube la dificultad (0.15 = 15% más rápido).")]
     [SerializeField] private float timeDrainMultiplierIncreasePerStep = 0.15f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip flipSound;
+
     private string minigameID = "memory_match";
     private readonly List<MemoryCardTapHandler> spawnedCards = new List<MemoryCardTapHandler>();
     private MemoryCardTapHandler firstFlipped;
@@ -198,6 +201,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     {
         if (!isRunning || inputLocked || card.IsFaceUp || card.IsMatched) return;
 
+        AudioManager.Play(flipSound);
         card.SetFaceUp(true);
 
         if (firstFlipped == null)

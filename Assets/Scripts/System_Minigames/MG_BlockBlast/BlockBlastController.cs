@@ -21,6 +21,9 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     [Tooltip("Puntos requeridos para generar 1 moneda")]
     [SerializeField] private int pointsPerCoin = 100;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip placeSound;
+
     private BoardGridModel gridModel;
     private string minigameID = "block_blast";
     private int score;
@@ -174,6 +177,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         if (gridView.TryGetGridCoordinates(worldPos, out int gridX, out int gridY) &&
             gridModel.CanPlace(handler.CurrentShape, gridX, gridY))
         {
+            AudioManager.Play(placeSound);
             gridModel.PlaceShape(handler.CurrentShape, gridX, gridY);
             gridView.BakeShapeVisuals(handler.CurrentShape, gridX, gridY);
 

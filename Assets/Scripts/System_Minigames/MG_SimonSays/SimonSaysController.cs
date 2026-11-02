@@ -21,6 +21,9 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
     [SerializeField] private int pointsPerRound = 100;
     [SerializeField] private int pointsPerCoin = 100;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip buttonSound;
+
     private string minigameID = "simon_says";
     private readonly List<int> sequence = new List<int>();
     private int playerProgress;
@@ -101,6 +104,7 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
         for (int i = 0; i < sequence.Count; i++)
         {
             buttons[sequence[i]].PlayLitFeedback();
+            AudioManager.Play(buttonSound);
             yield return new WaitForSeconds(showStepInterval);
         }
 
@@ -111,6 +115,8 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
     void HandleButtonTapped(SimonButtonHandler button)
     {
         if (!isRunning || inputLocked) return;
+
+        AudioManager.Play(buttonSound);
 
         int expected = sequence[playerProgress];
 

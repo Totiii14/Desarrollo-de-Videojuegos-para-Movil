@@ -145,7 +145,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 34234276}
-  m_Enabled: 0
+  m_Enabled: 1
 --- !u!20 &34234278
 Camera:
   m_ObjectHideFlags: 0
@@ -820,6 +820,7 @@ MonoBehaviour:
   maxFallSpeed: -12
   birdRigidbody: {fileID: 764405223}
   pipeSpawner: {fileID: 1058276096}
+  flapSound: {fileID: 8300000, guid: ef2016ccdc945dd4b86505fd7a3ddc77, type: 3}
 --- !u!58 &764405225
 CircleCollider2D:
   m_ObjectHideFlags: 0
