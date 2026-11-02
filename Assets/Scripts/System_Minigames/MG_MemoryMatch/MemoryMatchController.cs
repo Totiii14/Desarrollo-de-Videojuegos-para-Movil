@@ -13,6 +13,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     [SerializeField] private MemoryCardTapHandler cardPrefab;
     [SerializeField] private Sprite[] availableCardIcons;
     [SerializeField] private WorldGridOrthographicScaler gridScaler;
+    [SerializeField] private MinigameEndgameModalView endgameModal;
 
     [Header("Layout del tablero")]
     [SerializeField] private Vector2 cardSpacing = new Vector2(1.2f, 1.5f);
@@ -23,15 +24,15 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     [SerializeField] private int roundsPerDifficultyStep = 2;
     [SerializeField] private int maxPairCount = 8;
 
-    [Header("Balance de Recompensas")]
+    [Header("Balance")]
     [SerializeField] private int pointsPerMatch = 50;
     [SerializeField] private int pointsPerCoin = 100;
     [SerializeField] private float mismatchDelaySeconds = 0.8f;
+    [SerializeField] private float reviveTimeBonus = 15f;
 
     [Header("Tiempo límite")]
     [SerializeField] private float startingTimeSeconds = 40f;
     [SerializeField] private float bonusTimeSecondsPerRoundCleared = 12f;
-    [Tooltip("Cuánto más rápido corre el reloj cada vez que sube la dificultad (0.15 = 15% más rápido).")]
     [SerializeField] private float timeDrainMultiplierIncreasePerStep = 0.15f;
 
     private string minigameID = "memory_match";
@@ -49,16 +50,34 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
     private bool isRunning;
     private float startTime;
 
-    void Awake()
+    private void Awake()
     {
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
 
         if (hudView != null)
             hudView.BindQuitAction(AbandonMinigame);
+
+        if (endgameModal == null)
+            endgameModal = FindAnyObjectByType<MinigameEndgameModalView>(FindObjectsInactive.Include);
+
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed += ResumeFromRevive;
+            endgameModal.OnModalFinalized += ConfirmGameOverAndExit;
+        }
     }
 
-    void Start()
+    private void OnDestroy()
+    {
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed -= ResumeFromRevive;
+            endgameModal.OnModalFinalized -= ConfirmGameOverAndExit;
+        }
+    }
+
+    private void Start()
     {
         if (MinigameManager.Instance == null)
         {
@@ -82,6 +101,9 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
             hudView.ResetHUD();
             hudView.UpdateTimer(timeRemaining);
         }
+
+        if (endgameModal != null)
+            endgameModal.ResetState();
     }
 
     public void StartMinigame()
@@ -97,13 +119,41 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         ClearBoard();
     }
 
+    public void PauseForGameOver()
+    {
+        isRunning = false;
+        inputLocked = true;
+
+        int coins = CalculateCoinsSoFar();
+        if (endgameModal != null)
+            endgameModal.Open(EndgameDisplayMode.Defeat, score, coins);
+        else
+            ConfirmGameOverAndExit(coins);
+    }
+
+    public void ResumeFromRevive()
+    {
+        timeRemaining += reviveTimeBonus;
+        if (hudView != null) hudView.UpdateTimer(timeRemaining);
+        inputLocked = false;
+        isRunning = true;
+    }
+
     public void AbandonMinigame()
     {
         if (!isRunning) return;
-        FinishGame();
+        PauseForGameOver();
     }
 
-    void Update()
+    private void ConfirmGameOverAndExit(int finalCoins)
+    {
+        EndMinigame();
+        float duration = Time.time - startTime;
+        MinigameResult result = new MinigameResult(minigameID, score, finalCoins, duration, score > 0);
+        OnMinigameCompleted?.Invoke(result);
+    }
+
+    private void Update()
     {
         if (!isRunning) return;
 
@@ -113,18 +163,16 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         {
             timeRemaining = 0f;
             if (hudView != null) hudView.UpdateTimer(timeRemaining);
-
-            isRunning = false;
-            FinishGame();
+            PauseForGameOver();
             return;
         }
 
         if (hudView != null) hudView.UpdateTimer(timeRemaining);
     }
 
-    int MaxPairsAvailable() => Mathf.Min(maxPairCount, availableCardIcons.Length);
+    private int MaxPairsAvailable() => Mathf.Min(maxPairCount, availableCardIcons.Length);
 
-    void StartRound()
+    private void StartRound()
     {
         ClearBoard();
         matchedPairsThisRound = 0;
@@ -142,13 +190,10 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
 
         LayoutCards();
 
-        if (gridScaler != null)
-        {
-            gridScaler.FitGridToScreen();
-        }
+        if (gridScaler != null) gridScaler.FitGridToScreen();
     }
 
-    void LayoutCards()
+    private void LayoutCards()
     {
         int total = spawnedCards.Count;
         if (total == 0 || boardParent == null) return;
@@ -163,13 +208,12 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         {
             int col = i % columns;
             int row = i / columns;
-
             Vector3 localOffset = new Vector3(startX + col * cardSpacing.x, startY - row * cardSpacing.y, 0f);
             spawnedCards[i].transform.position = boardParent.position + localOffset;
         }
     }
 
-    List<Sprite> BuildShuffledDeck(int pairCount)
+    private List<Sprite> BuildShuffledDeck(int pairCount)
     {
         List<Sprite> pool = new List<Sprite>(availableCardIcons);
         Shuffle(pool);
@@ -185,7 +229,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         return deck;
     }
 
-    void Shuffle<T>(List<T> list)
+    private void Shuffle<T>(List<T> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
         {
@@ -194,7 +238,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         }
     }
 
-    void HandleCardTapped(MemoryCardTapHandler card)
+    private void HandleCardTapped(MemoryCardTapHandler card)
     {
         if (!isRunning || inputLocked || card.IsFaceUp || card.IsMatched) return;
 
@@ -211,7 +255,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         firstFlipped = null;
     }
 
-    IEnumerator ResolvePairRoutine(MemoryCardTapHandler first, MemoryCardTapHandler second)
+    private IEnumerator ResolvePairRoutine(MemoryCardTapHandler first, MemoryCardTapHandler second)
     {
         bool isMatch = first.Icon == second.Icon;
 
@@ -242,8 +286,7 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         else
         {
             comboChain = 0;
-            if (hudView != null)
-                hudView.ShowCombo(0);
+            if (hudView != null) hudView.ShowCombo(0);
 
             first.ShakeMismatch();
             second.ShakeMismatch();
@@ -257,10 +300,9 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         inputLocked = false;
     }
 
-    void AdvanceRound()
+    private void AdvanceRound()
     {
         roundNumber++;
-
         timeRemaining += bonusTimeSecondsPerRoundCleared;
         if (hudView != null) hudView.UpdateTimer(timeRemaining);
 
@@ -273,9 +315,9 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
         StartRound();
     }
 
-    int CalculateCoinsSoFar() => pointsPerCoin > 0 ? score / pointsPerCoin : 0;
+    private int CalculateCoinsSoFar() => pointsPerCoin > 0 ? score / pointsPerCoin : 0;
 
-    void ClearBoard()
+    private void ClearBoard()
     {
         for (int i = 0; i < spawnedCards.Count; i++)
         {
@@ -283,16 +325,5 @@ public class MemoryMatchController : MonoBehaviour, IMinigameController
                 Destroy(spawnedCards[i].gameObject);
         }
         spawnedCards.Clear();
-    }
-
-    void FinishGame()
-    {
-        float duration = Time.time - startTime;
-        int coinsEarned = CalculateCoinsSoFar();
-
-        Debug.Log($"[MemoryMatch] Partida finalizada. Score: {score} | Ronda alcanzada: {roundNumber} " + $"(pares por ronda: {currentPairCount}) | Monedas: {coinsEarned} | Duración: {duration:F1}s");
-
-        MinigameResult result = new MinigameResult(minigameID, score, coinsEarned, duration, score > 0);
-        OnMinigameCompleted?.Invoke(result);
     }
 }

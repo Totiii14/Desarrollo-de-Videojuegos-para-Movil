@@ -12,6 +12,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     [SerializeField] private Transform boardParent;
     [SerializeField] private MinesweeperCellHandler cellPrefab;
     [SerializeField] private WorldGridOrthographicScaler gridScaler;
+    [SerializeField] private MinigameEndgameModalView endgameModal;
 
     [Header("Tablero")]
     [SerializeField] private int rows = 9;
@@ -19,7 +20,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     [SerializeField] private int mineCount = 10;
     [SerializeField] private Vector2 cellSpacing = new Vector2(1f, 1f);
 
-    [Header("Balance de Recompensas")]
+    [Header("Balance")]
     [SerializeField] private int pointsPerSafeCell = 10;
     [SerializeField] private int pointsPerBoardCleared = 200;
     [SerializeField] private int pointsPerCoin = 100;
@@ -37,17 +38,36 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     private bool isRunning;
     private bool boardLocked;
     private float startTime;
+    private MinesweeperCellHandler lastDetonatedCell;
 
-    void Awake()
+    private void Awake()
     {
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
 
         if (hudView != null)
             hudView.BindQuitAction(AbandonMinigame);
+
+        if (endgameModal == null)
+            endgameModal = FindAnyObjectByType<MinigameEndgameModalView>(FindObjectsInactive.Include);
+
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed += ResumeFromRevive;
+            endgameModal.OnModalFinalized += ConfirmGameOverAndExit;
+        }
     }
 
-    void Start()
+    private void OnDestroy()
+    {
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed -= ResumeFromRevive;
+            endgameModal.OnModalFinalized -= ConfirmGameOverAndExit;
+        }
+    }
+
+    private void Start()
     {
         if (MinigameManager.Instance == null)
         {
@@ -60,8 +80,8 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
     {
         minigameID = string.IsNullOrEmpty(data.MinigameID) ? "minesweeper" : data.MinigameID;
         score = 0;
-
         if (hudView != null) hudView.ResetHUD();
+        if (endgameModal != null) endgameModal.ResetState();
     }
 
     public void StartMinigame()
@@ -78,16 +98,49 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         ClearBoard();
     }
 
+    public void PauseForGameOver()
+    {
+        isRunning = false;
+        boardLocked = true;
+
+        int coins = CalculateCoinsSoFar();
+        if (endgameModal != null)
+            endgameModal.Open(EndgameDisplayMode.Defeat, score, coins);
+        else
+            ConfirmGameOverAndExit(coins);
+    }
+
+    public void ResumeFromRevive()
+    {
+        isRunning = true;
+        boardLocked = false;
+
+        // Oculta la mina detonada y desactiva su peligro
+        if (lastDetonatedCell != null)
+        {
+            mines[lastDetonatedCell.Row, lastDetonatedCell.Column] = false;
+            lastDetonatedCell.SetFlagged(true);
+            lastDetonatedCell = null;
+        }
+    }
+
     public void AbandonMinigame()
     {
         if (!isRunning) return;
-        FinishGame();
+        PauseForGameOver();
     }
 
-    void BuildBoard()
+    private void ConfirmGameOverAndExit(int finalCoins)
+    {
+        EndMinigame();
+        float duration = Time.time - startTime;
+        MinigameResult result = new MinigameResult(minigameID, score, finalCoins, duration, score > 0);
+        OnMinigameCompleted?.Invoke(result);
+    }
+
+    private void BuildBoard()
     {
         ClearBoard();
-
         minesPlaced = false;
         boardLocked = false;
         revealedSafeCells = 0;
@@ -117,13 +170,10 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
             }
         }
 
-        if (gridScaler != null)
-        {
-            gridScaler.FitGridToScreen();
-        }
+        if (gridScaler != null) gridScaler.FitGridToScreen();
     }
 
-    void PlaceMines(int safeRow, int safeCol)
+    private void PlaceMines(int safeRow, int safeCol)
     {
         int totalCells = rows * columns;
         int cap = Mathf.Min(mineCount, totalCells - 1);
@@ -154,7 +204,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         minesPlaced = true;
     }
 
-    int CountAdjacentMines(int row, int col)
+    private int CountAdjacentMines(int row, int col)
     {
         int count = 0;
         for (int dr = -1; dr <= 1; dr++)
@@ -162,7 +212,6 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
             for (int dc = -1; dc <= 1; dc++)
             {
                 if (dr == 0 && dc == 0) continue;
-
                 int r = row + dr, c = col + dc;
                 if (r < 0 || r >= rows || c < 0 || c >= columns) continue;
                 if (mines[r, c]) count++;
@@ -171,7 +220,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         return count;
     }
 
-    void HandleCellTapped(MinesweeperCellHandler cell)
+    private void HandleCellTapped(MinesweeperCellHandler cell)
     {
         if (!isRunning || boardLocked || cell.IsFlagged || cell.IsRevealed) return;
 
@@ -180,9 +229,9 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
 
         if (mines[cell.Row, cell.Column])
         {
-            boardLocked = true;
+            lastDetonatedCell = cell;
             cell.RevealAsMine();
-            StartCoroutine(LoseRoutine());
+            PauseForGameOver();
             return;
         }
 
@@ -190,14 +239,13 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         CheckWinCondition();
     }
 
-    void HandleCellHeld(MinesweeperCellHandler cell)
+    private void HandleCellHeld(MinesweeperCellHandler cell)
     {
         if (!isRunning || boardLocked || cell.IsRevealed || !minesPlaced) return;
-
         cell.SetFlagged(!cell.IsFlagged);
     }
 
-    void RevealCell(int row, int col)
+    private void RevealCell(int row, int col)
     {
         MinesweeperCellHandler cell = grid[row, col];
         if (cell.IsRevealed || mines[row, col]) return;
@@ -207,7 +255,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         score += pointsPerSafeCell;
     }
 
-    void RevealFloodFill(int startRow, int startCol)
+    private void RevealFloodFill(int startRow, int startCol)
     {
         Queue<(int row, int col)> pending = new Queue<(int, int)>();
         pending.Enqueue((startRow, startCol));
@@ -228,7 +276,6 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
                     for (int dc = -1; dc <= 1; dc++)
                     {
                         if (dr == 0 && dc == 0) continue;
-
                         int r = row + dr, c = col + dc;
                         if (r < 0 || r >= rows || c < 0 || c >= columns) continue;
                         if (!grid[r, c].IsRevealed)
@@ -241,7 +288,7 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         if (hudView != null) hudView.UpdateScore(score);
     }
 
-    void CheckWinCondition()
+    private void CheckWinCondition()
     {
         if (revealedSafeCells < totalSafeCells) return;
 
@@ -258,34 +305,15 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
         StartCoroutine(WinRoutine());
     }
 
-    IEnumerator WinRoutine()
+    private IEnumerator WinRoutine()
     {
         yield return new WaitForSeconds(1f);
         BuildBoard();
     }
 
-    IEnumerator LoseRoutine()
-    {
-        RevealAllMines();
-        yield return new WaitForSeconds(1f);
-        FinishGame();
-    }
+    private int CalculateCoinsSoFar() => pointsPerCoin > 0 ? score / pointsPerCoin : 0;
 
-    void RevealAllMines()
-    {
-        for (int r = 0; r < rows; r++)
-        {
-            for (int c = 0; c < columns; c++)
-            {
-                if (mines[r, c] && !grid[r, c].IsRevealed)
-                    grid[r, c].RevealAsMine();
-            }
-        }
-    }
-
-    int CalculateCoinsSoFar() => pointsPerCoin > 0 ? score / pointsPerCoin : 0;
-
-    void ClearBoard()
+    private void ClearBoard()
     {
         for (int i = 0; i < spawnedCells.Count; i++)
         {
@@ -293,19 +321,5 @@ public class MinesweeperController : MonoBehaviour, IMinigameController
                 Destroy(spawnedCells[i].gameObject);
         }
         spawnedCells.Clear();
-    }
-
-    void FinishGame()
-    {
-        isRunning = false;
-        StopAllCoroutines();
-
-        float duration = Time.time - startTime;
-        int coinsEarned = CalculateCoinsSoFar();
-
-        Debug.Log($"[Minesweeper] Partida finalizada. Score: {score} | Monedas: {coinsEarned} | Duración: {duration:F1}s");
-
-        MinigameResult result = new MinigameResult(minigameID, score, coinsEarned, duration, score > 0);
-        OnMinigameCompleted?.Invoke(result);
     }
 }

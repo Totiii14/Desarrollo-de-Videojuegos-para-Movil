@@ -22,4 +22,7 @@ public interface IMinigameController
 
     /// <summary>Detiene toda la simulación (spawners, input) de forma segura antes del descarte de escena.</summary>
     void EndMinigame();
+
+    void PauseForGameOver() { }
+    void ResumeFromRevive() { }
 }

@@ -12,6 +12,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private BlockDatabase database;
     [SerializeField] private ShapeDragHandler[] deckSlots;
+    [SerializeField] private MinigameEndgameModalView endgameModal;
 
     [Header("Layout Responsivo")]
     [SerializeField] private DeckViewportAnchor deckAnchor;
@@ -35,19 +36,56 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
 
     private readonly List<BlockShapeData> currentAvailableShapes = new List<BlockShapeData>(3);
 
-    void OnEnable()
+    private void OnEnable()
     {
         if (gridScaler != null && deckAnchor != null)
-        {
             gridScaler.OnGridFitted += deckAnchor.ForceSyncWithViewport;
+    }
+
+    private void OnDisable()
+    {
+        if (gridScaler != null && deckAnchor != null)
+            gridScaler.OnGridFitted -= deckAnchor.ForceSyncWithViewport;
+    }
+
+    private void Awake()
+    {
+        gridModel = new BoardGridModel();
+
+        if (MinigameManager.Instance != null)
+            MinigameManager.Instance.RegisterController(this);
+
+        for (int i = 0; i < deckSlots.Length; i++)
+        {
+            deckSlots[i].OnDragUpdated += HandleShapeHover;
+            deckSlots[i].OnDragEnded += HandleShapeDrop;
+        }
+
+        if (hudView != null)
+            hudView.BindQuitAction(AbandonMinigame);
+
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed += ResumeFromRevive;
+            endgameModal.OnModalFinalized += ConfirmGameOverAndExit;
         }
     }
 
-    void OnDisable()
+    private void OnDestroy()
     {
-        if (gridScaler != null && deckAnchor != null)
+        if (endgameModal != null)
         {
-            gridScaler.OnGridFitted -= deckAnchor.ForceSyncWithViewport;
+            endgameModal.OnReviveConfirmed -= ResumeFromRevive;
+            endgameModal.OnModalFinalized -= ConfirmGameOverAndExit;
+        }
+    }
+
+    private void Start()
+    {
+        if (MinigameManager.Instance == null)
+        {
+            Initialize(new MinigameInitData("block_blast_debug", 1f, null));
+            StartMinigame();
         }
     }
 
@@ -64,58 +102,17 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         gridModel.ResetBoard();
         if (gridView != null) gridView.ClearAllVisuals();
         if (hudView != null) hudView.ResetHUD();
+        if (endgameModal != null) endgameModal.ResetState();
 
-        if (gridScaler != null)
-        {
-            gridScaler.FitGridToScreen();
-        }
-
-        if (deckAnchor != null)
-        {
-            deckAnchor.ForceSyncWithViewport();
-        }
+        if (gridScaler != null) gridScaler.FitGridToScreen();
+        if (deckAnchor != null) deckAnchor.ForceSyncWithViewport();
     }
-
-
-
-
-
-
-    void Awake()
-    {
-        gridModel = new BoardGridModel();
-
-        if (MinigameManager.Instance != null)
-            MinigameManager.Instance.RegisterController(this);
-
-        for (int i = 0; i < deckSlots.Length; i++)
-        {
-            deckSlots[i].OnDragUpdated += HandleShapeHover;
-            deckSlots[i].OnDragEnded += HandleShapeDrop;
-        }
-
-        if (hudView != null)
-        {
-            hudView.BindQuitAction(AbandonMinigame);
-        }
-    }
-
-    void Start()
-    {
-        if (MinigameManager.Instance == null)
-        {
-            Initialize(new MinigameInitData("block_blast_debug", 1f, null));
-            StartMinigame();
-        }
-    }
-
 
     public void StartMinigame()
     {
         isRunning = true;
         startTime = Time.time;
         RefillDeck();
-        Debug.Log("[BlockBlast] Partida iniciada.");
     }
 
     public void EndMinigame()
@@ -128,12 +125,53 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
         }
     }
 
+    public void PauseForGameOver()
+    {
+        isRunning = false;
+        int totalCoins = ComputeTotalCoins();
+
+        if (endgameModal != null)
+            endgameModal.Open(EndgameDisplayMode.Defeat, score, totalCoins);
+        else
+            ConfirmGameOverAndExit(totalCoins);
+    }
+
+    public void ResumeFromRevive()
+    {
+        for (int i = 0; i < deckSlots.Length; i++)
+        {
+            if (deckSlots[i] != null)
+                deckSlots[i].ClearCurrentVisuals();
+        }
+
+        RefillDeck();
+
+        if (!gridModel.HasAnyValidMove(currentAvailableShapes))
+        {
+            gridModel.ResetBoard();
+            if (gridView != null)
+                gridView.ClearAllVisuals();
+        }
+
+        isRunning = true;
+    }
+
+    private void ConfirmGameOverAndExit(int finalCoins)
+    {
+        EndMinigame();
+        FinishGame(finalCoins, wasAbandoned: false);
+    }
+
     public void AbandonMinigame()
     {
         if (!isRunning) return;
+        EndMinigame();
+        FinishGame(ComputeTotalCoins(), wasAbandoned: true);
+    }
 
-        Debug.Log("[BlockBlast] El jugador abandonó voluntariamente la partida.");
-        FinishGame(wasAbandoned: true);
+    private int ComputeTotalCoins()
+    {
+        return coinsFromCombos + (pointsPerCoin > 0 ? score / pointsPerCoin : 0);
     }
 
     void HandleShapeHover(ShapeDragHandler handler, Vector2 worldPos)
@@ -205,8 +243,7 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
             if (hudView != null)
             {
                 hudView.UpdateScore(score);
-                int totalCoinsSoFar = coinsFromCombos + (pointsPerCoin > 0 ? score / pointsPerCoin : 0);
-                hudView.UpdateCoins(totalCoinsSoFar);
+                hudView.UpdateCoins(ComputeTotalCoins());
             }
 
             if (currentAvailableShapes.Count == 0)
@@ -240,26 +277,14 @@ public class BlockBlastController : MonoBehaviour, IMinigameController
     {
         if (!gridModel.HasAnyValidMove(currentAvailableShapes))
         {
-            FinishGame(wasAbandoned: false);
+            PauseForGameOver();
         }
     }
 
-    void FinishGame(bool wasAbandoned)
+    void FinishGame(int finalCoins, bool wasAbandoned)
     {
         float duration = Time.time - startTime;
-        int coinsFromScore = pointsPerCoin > 0 ? score / pointsPerCoin : 0;
-        int totalCoinsEarned = coinsFromCombos + coinsFromScore;
-
-        string reason = wasAbandoned ? "ABANDONO MANUAL" : "SIN MOVIMIENTOS DISPONIBLES";
-
-        Debug.Log($"<color=cyan>[BlockBlast] FINALIZANDO PARTIDA ({reason})</color>\n" +
-                  $"• Puntuación Final: {score} pts\n" +
-                  $"• Monedas por Puntos: {coinsFromScore}\n" +
-                  $"• Monedas por Combos: {coinsFromCombos}\n" +
-                  $"• TOTAL MONEDAS RECLAMADAS: {totalCoinsEarned}\n" +
-                  $"• Duración: {duration:F1}s");
-
-        MinigameResult result = new MinigameResult(minigameID, score, totalCoinsEarned, duration, score > 0);
+        MinigameResult result = new MinigameResult(minigameID, score, finalCoins, duration, score > 0);
         OnMinigameCompleted?.Invoke(result);
     }
 }

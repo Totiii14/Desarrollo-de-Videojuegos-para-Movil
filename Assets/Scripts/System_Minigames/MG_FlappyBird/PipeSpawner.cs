@@ -124,4 +124,17 @@ public class PipeSpawner : MonoBehaviour
         bool shouldSpawnCoin = Random.value <= coinSpawnChance;
         pipe.ToggleCoin(shouldSpawnCoin);
     }
+
+
+    public void ClearPipesNearPlayer(float playerX, float threshold)
+    {
+        for (int i = activePipes.Count - 1; i >= 0; i--)
+        {
+            PipeController pipe = activePipes[i];
+            if (pipe != null && Mathf.Abs(pipe.transform.position.x - playerX) <= threshold)
+            {
+                pool.Release(pipe);
+            }
+        }
+    }
 }
