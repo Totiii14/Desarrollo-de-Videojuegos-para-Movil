@@ -34,7 +34,7 @@ public class PlayerLevelDisplay : MonoBehaviour
 
     void Refresh()
     {
-        UIUtils.SetText(levelLabel, "Jugador Nv. " + progression.Level);
+        UIUtils.SetText(levelLabel, "Lv. " + progression.Level);
 
         if (xpSlider == null) return;
         float target = progression.XpToNextLevel > 0 ? (float)progression.Xp / progression.XpToNextLevel : 0f;
