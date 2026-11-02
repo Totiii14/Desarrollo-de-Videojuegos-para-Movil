@@ -228,19 +228,67 @@ public class MinigameEndgameModalView : MonoBehaviour
 
     private void HandleQuitClicked()
     {
-        AnimatePanelExit(() => OnModalFinalized?.Invoke(currentCoinsEarned));
+        // 1. Desactivar botón para evitar multi-clic
+        if (btnQuitToBase != null)
+            btnQuitToBase.interactable = false;
+
+        // 2. Detener cualquier corrutina de cuenta regresiva
+        if (countdownRoutine != null)
+        {
+            StopCoroutine(countdownRoutine);
+            countdownRoutine = null;
+        }
+
+        // 3. Matar tweens activos en el modal
+        if (mainCanvasGroup != null) mainCanvasGroup.DOKill();
+        if (modalBoxTransform != null) modalBoxTransform.DOKill();
+
+        // 4. Guardar datos locales
+        int coinsToDeliver = currentCoinsEarned;
+
+        // 5. Apagar visual inmediatamente para feedback instantáneo
+        gameObject.SetActive(false);
+
+        // 6. DISPARAR EVENTO DE FORMA SÍNCRONA (Garantía absoluta de salida)
+        Debug.Log($"[MinigameEndgameModalView] Salida confirmada por el usuario. Entregando {coinsToDeliver} monedas.");
+        OnModalFinalized?.Invoke(coinsToDeliver);
     }
+
+
 
     private void AnimatePanelExit(Action onComplete)
     {
-        if (mainCanvasGroup != null)
-            mainCanvasGroup.DOFade(0f, 0.2f).SetUpdate(true);
+        bool hasCanvasGroup = mainCanvasGroup != null;
+        bool hasBox = modalBoxTransform != null;
 
-        if (modalBoxTransform != null)
-            modalBoxTransform.DOScale(0.8f, 0.2f).SetEase(Ease.InQuad).SetUpdate(true).OnComplete(() => onComplete?.Invoke());
-        else
+        // Si faltan referencias en el Inspector, salir instantáneamente sin colgar la ejecución
+        if (!hasCanvasGroup && !hasBox)
+        {
             onComplete?.Invoke();
+            return;
+        }
+
+        Sequence exitSeq = DOTween.Sequence().SetUpdate(true);
+
+        if (hasCanvasGroup)
+        {
+            mainCanvasGroup.DOKill();
+            exitSeq.Join(mainCanvasGroup.DOFade(0f, 0.15f));
+        }
+
+        if (hasBox)
+        {
+            modalBoxTransform.DOKill();
+            exitSeq.Join(modalBoxTransform.DOScale(0.8f, 0.15f).SetEase(Ease.InQuad));
+        }
+
+        exitSeq.OnComplete(() => onComplete?.Invoke());
     }
+
+
+
+
+
 
     public void ResetState()
     {

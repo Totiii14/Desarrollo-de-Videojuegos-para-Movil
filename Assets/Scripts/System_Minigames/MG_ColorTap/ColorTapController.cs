@@ -138,8 +138,16 @@ public class ColorTapController : MonoBehaviour, IMinigameController
     public void AbandonMinigame()
     {
         if (!isRunning) return;
-        PauseForGameOver();
+
+        EndMinigame();
+
+        if (endgameModal != null)
+            endgameModal.ResetState();
+
+        ConfirmGameOverAndExit(coinsEarned);
     }
+
+
 
     private void ConfirmGameOverAndExit(int finalCoins)
     {

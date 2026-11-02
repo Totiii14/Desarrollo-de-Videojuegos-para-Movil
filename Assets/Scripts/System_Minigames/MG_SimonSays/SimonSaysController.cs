@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,7 +32,7 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
     private bool inputLocked;
     private float startTime;
 
-    private void Awake()
+    void Awake()
     {
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
@@ -42,6 +43,7 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
         for (int i = 0; i < buttons.Length; i++)
             buttons[i].OnButtonTapped += HandleButtonTapped;
 
+        // Búsqueda defensiva si olvidaste arrastrarlo en el Inspector
         if (endgameModal == null)
             endgameModal = FindAnyObjectByType<MinigameEndgameModalView>(FindObjectsInactive.Include);
 
@@ -50,7 +52,13 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
             endgameModal.OnReviveConfirmed += ResumeFromRevive;
             endgameModal.OnModalFinalized += ConfirmGameOverAndExit;
         }
+        else
+        {
+            Debug.LogError("[SimonSaysController] ¡Falta MinigameEndgameModalView en la escena!");
+        }
     }
+
+
 
     private void OnDestroy()
     {
@@ -110,12 +118,28 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
         StopAllCoroutines();
         SetButtonsInteractable(false);
 
+        // Limpiar animaciones de sacudida o glow activas en los botones
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] != null)
+                buttons[i].transform.DOKill();
+        }
+
         int coins = CalculateCoinsSoFar();
+        Debug.Log($"[SimonSaysController] Derrota detectada. Monedas calculadas: {coins}. Abriendo modal...");
+
         if (endgameModal != null)
+        {
             endgameModal.Open(EndgameDisplayMode.Defeat, score, coins);
+        }
         else
+        {
+            Debug.LogWarning("[SimonSaysController] No hay endgameModal vinculado. Saliendo directamente.");
             ConfirmGameOverAndExit(coins);
+        }
     }
+
+
 
     public void ResumeFromRevive()
     {
@@ -127,16 +151,34 @@ public class SimonSaysController : MonoBehaviour, IMinigameController
     public void AbandonMinigame()
     {
         if (!isRunning) return;
-        PauseForGameOver();
+
+        EndMinigame();
+
+        if (endgameModal != null)
+            endgameModal.ResetState();
+
+        ConfirmGameOverAndExit(CalculateCoinsSoFar());
     }
+
+
 
     private void ConfirmGameOverAndExit(int finalCoins)
     {
+        Debug.Log("[SimonSaysController] ConfirmGameOverAndExit invocado. Notificando a MinigameManager...");
         EndMinigame();
         float duration = Time.time - startTime;
         MinigameResult result = new MinigameResult(minigameID, score, finalCoins, duration, score > 0);
-        OnMinigameCompleted?.Invoke(result);
+
+        if (OnMinigameCompleted != null)
+        {
+            OnMinigameCompleted.Invoke(result);
+        }
+        else
+        {
+            Debug.LogError("[SimonSaysController] ¡ERROR CRÍTICO! Nadie está suscrito a OnMinigameCompleted. MinigameManager no está escuchando.");
+        }
     }
+
 
     private IEnumerator NextRoundRoutine(bool isNewStep)
     {
