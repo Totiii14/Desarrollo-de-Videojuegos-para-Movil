@@ -1,25 +1,28 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using DG.Tweening;
 using TMPro;
 
+[DisallowMultipleComponent]
 public class MinesweeperCellHandler : MonoBehaviour
 {
-    [Header("Referencias")]
+    [Header("Referencias Visuales")]
     [SerializeField] private SpriteRenderer coveredRenderer;
     [SerializeField] private SpriteRenderer revealedBackgroundRenderer;
     [SerializeField] private TMP_Text numberText;
     [SerializeField] private SpriteRenderer mineIconRenderer;
     [SerializeField] private SpriteRenderer flagIconRenderer;
 
-    [Header("Detección de toque")]
+    [Header("Detección de Toque")]
     [SerializeField] private float hitRadius = 0.5f;
     [Tooltip("Mantener presionado más que esto = marcar bandera")]
     [SerializeField] private float holdDurationThreshold = 0.4f;
 
-    [Header("Colores según cantidad de minas")]
-    [SerializeField] private Color[] numberColors = new Color[]
+    [Header("Paleta de Números")]
+    [SerializeField]
+    private Color[] numberColors = new Color[]
     {
         Color.white,
         Color.blue,
@@ -40,22 +43,25 @@ public class MinesweeperCellHandler : MonoBehaviour
     public bool IsRevealed { get; private set; }
     public bool IsFlagged { get; private set; }
 
-    bool isInteractable = true;
-    bool isPressCandidate;
-    float pressStartTime;
-    Camera cachedCam;
+    // Registro estático compartido sin asignación dinámica de memoria
+    private static readonly List<MinesweeperCellHandler> ActiveCells = new List<MinesweeperCellHandler>(100);
 
-    Camera ActiveCam
+    private bool isInteractable = true;
+    private bool isPressCandidate;
+    private float pressStartTime;
+    private Camera cachedCam;
+
+    private Camera ActiveCam
     {
         get
         {
             if (cachedCam == null || !cachedCam.gameObject.activeInHierarchy)
-                cachedCam = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+                cachedCam = Camera.main != null ? Camera.main : FindAnyObjectByType<Camera>();
             return cachedCam;
         }
     }
 
-    void Awake()
+    private void Awake()
     {
         if (flagIconRenderer != null && coveredRenderer != null)
         {
@@ -63,6 +69,18 @@ public class MinesweeperCellHandler : MonoBehaviour
             pos.z = coveredRenderer.transform.localPosition.z - 0.01f;
             flagIconRenderer.transform.localPosition = pos;
         }
+    }
+
+    private void OnEnable()
+    {
+        if (!ActiveCells.Contains(this))
+            ActiveCells.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        ActiveCells.Remove(this);
+        isPressCandidate = false;
     }
 
     public void Setup(int row, int column)
@@ -76,7 +94,7 @@ public class MinesweeperCellHandler : MonoBehaviour
 
         if (coveredRenderer != null) coveredRenderer.enabled = true;
         if (revealedBackgroundRenderer != null) revealedBackgroundRenderer.enabled = false;
-        if (numberText != null) numberText.text = "";
+        if (numberText != null) numberText.SetText(string.Empty);
         if (mineIconRenderer != null) mineIconRenderer.enabled = false;
         if (flagIconRenderer != null) flagIconRenderer.enabled = false;
 
@@ -99,6 +117,21 @@ public class MinesweeperCellHandler : MonoBehaviour
         transform.DOPunchScale(Vector3.one * 0.15f, 0.2f, 4, 0.6f);
     }
 
+    /// <summary>
+    /// Restablece la celda si fue una mina detonada y el jugador revivió con un anuncio.
+    /// </summary>
+    public void RestoreFromMineDetonation()
+    {
+        IsRevealed = false;
+        isInteractable = true;
+
+        if (mineIconRenderer != null) mineIconRenderer.enabled = false;
+        if (revealedBackgroundRenderer != null) revealedBackgroundRenderer.enabled = false;
+        if (coveredRenderer != null) coveredRenderer.enabled = true;
+
+        SetFlagged(true);
+    }
+
     public void RevealAsNumber(int adjacentMines)
     {
         IsRevealed = true;
@@ -110,14 +143,21 @@ public class MinesweeperCellHandler : MonoBehaviour
 
         if (numberText != null)
         {
-            numberText.text = adjacentMines > 0 ? adjacentMines.ToString() : "";
-            int colorIndex = Mathf.Clamp(adjacentMines, 0, numberColors.Length - 1);
-            numberText.color = numberColors[colorIndex];
+            if (adjacentMines > 0)
+            {
+                numberText.SetText("{0}", adjacentMines);
+                int colorIndex = Mathf.Clamp(adjacentMines, 0, numberColors.Length - 1);
+                numberText.color = numberColors[colorIndex];
+            }
+            else
+            {
+                numberText.SetText(string.Empty);
+            }
         }
 
         transform.DOKill();
         transform.localScale = Vector3.one * 0.8f;
-        transform.DOScale(Vector3.one, 0.15f).SetEase(Ease.OutBack);
+        transform.DOScale(1f, 0.15f).SetEase(Ease.OutBack);
     }
 
     public void RevealAsMine()
@@ -134,7 +174,7 @@ public class MinesweeperCellHandler : MonoBehaviour
         transform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.7f);
     }
 
-    void Update()
+    private void Update()
     {
         if (!isInteractable || IsRevealed || Pointer.current == null) return;
 
@@ -163,7 +203,7 @@ public class MinesweeperCellHandler : MonoBehaviour
         }
     }
 
-    Vector2 GetPointerWorldPosition()
+    private Vector2 GetPointerWorldPosition()
     {
         Camera cam = ActiveCam;
         if (cam == null) return Vector2.zero;
@@ -174,18 +214,15 @@ public class MinesweeperCellHandler : MonoBehaviour
         return new Vector2(world.x, world.y);
     }
 
-    bool IsBestCandidateForTouch(Vector2 touchPos)
+    private bool IsBestCandidateForTouch(Vector2 touchPos)
     {
         float myDist = Vector2.Distance((Vector2)transform.position, touchPos);
         if (myDist > hitRadius) return false;
 
-        MinesweeperCellHandler[] allCells = transform.parent != null
-            ? transform.parent.GetComponentsInChildren<MinesweeperCellHandler>()
-            : FindObjectsByType<MinesweeperCellHandler>(FindObjectsSortMode.None);
-
-        for (int i = 0; i < allCells.Length; i++)
+        // Comprobación Zero-Alloc utilizando la lista estática activa
+        for (int i = 0; i < ActiveCells.Count; i++)
         {
-            MinesweeperCellHandler other = allCells[i];
+            MinesweeperCellHandler other = ActiveCells[i];
             if (other == this || !other.isInteractable || other.IsRevealed) continue;
 
             float otherDist = Vector2.Distance((Vector2)other.transform.position, touchPos);
@@ -196,8 +233,9 @@ public class MinesweeperCellHandler : MonoBehaviour
         return true;
     }
 
-    void OnDestroy()
+    private void OnDestroy()
     {
+        ActiveCells.Remove(this);
         transform.DOKill();
         OnCellTapped = null;
         OnCellHeld = null;

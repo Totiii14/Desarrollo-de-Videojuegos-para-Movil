@@ -1039,8 +1039,8 @@ MonoBehaviour:
   hudView: {fileID: 1721864707}
   boardParent: {fileID: 495308849}
   buttonPrefab: {fileID: 412192374575294459, guid: 0795159732e56784591bbd9fa91c555e, type: 3}
-  gridScaler: {fileID: 0}
-  endgameModal: {fileID: 0}
+  gridScaler: {fileID: 731037353}
+  endgameModal: {fileID: 602530349197826760}
   colorPalette:
   - {r: 1, g: 0, b: 1, a: 1}
   - {r: 0, g: 1, b: 1, a: 1}
@@ -1978,6 +1978,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 796e7a2d2fa6b854cb215223726da58c, type: 3}
+--- !u!114 &602530349197826760 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4392364277830799475, guid: 796e7a2d2fa6b854cb215223726da58c, type: 3}
+  m_PrefabInstance: {fileID: 602530349197826759}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25aec089d0e94cd4c86e6ec3cdefd179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinigameEndgameModalView
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

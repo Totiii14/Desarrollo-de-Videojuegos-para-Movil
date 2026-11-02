@@ -1,60 +1,101 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
+[DisallowMultipleComponent]
 public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollectibleCollector
 {
     public event Action<MinigameResult> OnMinigameCompleted;
 
+    [Header("Referencias Visuales y Físicas")]
     [SerializeField] private Transform visualPivot;
     [SerializeField] private PuppetRotator2D puppetRotator;
-    private GameObject currentPuppet;
+    [SerializeField] private Rigidbody2D birdRigidbody;
+    [SerializeField] private PipeSpawner pipeSpawner;
+    [SerializeField] private MinigameHUDView hudView;
+    [SerializeField] private MinigameEndgameModalView endgameModal;
 
-    [Header("Configuración de vuelo")]
+    [Header("Configuración de Vuelo")]
     [SerializeField] private float flapImpulse = 6f;
     [SerializeField] private float maxFallSpeed = -12f;
-    [SerializeField] private Rigidbody2D birdRigidbody;
+    [SerializeField] private float reviveInvulnerabilityDuration = 2f;
+    [SerializeField] private float safeClearRadiusOnRevive = 4f;
 
-    [Header("Referencias")]
-    [SerializeField] private PipeSpawner pipeSpawner;
+    [Header("Puntuación")]
+    [Tooltip("Si es TRUE, el score son los metros recorridos. Si es FALSE, son los pares de tubos superados.")]
+    [SerializeField] private bool useDistanceAsMainScore = false;
+    [SerializeField] private float worldScrollSpeed = 3f;
 
     [Header("Audio")]
     [SerializeField] private AudioClip flapSound;
 
-    string minigameID;
-    int score;
-    int coinsCollected;
-    float startTime;
-    bool isRunning;
-    bool wantsToFlap;
+    private GameObject currentPuppet;
+    private string minigameID = "flappy_bird";
+    private int pipesPassedScore;
+    private int coinsCollected;
+    private float distanceTraveled;
+    private float startTime;
+    private bool isRunning;
     private bool tapRequested;
+    private bool isInvulnerable;
 
-    void Awake()
+    // Puntuación unificada sin discrepancias entre HUD y Modal
+    public int CurrentScore => useDistanceAsMainScore
+        ? Mathf.FloorToInt(distanceTraveled)
+        : pipesPassedScore;
+
+    private void Awake()
     {
-        if (birdRigidbody == null) birdRigidbody = GetComponent<Rigidbody2D>();
+        if (birdRigidbody == null)
+            birdRigidbody = GetComponent<Rigidbody2D>();
 
         if (MinigameManager.Instance != null)
             MinigameManager.Instance.RegisterController(this);
 
+        if (endgameModal == null)
+            endgameModal = FindAnyObjectByType<MinigameEndgameModalView>(FindObjectsInactive.Include);
+
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed += ResumeFromRevive;
+            endgameModal.OnModalFinalized += ConfirmGameOverAndExit;
+        }
+
+        if (hudView != null)
+        {
+            hudView.BindQuitAction(AbandonMinigame);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (endgameModal != null)
+        {
+            endgameModal.OnReviveConfirmed -= ResumeFromRevive;
+            endgameModal.OnModalFinalized -= ConfirmGameOverAndExit;
+        }
     }
 
     public void Initialize(MinigameInitData data)
     {
-        minigameID = data.MinigameID;
-        score = 0;
-        coinsCollected = 0; 
+        minigameID = string.IsNullOrEmpty(data.MinigameID) ? "flappy_bird" : data.MinigameID;
+        pipesPassedScore = 0;
+        coinsCollected = 0;
+        distanceTraveled = 0f;
         isRunning = false;
-        wantsToFlap = false;
-        // Reseteo
+        tapRequested = false;
+        isInvulnerable = false;
 
         birdRigidbody.linearVelocity = Vector2.zero;
         birdRigidbody.angularVelocity = 0f;
         birdRigidbody.simulated = true;
 
         if (puppetRotator != null) puppetRotator.ResetRotation();
+        if (hudView != null) hudView.ResetHUD();
+        if (endgameModal != null) endgameModal.ResetState();
 
-        // Instanciación de Marioneta Visual
         if (data.VisualPuppetPrefab != null)
         {
             Transform targetPivot = visualPivot != null ? visualPivot : transform;
@@ -72,8 +113,9 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         isRunning = true;
         startTime = Time.time;
         if (pipeSpawner != null) pipeSpawner.BeginSpawning();
-
         tapRequested = false;
+
+        UpdateHUDVisuals();
     }
 
     public void EndMinigame()
@@ -83,89 +125,150 @@ public class FlappyBirdController : MonoBehaviour, IMinigameController, ICollect
         birdRigidbody.simulated = false;
     }
 
+    public void PauseForGameOver()
+    {
+        if (!isRunning) return;
+        isRunning = false;
 
+        if (pipeSpawner != null) pipeSpawner.StopSpawningAndFreeze();
+        birdRigidbody.linearVelocity = Vector2.zero;
+        birdRigidbody.simulated = false;
 
+        int finalScore = CurrentScore;
 
+        if (endgameModal != null)
+            endgameModal.Open(EndgameDisplayMode.Defeat, finalScore, coinsCollected);
+        else
+            ConfirmGameOverAndExit(coinsCollected);
+    }
 
+    public void ResumeFromRevive()
+    {
+        transform.position = new Vector3(transform.position.x, 0f, transform.position.z);
+        birdRigidbody.linearVelocity = Vector2.zero;
+        birdRigidbody.angularVelocity = 0f;
+        birdRigidbody.simulated = true;
 
+        if (puppetRotator != null) puppetRotator.ResetRotation();
 
+        if (pipeSpawner != null)
+        {
+            pipeSpawner.ClearPipesNearPlayer(transform.position.x, safeClearRadiusOnRevive);
+            pipeSpawner.BeginSpawning();
+        }
 
-    void Update()
+        StartCoroutine(InvulnerabilityRoutine());
+        isRunning = true;
+    }
+
+    private IEnumerator InvulnerabilityRoutine()
+    {
+        isInvulnerable = true;
+        yield return new WaitForSeconds(reviveInvulnerabilityDuration);
+        isInvulnerable = false;
+    }
+
+    public void AbandonMinigame()
     {
         if (!isRunning) return;
 
-        if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
-        {
-            tapRequested = true;
-        }
+        EndMinigame();
 
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            tapRequested = true;
-        }
+        if (endgameModal != null)
+            endgameModal.ResetState();
+
+        ConfirmGameOverAndExit(coinsCollected);
     }
 
+    private void ConfirmGameOverAndExit(int finalCoins)
+    {
+        EndMinigame();
+        float duration = Time.time - startTime;
+        int finalScore = CurrentScore;
+        MinigameResult result = new MinigameResult(minigameID, finalScore, finalCoins, duration, finalScore > 0);
+        OnMinigameCompleted?.Invoke(result);
+    }
 
+    private void Update()
+    {
+        if (!isRunning) return;
 
+        if (useDistanceAsMainScore)
+        {
+            distanceTraveled += worldScrollSpeed * Time.deltaTime;
+            if (hudView != null)
+                hudView.UpdateScore(CurrentScore, animate: false);
+        }
 
-    void FixedUpdate()
+        if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
+            tapRequested = true;
+
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+            tapRequested = true;
+    }
+
+    private void FixedUpdate()
     {
         if (!isRunning) return;
 
         Vector2 currentVelocity = birdRigidbody.linearVelocity;
 
-        // Usa el input guardado
-        if (tapRequested || wantsToFlap)
+        if (tapRequested)
         {
             currentVelocity.y = flapImpulse;
-            AudioManager.Play(flapSound);
-            tapRequested = false;   // Se consume el tap
-            wantsToFlap = false;    // Se limpia la flag
+            if (flapSound != null) AudioManager.Play(flapSound);
+            tapRequested = false;
         }
 
         if (currentVelocity.y < maxFallSpeed)
-        {
             currentVelocity.y = maxFallSpeed;
-        }
 
         birdRigidbody.linearVelocity = currentVelocity;
     }
 
-
-
-
-
-
-
+    // Llamado por el PipeController / ScoreZone al atravesar un tubo
     public void AddScore(int amount)
     {
         if (!isRunning) return;
-        score += amount;
+        pipesPassedScore += amount;
+
+        if (!useDistanceAsMainScore && hudView != null)
+        {
+            hudView.UpdateScore(pipesPassedScore, animate: true);
+        }
     }
 
-    // IMPLEMENTACIÓN DE ICollectibleCollector
     public void CollectCoin(int amount)
     {
         if (!isRunning) return;
         coinsCollected += amount;
+
+        if (hudView != null)
+            hudView.UpdateCoins(coinsCollected);
     }
 
-    void OnCollisionEnter2D(Collision2D collision) => HandleDeath();
-
-    void OnTriggerEnter2D(Collider2D other)
+    private void UpdateHUDVisuals()
     {
+        if (hudView == null) return;
+        hudView.UpdateScore(CurrentScore, animate: false);
+        hudView.UpdateCoins(coinsCollected);
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isInvulnerable) return;
+        HandleDeath();
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (isInvulnerable) return;
         if (other.CompareTag("KillZone")) HandleDeath();
     }
 
-    void HandleDeath()
+    private void HandleDeath()
     {
         if (!isRunning) return;
-        EndMinigame();
-
-        float duration = Time.time - startTime;
-
-        // Se envía el resultado y Monedas Recolectadas
-        MinigameResult result = new MinigameResult(minigameID, score, coinsCollected, duration, score > 0);
-        OnMinigameCompleted?.Invoke(result);
+        PauseForGameOver();
     }
 }
