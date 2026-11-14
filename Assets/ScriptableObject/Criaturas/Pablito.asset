@@ -15,7 +15,7 @@ MonoBehaviour:
   speciesName: Pablito
   requiredPlayerLevel: 1
   basePuppetPrefab: {fileID: 7487602851321220318, guid: d9187162a5daef942b757e0193e1d74c, type: 3}
-  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
+  animationSet: {fileID: 11400000, guid: d62256908617baf49916d53e137f4d3b, type: 2}
   minigamePuppets:
   - profile: 0
     puppetPrefab: {fileID: 8506227362310560903, guid: 41b7955ac9a38ab42a7256e00acd2d0b, type: 3}

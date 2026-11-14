@@ -153,7 +153,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: afad7bcabda4def43897af7c4770e3ee, type: 2}
+  - {fileID: 2100000, guid: c9a5e36dd4e739645b7a49132173ca40, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -176,7 +176,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -420688372, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  m_Sprite: {fileID: 1288628747, guid: 6483a9c368e468e47a4ae88df3da4bdc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -360,7 +360,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseCreature
   sheetAnimator: {fileID: 9052145452609617823}
   spriteTransform: {fileID: 9096254362667698095}
-  animationSet: {fileID: 11400000, guid: 1dc23dcf56aadbc45aa87a3ecaf665ae, type: 2}
+  animationSet: {fileID: 11400000, guid: d62256908617baf49916d53e137f4d3b, type: 2}
   happyParticles: {fileID: 0}
   sleepParticles: {fileID: 0}
   headSocket: {fileID: 6003406507640305804}
