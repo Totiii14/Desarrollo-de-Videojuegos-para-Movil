@@ -16,6 +16,7 @@ public class BaseCreature : MonoBehaviour
     [Header("Sockets de Cosméticos")]
     [SerializeField] private SpriteRenderer headSocket;
     [SerializeField] private SpriteRenderer eyesSocket;
+    [SerializeField] private SpriteRenderer bodySocket;
 
     private Vector3 originalScale;
     private Vector3 originalPosition;
@@ -164,6 +165,7 @@ public class BaseCreature : MonoBehaviour
         {
             case CosmeticSlot.Head: return headSocket;
             case CosmeticSlot.Eyes: return eyesSocket;
+            case CosmeticSlot.Body: return bodySocket;
             default: return null;
         }
     }

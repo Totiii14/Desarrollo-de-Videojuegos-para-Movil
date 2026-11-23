@@ -69,20 +69,7 @@ public class SaveManager : MonoBehaviour
         }
 
         if (cosmetics != null)
-        {
-            foreach (CosmeticItem item in cosmetics.KnownCosmetics)
-            {
-                if (item != null && cosmetics.IsOwned(item))
-                    data.ownedCosmeticIDs.Add(item.ItemID);
-            }
-
-            foreach (CosmeticSlot slot in Enum.GetValues(typeof(CosmeticSlot)))
-            {
-                CosmeticItem equipped = cosmetics.GetEquipped(slot);
-                if (equipped != null)
-                    data.equippedCosmeticIDs.Add(equipped.ItemID);
-            }
-        }
+            cosmetics.CaptureState(data.cosmeticStacks, data.cosmeticEquips);
 
         if (dailyQuests != null)
             data.dailyQuests = dailyQuests.CaptureState();
@@ -133,18 +120,27 @@ public class SaveManager : MonoBehaviour
 
         if (cosmetics != null)
         {
-            foreach (string itemID in data.ownedCosmeticIDs)
+            bool isLegacySave = data.cosmeticStacks.Count == 0 && data.ownedCosmeticIDs.Count > 0;
+            if (isLegacySave)
             {
-                CosmeticItem item = cosmetics.FindByID(itemID);
-                if (item != null)
-                    cosmetics.GrantOwnership(item);
-            }
+                // Save viejo: cada item comprado pasa a ser 1 unidad
+                // y lo que estaba equipado (global) queda puesto en la criatura activa
+                var stacks = new List<CosmeticStackSave>();
+                foreach (string itemID in data.ownedCosmeticIDs)
+                    stacks.Add(new CosmeticStackSave { itemID = itemID, count = 1 });
 
-            foreach (string itemID in data.equippedCosmeticIDs)
+                var equips = new List<CosmeticEquipSave>();
+                if (!string.IsNullOrEmpty(data.activeSpeciesName))
+                {
+                    foreach (string itemID in data.equippedCosmeticIDs)
+                        equips.Add(new CosmeticEquipSave { speciesName = data.activeSpeciesName, itemID = itemID });
+                }
+
+                cosmetics.RestoreState(stacks, equips);
+            }
+            else
             {
-                CosmeticItem item = cosmetics.FindByID(itemID);
-                if (item != null)
-                    cosmetics.Equip(item);
+                cosmetics.RestoreState(data.cosmeticStacks, data.cosmeticEquips);
             }
         }
 
@@ -162,7 +158,7 @@ public class SaveManager : MonoBehaviour
         if (File.Exists(SavePath))
         {
             File.Delete(SavePath);
-            Debug.Log($"[SaveManager] Archivo borrado con �xito en: {SavePath}");
+            Debug.Log($"[SaveManager] Archivo borrado con éxito en: {SavePath}");
         }
         else
         {
@@ -185,7 +181,11 @@ public class GameSaveData
     public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
     public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
 
-    // COSMETICOS
+    // COSMETICOS (unidades compradas y equipamiento por especie)
+    public List<CosmeticStackSave> cosmeticStacks = new List<CosmeticStackSave>();
+    public List<CosmeticEquipSave> cosmeticEquips = new List<CosmeticEquipSave>();
+
+    // Formato viejo: sólo se lee para migrar saves anteriores
     public List<string> ownedCosmeticIDs = new List<string>();
     public List<string> equippedCosmeticIDs = new List<string>();
 

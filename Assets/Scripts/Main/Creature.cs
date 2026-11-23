@@ -96,6 +96,10 @@ public class Creature : MonoBehaviour
         xp = state.xp;
         isSleeping = false;
 
+        // Los cosméticos son por criatura: el inventario necesita saber cuál está activa
+        if (CosmeticInventoryManager.Instance != null)
+            CosmeticInventoryManager.Instance.SetActiveSpecies(species != null ? species.speciesName : null);
+
         SpawnPuppet();
 
         OnCreatureStateChanged?.Invoke();

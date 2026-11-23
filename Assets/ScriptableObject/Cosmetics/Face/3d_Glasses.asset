@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee1b6703e3ea96c428a6d0ce91ab21bf, type: 3}
+  m_Name: 3d_Glasses
+  m_EditorClassIdentifier: Assembly-CSharp::CosmeticItem
+  itemID: 3d_Glasses
+  displayName: 3D Glasses
+  description: anteojos re de todo te viene a la cara
+  slot: 1
+  rarity: 0
+  shopIcon: {fileID: 419531377, guid: 5099b7cf9ce852c4abe038270e70ea4e, type: 3}
+  price: 100
+  currencyType: 0
+  isPurchasableInShop: 1
+  requiredPlayerLevel: 3
+  frontSprite: {fileID: 419531377, guid: 5099b7cf9ce852c4abe038270e70ea4e, type: 3}
+  sideSprite: {fileID: 419531377, guid: 5099b7cf9ce852c4abe038270e70ea4e, type: 3}
+  topDownSprite: {fileID: 419531377, guid: 5099b7cf9ce852c4abe038270e70ea4e, type: 3}
