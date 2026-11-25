@@ -59,7 +59,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2641da87bcd505a4ebe4e2491c8ee2c2, type: 2}
+  - {fileID: 2100000, guid: c9a5e36dd4e739645b7a49132173ca40, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1618249260, guid: 145e326616d94714d907d479f64b0843, type: 3}
+  m_Sprite: {fileID: -140047699, guid: b427f4684bcbf494a8e08e06df59a5b1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -152,6 +152,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SideViewCreaturePuppet
   sheetAnimator: {fileID: 1231215773721161526}
-  animationSet: {fileID: 11400000, guid: 649d355dd822cc846b28a24093d93d19, type: 2}
+  animationSet: {fileID: 11400000, guid: 4f0a87b9fb162b342ae5bef1dc18b2b2, type: 2}
   headSocket: {fileID: 0}
   eyesSocket: {fileID: 0}

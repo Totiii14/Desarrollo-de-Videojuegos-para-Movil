@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c6423d7d7ce2b94daa4c8e1d17ef761, type: 3}
+  m_Name: AnimSet_Salamandra
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureAnimationSet
+  idle: {fileID: 11400000, guid: 74107f24510d5334e9c1649415cab816, type: 2}
+  eat: {fileID: 11400000, guid: cdbc360aa281f0445af5a571f20433bd, type: 2}
+  sleep: {fileID: 11400000, guid: e7c799642583d084fbdbce5ae7bcaee4, type: 2}
+  pet: {fileID: 11400000, guid: 412e60dc2a2d04243aaf72addb23c850, type: 2}
+  run: {fileID: 11400000, guid: aaef193fd3dfdb548aa734ba5da133f0, type: 2}
+  jump: {fileID: 11400000, guid: 37e7f28a36d9b114398b419d7f83b5b8, type: 2}
+  fly: {fileID: 11400000, guid: f83bc63411fc5074eb1cae7af3bed5cc, type: 2}
