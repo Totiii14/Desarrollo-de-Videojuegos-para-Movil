@@ -1104,7 +1104,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &112974931
 Transform:
@@ -2258,7 +2258,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &246225073
 Transform:
@@ -2643,8 +2643,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0, y: -85.00018}
-  m_SizeDelta: {x: 120, y: 157.7823}
+  m_AnchoredPosition: {x: -0.00000023841858, y: -84.06571}
+  m_SizeDelta: {x: 124.3392, y: 167.6236}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &270191016
 MonoBehaviour:
@@ -2658,7 +2658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 2100000, guid: afad7bcabda4def43897af7c4770e3ee, type: 2}
+  m_Material: {fileID: 2100000, guid: c9a5e36dd4e739645b7a49132173ca40, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -2666,7 +2666,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -420688372, guid: 8e0f71097b528d840bfacf1926fae2ff, type: 3}
+  m_Sprite: {fileID: 1288628747, guid: 6483a9c368e468e47a4ae88df3da4bdc, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3752,7 +3752,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &423027748
 Transform:
@@ -3786,6 +3786,10 @@ MonoBehaviour:
   - {fileID: 1214978621}
   - {fileID: 724596686}
   - {fileID: 112974931}
+  roomRoots: []
+  autoDetectRoomContent: 1
+  excludeFromRooms: []
+  logDetectedRooms: 1
   swipeFractionToChangeRoom: 5
   flickSpeedThreshold: 30
   flickMinDistance: 350
@@ -4047,6 +4051,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1068459339}
   - {fileID: 1233427115}
   - {fileID: 1416075620}
   - {fileID: 1904036708}
@@ -4651,7 +4656,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonAction
   panelCommands:
-  - action: 0
+  - action: 2
     targetPanel: {fileID: 97908375}
   - action: 1
     targetPanel: {fileID: 853058406}
@@ -5246,7 +5251,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &665378871
 Transform:
@@ -5752,7 +5757,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &724596686
 Transform:
@@ -6248,7 +6253,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &810662293
 Transform:
@@ -7084,7 +7089,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &997851115
 Transform:
@@ -7440,7 +7445,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1035587321
 Transform:
@@ -7748,6 +7753,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1068448518}
   m_CullTransparentMesh: 1
+--- !u!1 &1068459338
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1068459339}
+  - component: {fileID: 1068459340}
+  m_Layer: 5
+  m_Name: IdleSwipeIndicators
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1068459339
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1068459338}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 454490747}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 978, y: 299.7841}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1068459340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1068459338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9d87cd56f8be241915b93324d94d6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleSwipeHint
+  leftArrow: {fileID: 0}
+  rightArrow: {fileID: 0}
+  roomCarousel: {fileID: 0}
+  idleDelay: 3
+  fadeInDuration: 0.4
+  fadeOutDuration: 0.15
+  blinkPeriod: 1.4
+  blinkMinAlpha: 0.25
+  blinkMaxAlpha: 0.9
+  font: {fileID: 0}
+  arrowColor: {r: 1, g: 0.93, b: 0.82, a: 1}
+  fontSize: 90
+  edgePadding: 30
+  verticalAnchor: 0.5
 --- !u!1 &1086970840
 GameObject:
   m_ObjectHideFlags: 0
@@ -8694,7 +8761,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1203985784
 Transform:
@@ -8782,7 +8849,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1214978621
 Transform:
@@ -10008,6 +10075,8 @@ MonoBehaviour:
   xpSlider: {fileID: 101332074}
   sliderAnimationDuration: 0.4
   refreshInterval: 1
+  statEmptyTint: {r: 0.35, g: 0.33, b: 0.33, a: 0.75}
+  statFillTint: {r: 1, g: 1, b: 1, a: 1}
 --- !u!4 &1405272361
 Transform:
   m_ObjectHideFlags: 0
@@ -11136,7 +11205,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1578286762
 Transform:
@@ -13143,7 +13212,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5186618552978805867, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
       propertyPath: m_Name
-      value: PlayerLevelDisplay
+      value: PetLevelDisplay
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 1677679713335438721, guid: c1b8c31e7398e12498250854d12fde15, type: 3}
@@ -13992,7 +14061,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!23 &2001967986
 MeshRenderer:
@@ -15293,7 +15362,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &2134539377
 Transform:

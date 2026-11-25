@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,6 +18,16 @@ public class RoomCarouselController : MonoBehaviour
     [Header("Habitaciones")]
     [Tooltip("Transform vacío por habitación, en orden")]
     [SerializeField] private Transform[] roomCameraPoints;
+
+    [Header("Carrusel infinito")]
+    [Tooltip("Opcional. Objeto padre con TODO el contenido de cada habitación, en el mismo orden que roomCameraPoints. " +
+             "Si está vacío y 'Auto Detect Room Content' está activo, el contenido se detecta solo por posición.")]
+    [SerializeField] private Transform[] roomRoots;
+    [Tooltip("Detecta automáticamente qué objetos (renderers, luces, colliders) pertenecen a cada habitación según su posición.")]
+    [SerializeField] private bool autoDetectRoomContent = true;
+    [Tooltip("Objetos que NUNCA se deben mover con las habitaciones (además de la cámara, la mascota y la UI).")]
+    [SerializeField] private Transform[] excludeFromRooms;
+    [SerializeField] private bool logDetectedRooms = true;
 
     [Header("Umbrales")]
     [SerializeField] private float swipeFractionToChangeRoom = 0.25f;
@@ -49,10 +61,13 @@ public class RoomCarouselController : MonoBehaviour
     {
         if (cameraToMove == null)
             cameraToMove = Camera.main != null ? Camera.main.transform : transform;
+
     }
 
     private void Start()
     {
+        // En Start y no en Awake: así la mascota ya se colgó de la cámara y no se detecta como parte de una habitación.
+        BuildRoomContent();
         GoToRoom(currentRoom, immediate: true);
     }
 
@@ -225,6 +240,7 @@ public class RoomCarouselController : MonoBehaviour
     public void GoToRoom(int index, bool immediate)
     {
         currentRoom = WrapIndex(index);
+        ArrangeRoomsAround(currentRoom);
         Transform target = roomCameraPoints[currentRoom];
 
         if (snapCoroutine != null)
@@ -245,6 +261,206 @@ public class RoomCarouselController : MonoBehaviour
     {
         if (RoomCount <= 0) return 0;
         return ((index % RoomCount) + RoomCount) % RoomCount;
+    }
+
+    // ---------- Carrusel infinito ----------
+
+    private Vector3 roomSpacing;
+    private bool canWrapSeamlessly;
+    private List<Transform>[] roomContent;
+
+    private void BuildRoomContent()
+    {
+        canWrapSeamlessly = false;
+        if (RoomCount < 3) return;
+
+        roomSpacing = roomCameraPoints[1].position - roomCameraPoints[0].position;
+        if (roomSpacing.sqrMagnitude < 0.0001f) return;
+
+        roomContent = new List<Transform>[RoomCount];
+        for (int i = 0; i < RoomCount; i++) roomContent[i] = new List<Transform>();
+
+        bool hasRoots = roomRoots != null && roomRoots.Length == RoomCount;
+        if (roomRoots != null && roomRoots.Length > 0 && !hasRoots)
+            Debug.LogWarning($"[RoomCarousel] roomRoots tiene {roomRoots.Length} elementos y roomCameraPoints {RoomCount}. Se ignora.", this);
+
+        if (hasRoots)
+        {
+            for (int i = 0; i < RoomCount; i++)
+                if (roomRoots[i] != null) roomContent[i].Add(roomRoots[i]);
+        }
+        else if (autoDetectRoomContent)
+        {
+            AutoDetectRoomContent();
+        }
+        else
+        {
+            return;
+        }
+
+        canWrapSeamlessly = true;
+
+        if (logDetectedRooms)
+        {
+            StringBuilder sb = new StringBuilder("[RoomCarousel] Contenido por habitación:\n");
+            for (int i = 0; i < RoomCount; i++)
+            {
+                sb.Append("  Habitación ").Append(i).Append(": ");
+                foreach (Transform t in roomContent[i]) sb.Append(t.name).Append(", ");
+                sb.AppendLine();
+            }
+            Debug.Log(sb.ToString(), this);
+        }
+    }
+
+    // Busca renderers, luces y colliders de la escena y los asigna a la habitación más cercana
+    // (según su posición a lo largo del eje de las habitaciones). Sube por la jerarquía mientras
+    // el padre contenga solo cosas de esa misma habitación, para mover objetos completos.
+    private void AutoDetectRoomContent()
+    {
+        Vector3 axis = roomSpacing.normalized;
+        float halfWidth = roomSpacing.magnitude * 0.5f;
+
+        List<Component> spatial = new List<Component>();
+        spatial.AddRange(FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        spatial.AddRange(FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        spatial.AddRange(FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        spatial.AddRange(FindObjectsByType<Collider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+
+        Dictionary<Transform, int> hierarchyRoomCache = new Dictionary<Transform, int>();
+        Dictionary<Transform, int> picked = new Dictionary<Transform, int>();
+
+        foreach (Component c in spatial)
+        {
+            if (c == null || IsExcluded(c.transform)) continue;
+            if (c is Light light && light.type == LightType.Directional) continue;
+
+            int room = RoomAt(CenterOf(c), axis, halfWidth);
+            if (room < 0) continue;
+
+            Transform t = c.transform;
+            while (t.parent != null && !IsExcluded(t.parent) && HierarchyRoom(t.parent, axis, halfWidth, hierarchyRoomCache) == room)
+                t = t.parent;
+
+            picked[t] = room;
+        }
+
+        foreach (KeyValuePair<Transform, int> kv in picked)
+        {
+            bool ancestorPicked = false;
+            for (Transform p = kv.Key.parent; p != null; p = p.parent)
+                if (picked.ContainsKey(p)) { ancestorPicked = true; break; }
+
+            if (ancestorPicked) continue;
+
+            roomContent[kv.Value].Add(kv.Key);
+
+            foreach (Renderer r in kv.Key.GetComponentsInChildren<Renderer>(true))
+                if (r.isPartOfStaticBatch)
+                    Debug.LogWarning($"[RoomCarousel] '{r.name}' está marcado como Static y no se va a ver moverse. Destildá 'Static' en el Inspector.", r);
+        }
+    }
+
+    // Devuelve la habitación de todo lo que hay debajo de t: -1 si no hay nada espacial,
+    // -2 si mezcla habitaciones o contiene algo que no se debe mover.
+    private int HierarchyRoom(Transform t, Vector3 axis, float halfWidth, Dictionary<Transform, int> cache)
+    {
+        if (cache.TryGetValue(t, out int cached)) return cached;
+
+        int result = -1;
+        foreach (Component c in t.GetComponentsInChildren<Component>(true))
+        {
+            if (!(c is Renderer || c is Light || c is Collider || c is Collider2D || c is Camera)) continue;
+            if (c is Camera || IsExcluded(c.transform)) { result = -2; break; }
+            if (c is Light light && light.type == LightType.Directional) { result = -2; break; }
+
+            int room = RoomAt(CenterOf(c), axis, halfWidth);
+            if (room < 0 || (result >= 0 && room != result)) { result = -2; break; }
+            result = room;
+        }
+
+        cache[t] = result;
+        return result;
+    }
+
+    private static Vector3 CenterOf(Component c)
+    {
+        switch (c)
+        {
+            case Renderer r: return r.bounds.center;
+            case Collider col: return col.bounds.center;
+            case Collider2D col2: return col2.bounds.center;
+            default: return c.transform.position;
+        }
+    }
+
+    private int RoomAt(Vector3 worldPos, Vector3 axis, float halfWidth)
+    {
+        int best = -1;
+        float bestDist = halfWidth;
+        for (int i = 0; i < RoomCount; i++)
+        {
+            float d = Mathf.Abs(Vector3.Dot(worldPos - roomCameraPoints[i].position, axis));
+            if (d < bestDist) { bestDist = d; best = i; }
+        }
+        return best;
+    }
+
+    private bool IsExcluded(Transform t)
+    {
+        if (t is RectTransform) return true;                                  // UI
+        if (cameraToMove != null && t.IsChildOf(cameraToMove)) return true;   // cámara y lo que cuelga de ella
+        if (t.IsChildOf(transform)) return true;
+        if (t.GetComponentInParent<Creature>(true) != null) return true;      // mascota
+        if (t.GetComponentInParent<DraggableFoodActor>(true) != null) return true; // comida arrastrable
+        if (t.GetComponentInParent<Camera>(true) != null) return true;
+
+        foreach (Transform point in roomCameraPoints)
+            if (point != null && point.IsChildOf(t)) return true;             // no mover CameraPositions entero
+
+        if (excludeFromRooms != null)
+            foreach (Transform ex in excludeFromRooms)
+                if (ex != null && t.IsChildOf(ex)) return true;
+
+        return false;
+    }
+
+    /// <summary>
+    /// Mueve las habitaciones para que, alrededor de la actual, las vecinas queden pegadas
+    /// a izquierda y derecha. Así ir de la última a la primera es un paso más y no un viaje
+    /// por encima de las del medio.
+    /// </summary>
+    private void ArrangeRoomsAround(int center)
+    {
+        if (!canWrapSeamlessly) return;
+
+        Vector3 centerPos = roomCameraPoints[center].position;
+        int rightCount = RoomCount / 2;              // con 3 habitaciones: 1 a la derecha
+        int leftCount = RoomCount - 1 - rightCount;  // y 1 a la izquierda
+
+        for (int k = 1; k <= rightCount; k++)
+            PlaceRoom(WrapIndex(center + k), centerPos + roomSpacing * k);
+
+        for (int k = 1; k <= leftCount; k++)
+            PlaceRoom(WrapIndex(center - k), centerPos - roomSpacing * k);
+    }
+
+    private void PlaceRoom(int room, Vector3 targetCameraPointPos)
+    {
+        Transform point = roomCameraPoints[room];
+
+        Vector3 delta = targetCameraPointPos - point.position;
+        if (delta.sqrMagnitude < 0.0001f) return;
+
+        bool pointMoved = false;
+        foreach (Transform t in roomContent[room])
+        {
+            if (t == null) continue;
+            t.position += delta;
+            if (point.IsChildOf(t)) pointMoved = true;
+        }
+
+        if (!pointMoved) point.position += delta;
     }
 
     private void SetCameraTo(Transform point)

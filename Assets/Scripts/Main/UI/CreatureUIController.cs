@@ -35,6 +35,31 @@ public class CreatureUIController : MonoBehaviour
     [SerializeField] private float sliderAnimationDuration = 0.3f;
     [SerializeField] private float refreshInterval = 1f;
 
+    [Header("Stat icon colors")]
+    [Tooltip("Tinte del fondo (ícono vacío). Un gris oscuro semitransparente lo deja apagado.")]
+    [SerializeField] private Color statEmptyTint = new Color(0.35f, 0.33f, 0.33f, 0.75f);
+    [Tooltip("Tinte del relleno. Blanco = color original del ícono.")]
+    [SerializeField] private Color statFillTint = Color.white;
+
+    void Awake()
+    {
+        ApplyStatIconTints(hungerSlider);
+        ApplyStatIconTints(energySlider);
+        ApplyStatIconTints(affinitySlider);
+    }
+
+    void ApplyStatIconTints(Slider slider)
+    {
+        if (slider == null) return;
+
+        if (slider.fillRect != null && slider.fillRect.TryGetComponent(out Image fill))
+            fill.color = statFillTint;
+
+        Transform bg = slider.transform.Find("Background");
+        if (bg != null && bg.TryGetComponent(out Image background))
+            background.color = statEmptyTint;
+    }
+
     void OnEnable()
     {
         if (creature != null)

@@ -21,6 +21,7 @@ public class MinigameManager : MonoBehaviour
     private string activeSceneName;
     private Scene loadedSceneInstance;
     private bool isBusy;
+    private bool replayRequested;
 
     private void Awake()
     {
@@ -127,6 +128,15 @@ public class MinigameManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Pide que, al terminar la partida actual, se vuelva a cargar el mismo minijuego desde cero
+    /// en vez de volver a la habitación. Las recompensas de la partida se entregan igual.
+    /// </summary>
+    public void RequestReplay()
+    {
+        if (activeData != null) replayRequested = true;
+    }
+
     public void RegisterController(IMinigameController controller)
     {
         activeController = controller;
@@ -173,13 +183,21 @@ public class MinigameManager : MonoBehaviour
             }
         }
 
+        MinigameData replayData = replayRequested ? activeData : null;
+        replayRequested = false;
+
         ClearActiveState();
-        ReturnToBase();
         isBusy = false;
+
+        if (replayData != null)
+            LaunchMinigame(replayData);   // la base sigue oculta, se recarga la escena de cero
+        else
+            ReturnToBase();
     }
 
     private void AbortAndReturnToBase()
     {
+        replayRequested = false;
         ClearActiveState();
         ReturnToBase();
         isBusy = false;

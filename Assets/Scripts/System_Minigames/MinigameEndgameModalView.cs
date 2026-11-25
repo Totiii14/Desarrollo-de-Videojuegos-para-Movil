@@ -40,6 +40,12 @@ public class MinigameEndgameModalView : MonoBehaviour
     [SerializeField] private Button btnQuitToBase;
     [SerializeField] private Button btnDoubleCoinsWithAd;
 
+    [Header("Botones de resultados")]
+    [Tooltip("Vuelve a la habitación principal entregando las monedas.")]
+    [SerializeField] private Button btnExit;
+    [Tooltip("Entrega las monedas y vuelve a empezar el minijuego desde cero.")]
+    [SerializeField] private Button btnReplay;
+
     [Header("Dependencias")]
     [SerializeField] private RewardedAdProvider adProvider;
 
@@ -69,6 +75,12 @@ public class MinigameEndgameModalView : MonoBehaviour
         if (btnQuitToBase != null)
             btnQuitToBase.onClick.AddListener(HandleQuitClicked);
 
+        if (btnExit != null)
+            btnExit.onClick.AddListener(HandleQuitClicked);
+
+        if (btnReplay != null)
+            btnReplay.onClick.AddListener(HandleReplayClicked);
+
         gameObject.SetActive(false);
     }
 
@@ -78,6 +90,7 @@ public class MinigameEndgameModalView : MonoBehaviour
         currentScoreEarned = score;
         currentCoinsEarned = coins;
         hasDoubledCoins = false;
+        SetExitButtonsInteractable(true);
 
         ConfigureVisuals(mode);
         AnimatePanelEntrance();
@@ -226,8 +239,21 @@ public class MinigameEndgameModalView : MonoBehaviour
         }
     }
 
-    private void HandleQuitClicked()
+    private void HandleQuitClicked() => FinalizeModal(replay: false);
+
+    private void HandleReplayClicked() => FinalizeModal(replay: true);
+
+    private void SetExitButtonsInteractable(bool value)
     {
+        if (btnQuitToBase != null) btnQuitToBase.interactable = value;
+        if (btnExit != null) btnExit.interactable = value;
+        if (btnReplay != null) btnReplay.interactable = value;
+    }
+
+    private void FinalizeModal(bool replay)
+    {
+        SetExitButtonsInteractable(false);
+
         // 1. Desactivar botón para evitar multi-clic
         if (btnQuitToBase != null)
             btnQuitToBase.interactable = false;
@@ -251,7 +277,16 @@ public class MinigameEndgameModalView : MonoBehaviour
 
         // 6. DISPARAR EVENTO DE FORMA SÍNCRONA (Garantía absoluta de salida)
         Debug.Log($"[MinigameEndgameModalView] Salida confirmada por el usuario. Entregando {coinsToDeliver} monedas.");
+        // Replay: se avisa al manager ANTES de finalizar, así en vez de volver a la base recarga el minijuego.
+        bool hasManager = MinigameManager.Instance != null;
+        if (replay && hasManager)
+            MinigameManager.Instance.RequestReplay();
+
         OnModalFinalized?.Invoke(coinsToDeliver);
+
+        // Sin MinigameManager (probando la escena suelta): recargar la escena del minijuego.
+        if (replay && !hasManager)
+            UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
     }
 
 
