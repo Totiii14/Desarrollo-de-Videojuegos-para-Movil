@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c6423d7d7ce2b94daa4c8e1d17ef761, type: 3}
+  m_Name: AnimSet_Phoenix
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureAnimationSet
+  idle: {fileID: 11400000, guid: c8ac4dbe4619c494e846b8d5dc257c33, type: 2}
+  eat: {fileID: 11400000, guid: 450d2b679dbe78048852ec5342a8043b, type: 2}
+  sleep: {fileID: 11400000, guid: f81aaa078bab042488cf7c5792241887, type: 2}
+  pet: {fileID: 11400000, guid: f4b59ac78fa15fe469c0ab438f00da95, type: 2}
+  run: {fileID: 11400000, guid: 5c6ae55033d73d64186d360e1eeafbcc, type: 2}
+  jump: {fileID: 11400000, guid: f551cac934957db42bc34db2f4ca309e, type: 2}
+  fly: {fileID: 11400000, guid: 9976815a4366b9e499106ca9fa0b2b00, type: 2}
