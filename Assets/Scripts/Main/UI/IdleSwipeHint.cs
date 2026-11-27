@@ -57,6 +57,8 @@ public class IdleSwipeHint : MonoBehaviour
         ApplyAlpha(0f);
     }
 
+    // Cuenta el tiempo sin tocar y, pasado idleDelay, hace aparecer y titilar las flechas.
+    // Usa tiempo sin escala para que funcione aunque el juego esté pausado.
     private void Update()
     {
         bool canShow = !UIManager.IsUIBlocking && (roomCarousel == null || !roomCarousel.IsLocked);
@@ -85,6 +87,7 @@ public class IdleSwipeHint : MonoBehaviour
         }
     }
 
+    // ¿El jugador está tocando la pantalla, haciendo clic o apretando una tecla?
     private static bool HasPointerInput()
     {
         Pointer pointer = Pointer.current;
@@ -103,6 +106,7 @@ public class IdleSwipeHint : MonoBehaviour
         if (rightGroup != null) rightGroup.alpha = alpha;
     }
 
+    // CanvasGroup para manejar la transparencia. No bloquea raycasts: las flechas no le roban el swipe al carrusel.
     private static CanvasGroup GetOrAddGroup(RectTransform target)
     {
         if (target == null) return null;
@@ -113,6 +117,7 @@ public class IdleSwipeHint : MonoBehaviour
         return group;
     }
 
+    // Crea una flecha de texto TMP anclada al borde izquierdo o derecho de la pantalla
     private RectTransform CreateArrow(string objectName, string glyph, bool isLeft)
     {
         GameObject go = new GameObject(objectName, typeof(RectTransform));

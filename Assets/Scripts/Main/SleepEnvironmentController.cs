@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// Ambiente según si la criatura duerme: luz, lámpara y bloqueo del carrusel.
 [DisallowMultipleComponent]
 public class SleepEnvironmentController : MonoBehaviour
 {
@@ -46,6 +47,7 @@ public class SleepEnvironmentController : MonoBehaviour
         ApplyStateImmediate(lastAppliedSleepState);
     }
 
+    // Solo reacciona cuando cambia el estado de sueño
     private void HandleCreatureStateChanged()
     {
         bool isSleeping = creature.CaptureState().isSleeping;
@@ -55,6 +57,7 @@ public class SleepEnvironmentController : MonoBehaviour
         ApplyState(isSleeping);
     }
 
+    // Bloquea el carrusel mientras duerme y cambia lámpara y luz con transición
     private void ApplyState(bool isSleeping)
     {
         if (roomCarousel != null)
@@ -73,6 +76,7 @@ public class SleepEnvironmentController : MonoBehaviour
         }
     }
 
+    // Igual pero sin transición (al cargar la escena)
     private void ApplyStateImmediate(bool isSleeping)
     {
         if (roomCarousel != null)
@@ -91,6 +95,7 @@ public class SleepEnvironmentController : MonoBehaviour
         }
     }
 
+    // Interpola intensidad y color de la luz en transitionDuration segundos
     private IEnumerator TransitionLightRoutine(bool isSleeping)
     {
         float startIntensity = directionalLight.intensity;

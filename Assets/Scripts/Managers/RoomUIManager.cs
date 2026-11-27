@@ -1,6 +1,8 @@
 using UnityEngine;
 using DG.Tweening;
 
+// Muestra el panel de UI de la habitación actual y esconde los demás.
+// Escucha el evento OnRoomChanged de RoomCarouselController.
 public class RoomUIManager : MonoBehaviour
 {
     [System.Serializable]
@@ -25,6 +27,7 @@ public class RoomUIManager : MonoBehaviour
             carousel = FindFirstObjectByType<RoomCarouselController>();
     }
 
+    // Suscripción al evento del carrusel (se desuscribe en OnDisable)
     private void OnEnable()
     {
         if (carousel != null)
@@ -45,6 +48,7 @@ public class RoomUIManager : MonoBehaviour
         }
     }
 
+    // Al cambiar de habitación: fade in del panel nuevo y fade out de los demás
     private void HandleRoomChanged(int newRoomIndex)
     {
         if (newRoomIndex == lastActiveIndex) return;
@@ -81,6 +85,7 @@ public class RoomUIManager : MonoBehaviour
         lastActiveIndex = newRoomIndex;
     }
 
+    // Igual que HandleRoomChanged pero sin animación (se usa al arrancar)
     private void ApplyRoomInstant(int activeIndex)
     {
         for (int i = 0; i < roomPanels.Length; i++)
@@ -100,6 +105,7 @@ public class RoomUIManager : MonoBehaviour
         lastActiveIndex = activeIndex;
     }
 
+    // Corta los tweens pendientes para que DOTween no anime objetos destruidos
     private void OnDestroy()
     {
         for (int i = 0; i < roomPanels.Length; i++)

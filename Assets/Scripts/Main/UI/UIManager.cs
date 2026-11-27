@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+// Lleva la cuenta de los paneles abiertos. Si hay alguno, IsUIBlocking es true
+// y el carrusel y las flechas de ayuda ignoran los toques.
 public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
@@ -21,6 +23,7 @@ public class UIManager : MonoBehaviour
         Instance = this;
     }
 
+    // Cada UIPanel se registra solo al iniciar
     public void RegisterPanel(UIPanel panel)
     {
         if (!allPanels.Contains(panel))
@@ -41,6 +44,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Suma o resta según el panel se abra o se cierre
     private void HandlePanelStateChanged(UIPanel panel, bool isOpen)
     {
         if (isOpen) openPanelsCount++;
