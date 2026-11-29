@@ -28,8 +28,6 @@ public class Collectible2D : MonoBehaviour
     {
         if (!other.CompareTag("Player")) return;
 
-        Debug.Log("HOLAAAAA");
-
         ICollectibleCollector targetCollector = null;
 
         if (!other.TryGetComponent(out targetCollector))

@@ -6,6 +6,7 @@ public class EndlessLevelSegment : MonoBehaviour
     [SerializeField] private float segmentLength = 10f;
 
     Collectible2D[] collectibles;
+    EndlessObstacle[] obstacles;
 
     public float SegmentLength => segmentLength;
     public float RightEdgeX => transform.position.x + segmentLength;
@@ -13,13 +14,19 @@ public class EndlessLevelSegment : MonoBehaviour
     void Awake()
     {
         collectibles = GetComponentsInChildren<Collectible2D>(true);
+        obstacles = GetComponentsInChildren<EndlessObstacle>(true);
     }
 
-    public void ResetContent()
+    public void ResetContent(bool withObstacles = true)
     {
         for (int i = 0; i < collectibles.Length; i++)
         {
             if (collectibles[i] != null) collectibles[i].gameObject.SetActive(true);
+        }
+
+        for (int i = 0; i < obstacles.Length; i++)
+        {
+            if (obstacles[i] != null) obstacles[i].gameObject.SetActive(withObstacles);
         }
     }
 

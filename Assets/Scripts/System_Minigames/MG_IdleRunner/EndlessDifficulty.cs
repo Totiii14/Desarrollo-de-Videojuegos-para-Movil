@@ -15,11 +15,16 @@ public class EndlessDifficulty : MonoBehaviour
 
     bool isRunning;
 
-    public void BeginTracking()
+    public void ResetTracking()
     {
         ElapsedSeconds = 0f;
         DistanceTraveled = 0f;
         CurrentSpeed = initialSpeed;
+        isRunning = false;
+    }
+
+    public void ResumeTracking()
+    {
         isRunning = true;
     }
 

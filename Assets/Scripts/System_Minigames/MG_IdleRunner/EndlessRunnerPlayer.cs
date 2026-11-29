@@ -37,6 +37,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
     private bool fastFallRequested;
     private bool isRunning;
     private bool wasGroundedLastFrame;
+    private int startedFrame;
 
     private void Awake()
     {
@@ -93,6 +94,15 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
             puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Run, forceRestart: true);
     }
 
+    public void Idle()
+    {
+        isRunning = false;
+        playerRigidbody.simulated = true;
+
+        if (puppetView != null)
+            puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Idle, forceRestart: true);
+    }
+
     public void SetRunning(bool running)
     {
         isRunning = running;
@@ -108,6 +118,9 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
         else
         {
             playerRigidbody.simulated = true;
+            startedFrame = Time.frameCount;
+            jumpRequested = false;
+            fastFallRequested = false;
 
             if (puppetView != null)
                 puppetView.PlayLocomotion(SideViewCreaturePuppet.LocomotionState.Run);
@@ -117,7 +130,7 @@ public class EndlessRunnerPlayer : MonoBehaviour, ICollectibleCollector
 
     private void Update()
     {
-        if (!isRunning) return;
+        if (!isRunning || Time.frameCount == startedFrame) return;
 
         if (inputSource.WasJumpPressedThisFrame()) jumpRequested = true;
         if (inputSource.WasFastFallRequestedThisFrame()) fastFallRequested = true;

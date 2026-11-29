@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class EndlessRunnerController : MonoBehaviour, IMinigameController
 {
@@ -12,6 +16,9 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
     [SerializeField] private MinigameHUDView hudView;
     [SerializeField] private MinigameEndgameModalView endgameModal;
 
+    [Header("Inicio")]
+    [SerializeField] private GameObject tapToStartPrompt;
+
     [Header("Puntaje")]
     [SerializeField] private int pointsPerMeter = 1;
     [SerializeField] private int pointsPerCoin = 25;
@@ -22,6 +29,9 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
     private string minigameID = "idle_runner";
     private int coinsCollected;
     private bool isRunning;
+    private bool isWaitingToStart;
+    private int waitingSinceFrame;
+    private readonly List<RaycastResult> raycastResults = new List<RaycastResult>();
 
     private void Awake()
     {
@@ -88,30 +98,71 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
 
     public void StartMinigame()
     {
-        isRunning = true;
         coinsCollected = 0;
 
-        if (difficulty != null) difficulty.BeginTracking();
-        if (generator != null) generator.BeginGenerating();
-        if (player != null) player.SetRunning(true);
+        if (difficulty != null) difficulty.ResetTracking();
+        WaitForTap();
     }
 
     public void EndMinigame()
     {
-        isRunning = false;
-        if (difficulty != null) difficulty.StopTracking();
-        if (generator != null) generator.StopGenerating();
-        if (player != null) player.SetRunning(false);
+        StopRun();
     }
 
     public void PauseForGameOver()
     {
         if (!isRunning) return;
-        isRunning = false;
+        ShowGameOver();
+    }
 
+    public void ResumeFromRevive()
+    {
+        if (player != null) player.ResetForNewRun();
+        WaitForTap();
+    }
+
+    public void AbandonMinigame()
+    {
+        if (!isRunning && !isWaitingToStart) return;
+        ShowGameOver();
+    }
+
+    private void WaitForTap()
+    {
+        isRunning = false;
+        isWaitingToStart = true;
+        waitingSinceFrame = Time.frameCount;
+
+        if (generator != null) generator.PrepareLevel();
+        if (player != null) player.Idle();
+        if (tapToStartPrompt != null) tapToStartPrompt.SetActive(true);
+    }
+
+    private void BeginRun()
+    {
+        isWaitingToStart = false;
+        isRunning = true;
+
+        if (tapToStartPrompt != null) tapToStartPrompt.SetActive(false);
+        if (difficulty != null) difficulty.ResumeTracking();
+        if (generator != null) generator.StartMoving();
+        if (player != null) player.SetRunning(true);
+    }
+
+    private void StopRun()
+    {
+        isRunning = false;
+        isWaitingToStart = false;
+
+        if (tapToStartPrompt != null) tapToStartPrompt.SetActive(false);
         if (difficulty != null) difficulty.StopTracking();
         if (generator != null) generator.StopGenerating();
         if (player != null) player.SetRunning(false);
+    }
+
+    private void ShowGameOver()
+    {
+        StopRun();
 
         int finalScore = CalculateScore();
         if (endgameModal != null)
@@ -120,22 +171,29 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
             ConfirmGameOverAndExit(coinsCollected);
     }
 
-    public void ResumeFromRevive()
+    private bool WasStartPressed()
     {
-        isRunning = true;
-        if (difficulty != null) difficulty.BeginTracking();
-        if (generator != null) generator.BeginGenerating();
-        if (player != null)
-        {
-            player.ResetForNewRun();
-            player.SetRunning(true);
-        }
+        if (Time.frameCount <= waitingSinceFrame) return false;
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) return true;
+        if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return false;
+
+        return !IsOverButton(Pointer.current.position.ReadValue());
     }
 
-    public void AbandonMinigame()
+    private bool IsOverButton(Vector2 screenPosition)
     {
-        if (!isRunning) return;
-        PauseForGameOver();
+        if (EventSystem.current == null) return false;
+
+        PointerEventData pointer = new PointerEventData(EventSystem.current) { position = screenPosition };
+        raycastResults.Clear();
+        EventSystem.current.RaycastAll(pointer, raycastResults);
+
+        for (int i = 0; i < raycastResults.Count; i++)
+        {
+            if (raycastResults[i].gameObject.GetComponentInParent<Selectable>() != null) return true;
+        }
+
+        return false;
     }
 
     private void ConfirmGameOverAndExit(int finalCoins)
@@ -152,6 +210,12 @@ public class EndlessRunnerController : MonoBehaviour, IMinigameController
 
     private void Update()
     {
+        if (isWaitingToStart)
+        {
+            if (WasStartPressed()) BeginRun();
+            return;
+        }
+
         if (!isRunning || hudView == null || difficulty == null) return;
         hudView.UpdateScore(CalculateScore(), animate: false);
         hudView.UpdateTimer(difficulty.ElapsedSeconds);

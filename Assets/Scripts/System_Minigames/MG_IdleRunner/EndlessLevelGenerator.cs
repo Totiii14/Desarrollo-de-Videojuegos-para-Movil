@@ -17,6 +17,7 @@ public class EndlessLevelGenerator : MonoBehaviour
     [SerializeField] private float distanceAheadToGenerate = 20f;
     [SerializeField] private float distanceBehindToRecycle = 5f;
     [SerializeField] private float groundY = 0f;
+    [SerializeField] private int safeStartSegments = 1;
 
     readonly Dictionary<EndlessLevelSegment, IObjectPool<EndlessLevelSegment>> poolsByPrefab = new Dictionary<EndlessLevelSegment, IObjectPool<EndlessLevelSegment>>();
     readonly Dictionary<EndlessLevelSegment, EndlessLevelSegment> prefabByInstance = new Dictionary<EndlessLevelSegment, EndlessLevelSegment>();
@@ -69,18 +70,24 @@ public class EndlessLevelGenerator : MonoBehaviour
         if (segment != null) Destroy(segment.gameObject);
     }
 
-    public void BeginGenerating()
+    public void PrepareLevel()
     {
+        isActive = false;
         ClearAllActive();
 
         float startX = playerReference != null ? playerReference.position.x : 0f;
         frontierX = startX;
 
+        int spawned = 0;
         while (frontierX - startX < distanceAheadToGenerate)
         {
-            SpawnNextSegment();
+            SpawnNextSegment(withObstacles: spawned >= safeStartSegments);
+            spawned++;
         }
+    }
 
+    public void StartMoving()
+    {
         isActive = true;
     }
 
@@ -125,7 +132,7 @@ public class EndlessLevelGenerator : MonoBehaviour
         }
     }
 
-    void SpawnNextSegment()
+    void SpawnNextSegment(bool withObstacles = true)
     {
         EndlessLevelSegment prefab = PickRandomPrefab();
         if (prefab == null || !poolsByPrefab.TryGetValue(prefab, out IObjectPool<EndlessLevelSegment> pool)) return;
@@ -134,7 +141,7 @@ public class EndlessLevelGenerator : MonoBehaviour
         if (segment == null) return;
 
         segment.PlaceAt(new Vector3(frontierX, groundY, 0f));
-        segment.ResetContent();
+        segment.ResetContent(withObstacles);
 
         activeList.Add(segment);
         frontierX += segment.SegmentLength;
