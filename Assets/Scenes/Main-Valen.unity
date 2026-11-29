@@ -14651,6 +14651,7 @@ MonoBehaviour:
   searchButton: {fileID: 460872452}
   resultText: {fileID: 1658806115}
   SearchReward: 3000
+  ExplorationDurationSeconds: 5
 --- !u!114 &2119062310
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d0a14cdf78d6c744b2430038132cf79, type: 3}
   m_Name: Fruit
   m_EditorClassIdentifier: Assembly-CSharp::FoodType
-  foodName: Fruta
+  foodName: Fruit
   price: 25
   nutritionValue: 20
   requiredPlayerLevel: 1
