@@ -44,8 +44,13 @@ public class Creature : MonoBehaviour
     const float MinDecayMultiplier = 0.2f;
     const float NeglectAffinityThreshold = 30f;
     const float MaxNeglectDecayMultiplier = 1.5f;
+    // Promedio de hambre/energía/afinidad por debajo del cual usa el idle "hurt"
+    const float HurtStatsThreshold = 40f;
 
     bool isSleeping;
+
+    public float AverageStats => (hunger + energy + affinity) / 3f;
+    public bool IsHurt => AverageStats < HurtStatsThreshold;
 
     void OnEnable()
     {
@@ -152,6 +157,7 @@ public class Creature : MonoBehaviour
             {
                 currentPuppet.InjectAnimationSet(species.animationSet);
             }
+            currentPuppet.SetHurt(IsHurt);
             currentPuppet.SetSleeping(isSleeping);
             currentPuppet.RefreshCosmetics();
         }
@@ -193,6 +199,9 @@ public class Creature : MonoBehaviour
 
         if (hunger <= 0f || (energy <= 0f && !isSleeping))
             affinity = Mathf.Clamp(affinity - NeglectAfinidadDecayPerSecond * Time.deltaTime, 0f, 100f);
+
+        // Cubre tanto el desgaste como cualquier cambio de stats (feed, play, minijuegos)
+        if (currentPuppet != null) currentPuppet.SetHurt(IsHurt);
     }
 
     public void Feed(FoodType food)

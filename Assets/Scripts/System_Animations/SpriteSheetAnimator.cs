@@ -20,6 +20,8 @@ public class SpriteSheetAnimator : MonoBehaviour
     private int currentFrame = -1;
     private bool isPlaying;
 
+    public SpriteAnimationData CurrentClip => isPlaying ? currentClip : null;
+
     private SpriteRenderer Renderer
     {
         get

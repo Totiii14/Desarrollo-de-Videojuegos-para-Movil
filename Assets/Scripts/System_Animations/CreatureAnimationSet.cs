@@ -5,6 +5,8 @@ public class CreatureAnimationSet : ScriptableObject
 {
     [Header("Estados de la Base")]
     public SpriteAnimationData idle;
+    [Tooltip("Idle alternativo cuando la criatura tiene los stats bajos.")]
+    public SpriteAnimationData idleHurt;
     public SpriteAnimationData eat;
     public SpriteAnimationData sleep;
     public SpriteAnimationData pet;

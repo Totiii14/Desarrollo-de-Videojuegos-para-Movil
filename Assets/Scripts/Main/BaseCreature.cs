@@ -22,6 +22,12 @@ public class BaseCreature : MonoBehaviour
     private Vector3 originalPosition;
     private Quaternion originalRotation;
     private bool isSleeping;
+    private bool isHurt;
+
+    // Idle a usar según el estado: el "hurt" si los stats están bajos y existe el clip
+    private SpriteAnimationData CurrentIdle =>
+        animationSet == null ? null
+        : (isHurt && animationSet.idleHurt != null ? animationSet.idleHurt : animationSet.idle);
 
     private void Awake()
     {
@@ -48,10 +54,10 @@ public class BaseCreature : MonoBehaviour
 
     private void InitializeDefaultAnimation()
     {
-        if (sheetAnimator != null && animationSet != null && animationSet.idle != null)
+        if (sheetAnimator != null && CurrentIdle != null)
         {
-            sheetAnimator.SetDefaultClip(animationSet.idle);
-            sheetAnimator.Play(animationSet.idle);
+            sheetAnimator.SetDefaultClip(CurrentIdle);
+            sheetAnimator.Play(CurrentIdle);
         }
     }
 
@@ -60,9 +66,27 @@ public class BaseCreature : MonoBehaviour
         animationSet = newAnimationSet;
         if (sheetAnimator != null && animationSet != null)
         {
-            sheetAnimator.SetDefaultClip(animationSet.idle);
-            sheetAnimator.Play(isSleeping ? animationSet.sleep : animationSet.idle, restartIfSame: true);
+            sheetAnimator.SetDefaultClip(isSleeping ? animationSet.sleep : CurrentIdle);
+            sheetAnimator.Play(isSleeping ? animationSet.sleep : CurrentIdle, restartIfSame: true);
         }
+    }
+
+    /// <summary>
+    /// Cambia entre el idle normal y el idle "hurt". No interrumpe eat/pet/sleep:
+    /// solo cambia el clip por defecto, y si ya estaba en idle lo reemplaza al instante.
+    /// </summary>
+    public void SetHurt(bool hurt)
+    {
+        if (isHurt == hurt) return;
+
+        SpriteAnimationData previousIdle = CurrentIdle;
+        isHurt = hurt;
+
+        if (sheetAnimator == null || animationSet == null || isSleeping) return;
+
+        sheetAnimator.SetDefaultClip(CurrentIdle);
+        if (sheetAnimator.CurrentClip == previousIdle)
+            sheetAnimator.Play(CurrentIdle);
     }
 
     private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer)
@@ -140,10 +164,10 @@ public class BaseCreature : MonoBehaviour
                 sheetAnimator.SetDefaultClip(animationSet.sleep);
                 sheetAnimator.Play(animationSet.sleep);
             }
-            else if (!isSleeping && animationSet.idle != null)
+            else if (!isSleeping && CurrentIdle != null)
             {
-                sheetAnimator.SetDefaultClip(animationSet.idle);
-                sheetAnimator.Play(animationSet.idle);
+                sheetAnimator.SetDefaultClip(CurrentIdle);
+                sheetAnimator.Play(CurrentIdle);
             }
         }
 

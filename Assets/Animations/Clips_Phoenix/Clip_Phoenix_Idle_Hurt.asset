@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b1f3f3429ce0741b62421c0483773e, type: 3}
+  m_Name: Clip_Phoenix_Idle_Hurt
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
+  frames:
+  - {fileID: 476012195, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  - {fileID: -2141977309, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  - {fileID: 789293855, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  - {fileID: 1465035566, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  - {fileID: 886052017, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  - {fileID: -1304187061, guid: 0c4e0aea0dc628140867e1882b646883, type: 3}
+  framesPerSecond: 6
+  isLooping: 1

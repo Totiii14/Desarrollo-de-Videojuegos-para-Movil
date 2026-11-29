@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: AnimSet_Phoenix
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAnimationSet
   idle: {fileID: 11400000, guid: c8ac4dbe4619c494e846b8d5dc257c33, type: 2}
+  idleHurt: {fileID: 11400000, guid: e7730867fd2216d4aa0d9edeb0315488, type: 2}
   eat: {fileID: 11400000, guid: 450d2b679dbe78048852ec5342a8043b, type: 2}
   sleep: {fileID: 11400000, guid: f81aaa078bab042488cf7c5792241887, type: 2}
   pet: {fileID: 11400000, guid: f4b59ac78fa15fe469c0ab438f00da95, type: 2}
