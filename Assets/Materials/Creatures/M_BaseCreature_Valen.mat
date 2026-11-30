@@ -137,7 +137,7 @@ Material:
     - _GreyscaleBlend: 1
     - _GreyscaleLuminosity: 0
     - _GreyscaleOutline: 0
-    - _HandDrawnAmount: 3.3
+    - _HandDrawnAmount: 0
     - _HandDrawnSpeed: 2.2
     - _HitEffectBlend: 1
     - _HitEffectGlow: 5
@@ -175,7 +175,7 @@ Material:
     - _OutlineTexXSpeed: 10
     - _OutlineTexYSpeed: 0
     - _OutlineWidth: 0.004
-    - _OverlayBlend: 0
+    - _OverlayBlend: 0.284
     - _OverlayGlow: 18
     - _OverlayTextureScrollXSpeed: 0
     - _OverlayTextureScrollYSpeed: 0
@@ -242,7 +242,7 @@ Material:
     - _HologramStripeColor: {r: 0, g: 1, b: 1, a: 1}
     - _InnerOutlineColor: {r: 1, g: 0, b: 0, a: 1}
     - _OutlineColor: {r: 1, g: 1, b: 1, a: 1}
-    - _OverlayColor: {r: 0.4433962, g: 0.4433962, b: 0.4433962, a: 1}
+    - _OverlayColor: {r: 0.44313726, g: 0.44313726, b: 0.44313726, a: 1}
     - _ShadowColor: {r: 0, g: 0, b: 0, a: 1}
     - _ShineColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

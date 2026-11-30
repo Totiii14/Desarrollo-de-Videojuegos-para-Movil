@@ -17,6 +17,12 @@ public class BaseCreature : MonoBehaviour
     [SerializeField] private SpriteRenderer bodySocket;
     [SerializeField] private SpriteRenderer backSocket;
 
+    private static readonly int OverlayBlendPropID = Shader.PropertyToID("_OverlayBlend");
+
+    private SpriteRenderer bodyRenderer;
+    private MaterialPropertyBlock propBlock;
+    private float currentDirtiness = -1f;
+
     private Vector3 originalPosition;
     private Quaternion originalRotation;
     private bool isSleeping;
@@ -31,7 +37,6 @@ public class BaseCreature : MonoBehaviour
     private SpriteAnimationData BaseLoop =>
         isSleeping && animationSet != null && animationSet.sleep != null ? animationSet.sleep : CurrentIdle;
 
-    // Busca el animador si falta, acomoda los sockets de cosméticos y arranca el idle
     private void Awake()
     {
         if (spriteTransform != null)
@@ -45,7 +50,12 @@ public class BaseCreature : MonoBehaviour
                 ? spriteTransform.GetComponent<SpriteSheetAnimator>()
                 : GetComponentInChildren<SpriteSheetAnimator>();
 
-        SpriteRenderer bodyRenderer = spriteTransform != null ? spriteTransform.GetComponent<SpriteRenderer>() : null;
+        bodyRenderer = spriteTransform != null
+            ? spriteTransform.GetComponent<SpriteRenderer>()
+            : GetComponentInChildren<SpriteRenderer>();
+
+        propBlock = new MaterialPropertyBlock();
+
         AlignSocketRenderOrder(headSocket, bodyRenderer);
         AlignSocketRenderOrder(eyesSocket, bodyRenderer);
         AlignSocketRenderOrder(bodySocket, bodyRenderer);
@@ -54,21 +64,19 @@ public class BaseCreature : MonoBehaviour
         PlayBaseLoop(restart: false);
     }
 
-    // Vuelve el sprite a su posición original al regresar al pool
     private void OnDisable()
     {
         ResetTransformState();
+        SetDirtiness(0f);
+        currentDirtiness = -1f;
     }
 
-    // Creature le pasa el set de animaciones de la especie
     public void InjectAnimationSet(CreatureAnimationSet newAnimationSet)
     {
         animationSet = newAnimationSet;
         PlayBaseLoop(restart: true);
     }
 
-    // Cambia entre el idle normal y el herido. Si en ese momento está comiendo o recibiendo
-    // una caricia, no la corta: el cambio se ve cuando termina esa animación.
     public void SetHurt(bool hurt)
     {
         if (isHurt == hurt) return;
@@ -83,26 +91,36 @@ public class BaseCreature : MonoBehaviour
             sheetAnimator.Play(CurrentIdle);
     }
 
-    // Pasa a dormir o despierta
+    // Modula _OverlayBlend en GPU por instancia (0 = limpio, 1 = sucio) sin duplicar el material
+    public void SetDirtiness(float normalizedDirt)
+    {
+        if (bodyRenderer == null) return;
+
+        normalizedDirt = Mathf.Clamp01(normalizedDirt);
+        if (Mathf.Approximately(currentDirtiness, normalizedDirt)) return;
+
+        currentDirtiness = normalizedDirt;
+        bodyRenderer.GetPropertyBlock(propBlock);
+        propBlock.SetFloat(OverlayBlendPropID, currentDirtiness);
+        bodyRenderer.SetPropertyBlock(propBlock);
+    }
+
     public void SetSleeping(bool sleeping)
     {
         isSleeping = sleeping;
         PlayBaseLoop(restart: false);
     }
 
-    // Animación de comer
     public void PlayEat()
     {
         TryPlayOnce(animationSet != null ? animationSet.eat : null);
     }
 
-    // Animación de contenta (caricias, jugar, subir de nivel)
     public void PlayHappy()
     {
         TryPlayOnce(animationSet != null ? animationSet.pet : null);
     }
 
-    // Rechazo de comida: usa su animación si existe, si no hace un sacudón
     public void PlaySad()
     {
         if (isSleeping) return;
@@ -113,7 +131,6 @@ public class BaseCreature : MonoBehaviour
         spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
     }
 
-    // Lee del inventario qué tiene equipado la especie activa y lo dibuja en cada socket
     public void RefreshCosmetics()
     {
         CosmeticInventoryManager inventory = CosmeticInventoryManager.Instance;
@@ -125,7 +142,6 @@ public class BaseCreature : MonoBehaviour
         SetCosmeticSprite(backSocket, inventory.GetEquipped(CosmeticSlot.Back));
     }
 
-    // Pone como animación de fondo dormir o el idle, y la reproduce
     private void PlayBaseLoop(bool restart)
     {
         SpriteAnimationData clip = BaseLoop;
@@ -135,8 +151,6 @@ public class BaseCreature : MonoBehaviour
         sheetAnimator.Play(clip, restartIfSame: restart);
     }
 
-    // Reproduce una animación de una sola vez; al terminar el animador vuelve solo al loop de fondo.
-    // Devuelve false si no se pudo (está dormida o falta el clip).
     private bool TryPlayOnce(SpriteAnimationData clip)
     {
         if (isSleeping || sheetAnimator == null || clip == null) return false;
@@ -145,8 +159,7 @@ public class BaseCreature : MonoBehaviour
         return true;
     }
 
-    // Deja un socket de cosmético justo delante (o detrás, con offset negativo) del cuerpo
-    private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer, int orderOffset = 1)
+    private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer targetBodyRenderer, int orderOffset = 1)
     {
         if (socket == null) return;
 
@@ -157,14 +170,13 @@ public class BaseCreature : MonoBehaviour
             socket.transform.localPosition = pos;
         }
 
-        if (bodyRenderer != null)
+        if (targetBodyRenderer != null)
         {
-            socket.sortingLayerID = bodyRenderer.sortingLayerID;
-            socket.sortingOrder = bodyRenderer.sortingOrder + orderOffset;
+            socket.sortingLayerID = targetBodyRenderer.sortingLayerID;
+            socket.sortingOrder = targetBodyRenderer.sortingOrder + orderOffset;
         }
     }
 
-    // Corta cualquier tween y devuelve el sprite a su posición y rotación originales
     private void ResetTransformState()
     {
         if (spriteTransform == null) return;
@@ -174,7 +186,6 @@ public class BaseCreature : MonoBehaviour
         spriteTransform.localRotation = originalRotation;
     }
 
-    // Muestra el sprite de frente del cosmético, o esconde el socket si no hay nada equipado
     private static void SetCosmeticSprite(SpriteRenderer socket, CosmeticItem item)
     {
         if (socket == null) return;

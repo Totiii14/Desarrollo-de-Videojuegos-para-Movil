@@ -1,12 +1,8 @@
 using System;
 using UnityEngine;
 
-// El "cerebro" de la mascota activa: guarda sus stats, los va gastando con el tiempo
-// y resuelve las acciones del jugador (comer, acariciar, jugar, dormir).
-// Hay una sola en la escena: al cambiar de mascota se recarga con los datos de la nueva especie.
 public class Creature : MonoBehaviour
 {
-    // Avisa a la UI y al ambiente cada vez que cambia algo de la mascota
     public event Action OnCreatureStateChanged;
 
     [Header("Anclaje Visual (hijo de la cámara)")]
@@ -44,6 +40,7 @@ public class Creature : MonoBehaviour
     const float NeglectAffinityThreshold = 30f;
     const float MaxNeglectDecayMultiplier = 1.5f;
     const float HurtStatsThreshold = 40f;
+    const float DirtyAffinityThreshold = 50f;
 
     CreatureSpecies species;
     BaseCreature currentPuppet;
@@ -55,10 +52,9 @@ public class Creature : MonoBehaviour
     public float Xp => xp;
     public float XpToNextLevel => level * XpPerLevelBase;
 
-    // Está "herida" si el promedio de hambre, energía y afinidad queda por debajo del umbral
     bool IsHurt => (hunger + energy + affinity) / 3f < HurtStatsThreshold;
+    float DirtinessFactor => Mathf.InverseLerp(DirtyAffinityThreshold, 0f, affinity);
 
-    // Conecta la "boca" de la mascota con el inventario y con el arrastre de comida de la UI
     void Awake()
     {
         if (feedingReceiver == null) return;
@@ -69,7 +65,6 @@ public class Creature : MonoBehaviour
         if (mediator != null) mediator.SetReceiver(feedingReceiver);
     }
 
-    // Se suscribe a los cambios de cosméticos para redibujarlos en el títere
     void OnEnable()
     {
         if (CosmeticInventoryManager.Instance != null)
@@ -87,7 +82,6 @@ public class Creature : MonoBehaviour
         if (currentPuppet != null) currentPuppet.RefreshCosmetics();
     }
 
-    // Carga una especie con sus stats guardados y le crea el títere
     public void SetSpecies(CreatureSpecies newSpecies, CreatureSaveState state)
     {
         species = newSpecies;
@@ -98,7 +92,6 @@ public class Creature : MonoBehaviour
         xp = state.xp;
         isSleeping = false;
 
-        // Los cosméticos son por criatura: el inventario necesita saber cuál está activa
         if (CosmeticInventoryManager.Instance != null)
             CosmeticInventoryManager.Instance.SetActiveSpecies(species != null ? species.speciesName : null);
 
@@ -106,7 +99,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Saca el títere anterior y crea el de la especie actual, ya configurado
     void SpawnPuppet()
     {
         if (currentPuppet != null)
@@ -137,11 +129,11 @@ public class Creature : MonoBehaviour
 
         if (species.animationSet != null) currentPuppet.InjectAnimationSet(species.animationSet);
         currentPuppet.SetHurt(IsHurt);
+        currentPuppet.SetDirtiness(DirtinessFactor);
         currentPuppet.SetSleeping(isSleeping);
         currentPuppet.RefreshCosmetics();
     }
 
-    // Saca una "foto" de los stats actuales para guardarlos en la colección
     public CreatureSaveState CaptureState() => new CreatureSaveState
     {
         hunger = hunger,
@@ -151,8 +143,6 @@ public class Creature : MonoBehaviour
         xp = xp
     };
 
-    // Desgaste con el tiempo: baja el hambre y la energía (o la recupera durmiendo),
-    // y si está descuidada pierde afinidad. Subir de nivel hace que se gaste más lento.
     void Update()
     {
         if (species == null) return;
@@ -172,10 +162,13 @@ public class Creature : MonoBehaviour
         if (hunger <= 0f || (energy <= 0f && !isSleeping))
             affinity = Clamp100(affinity - NeglectAffinityDecayPerSecond * Time.deltaTime);
 
-        if (currentPuppet != null) currentPuppet.SetHurt(IsHurt);
+        if (currentPuppet != null)
+        {
+            currentPuppet.SetHurt(IsHurt);
+            currentPuppet.SetDirtiness(DirtinessFactor);
+        }
     }
 
-    // Da de comer: si es su favorita llena más y suma más afinidad; si la rechaza, no come y se pone triste
     public void Feed(FoodType food)
     {
         if (species == null) return;
@@ -218,7 +211,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Una caricia: suma un poquito de afinidad (no funciona si está dormida)
     public void Pet()
     {
         if (isSleeping) return;
@@ -231,7 +223,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Lo que gana o pierde la mascota al terminar un minijuego
     public void RewardFromMinigame(float energyCost, float affinityGain, float xpGain)
     {
         energy = Clamp100(energy - energyCost);
@@ -240,7 +231,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Jugar con ella: gasta energía a cambio de afinidad y experiencia
     public void Play()
     {
         if (isSleeping || energy < PlayEnergyCost) return;
@@ -254,7 +244,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Alterna entre dormida y despierta
     public void Sleep()
     {
         isSleeping = !isSleeping;
@@ -265,7 +254,6 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
-    // Suma experiencia y sube de nivel las veces que haga falta (quien la llama avisa el cambio)
     void AddXp(float amount)
     {
         xp += amount;
