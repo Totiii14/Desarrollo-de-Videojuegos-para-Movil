@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
 
+// Cuánto le gusta una comida a una especie
 public enum FoodPreferenceLevel { Favorite, Neutral, Rejected }
 
+// Una comida con la preferencia que tiene la especie por ella
 [Serializable]
 public struct FoodPreference
 {
@@ -10,6 +12,7 @@ public struct FoodPreference
     public FoodPreferenceLevel preference;
 }
 
+// El títere que usa la especie en los minijuegos, según la perspectiva que pidan (por ejemplo, de costado)
 [Serializable]
 public struct SpeciesPuppetEntry
 {
@@ -17,25 +20,23 @@ public struct SpeciesPuppetEntry
     public GameObject puppetPrefab;
 }
 
+// Todos los datos de una especie de mascota: su títere, sus animaciones,
+// qué tan rápido se le gastan los stats y qué comidas le gustan.
 [CreateAssetMenu(fileName = "NewCreatureSpecies", menuName = "Criaturas/Especie")]
 public class CreatureSpecies : ScriptableObject
 {
     public string speciesName = "Placeholder";
 
-    [Header("Progresión")]
-    [Tooltip("Nivel general del jugador necesario para encontrarla en la exploración.")]
-    [Min(1)] public int requiredPlayerLevel = 1;
-
-    [Header("Puppet para la Base (Visual 2D/3D)")]
+    [Header("Títere para la Base")]
     public GameObject basePuppetPrefab;
 
     [Header("Set de Animaciones")]
     public CreatureAnimationSet animationSet;
 
-    [Header("Puppets para Minijuegos")]
+    [Header("Títeres para Minijuegos")]
     [SerializeField] private SpeciesPuppetEntry[] minigamePuppets;
 
-    [Header("Decaimiento por segundo")]
+    [Header("Desgaste por segundo")]
     public float hungerDecayPerSecond = 0.5f;
     public float energyDecayPerSecond = 0.3f;
 
@@ -46,9 +47,10 @@ public class CreatureSpecies : ScriptableObject
     [Header("Preferencias de comida")]
     public FoodPreference[] foodPreferences;
 
+    // Qué le parece esta comida; si no está en la lista, le da igual (neutral)
     public FoodPreferenceLevel GetPreference(FoodType food)
     {
-        foreach (var pref in foodPreferences)
+        foreach (FoodPreference pref in foodPreferences)
         {
             if (pref.food == food)
                 return pref.preference;
@@ -56,16 +58,16 @@ public class CreatureSpecies : ScriptableObject
         return FoodPreferenceLevel.Neutral;
     }
 
+    // El títere para la perspectiva que pide un minijuego; si no hay uno exacto, devuelve el primero
     public GameObject GetPuppetPrefab(PuppetViewProfile profile)
     {
         if (minigamePuppets == null || minigamePuppets.Length == 0) return null;
 
-        for (int i = 0; i < minigamePuppets.Length; i++)
+        foreach (SpeciesPuppetEntry entry in minigamePuppets)
         {
-            if (minigamePuppets[i].profile == profile)
-                return minigamePuppets[i].puppetPrefab;
+            if (entry.profile == profile)
+                return entry.puppetPrefab;
         }
-
         return minigamePuppets[0].puppetPrefab;
     }
 }

@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// Los botones para cambiar de mascota. Antes de cambiar guarda los stats de la actual
+// en la colección y después carga la nueva, salteando las que siguen bloqueadas.
 public class CreatureSelectorController : MonoBehaviour
 {
     [Header("Referencias")]
@@ -17,6 +19,7 @@ public class CreatureSelectorController : MonoBehaviour
 
     public int ActiveIndex => activeIndex;
 
+    // Conecta los botones y, si el guardado no eligió ninguna, arranca con la primera desbloqueada
     void Start()
     {
         previousButton.onClick.AddListener(() => Move(-1));
@@ -26,6 +29,31 @@ public class CreatureSelectorController : MonoBehaviour
             SelectFirstUnlocked();
     }
 
+    // Al volver a la habitación actualiza las flechas, por si ganaste una mascota mientras estabas en otra
+    void OnEnable()
+    {
+        collection.OnCreatureUnlocked += HandleCreatureUnlocked;
+        RefreshArrows();
+    }
+
+    // Guarda los stats de la mascota actual si este objeto se desactiva
+    void OnDisable()
+    {
+        collection.OnCreatureUnlocked -= HandleCreatureUnlocked;
+        SaveActiveState();
+    }
+
+    void HandleCreatureUnlocked(int index) => RefreshArrows();
+
+    // Las flechas solo aparecen si hay más de una mascota para elegir
+    void RefreshArrows()
+    {
+        bool canSwitch = collection.UnlockedCount > 1;
+        previousButton.gameObject.SetActive(canSwitch);
+        nextButton.gameObject.SetActive(canSwitch);
+    }
+
+    // Elige una mascota por posición (lo usa el guardado al cargar); si no se puede, va a la primera desbloqueada
     public void SelectIndex(int index)
     {
         if (index >= 0 && index < collection.Count && collection.IsUnlocked(index))
@@ -34,9 +62,11 @@ public class CreatureSelectorController : MonoBehaviour
             SelectFirstUnlocked();
     }
 
-    void OnDisable()
+    // Copia los stats de la mascota activa a la colección
+    public void SaveActiveState()
     {
-        SaveActiveState();
+        if (activeIndex >= 0)
+            collection.SetState(activeIndex, creature.CaptureState());
     }
 
     void SelectFirstUnlocked()
@@ -51,6 +81,7 @@ public class CreatureSelectorController : MonoBehaviour
         }
     }
 
+    // Avanza o retrocede (con vuelta al principio) hasta la próxima mascota desbloqueada
     void Move(int direction)
     {
         if (activeIndex < 0) return;
@@ -68,17 +99,13 @@ public class CreatureSelectorController : MonoBehaviour
         }
     }
 
+    // Guarda la actual, carga la nueva en Creature y muestra su nombre
     void Select(int index)
     {
         SaveActiveState();
         activeIndex = index;
         creature.SetSpecies(collection.GetSpecies(index), collection.GetState(index));
         nameLabel.text = collection.GetName(index);
-    }
-
-    public void SaveActiveState()
-    {
-        if (activeIndex >= 0)
-            collection.SetState(activeIndex, creature.CaptureState());
+        RefreshArrows();
     }
 }

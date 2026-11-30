@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -10,9 +9,10 @@ using UnityEngine.InputSystem.EnhancedTouch;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
-// Navegación entre habitaciones con swipe horizontal.
-// Mueve la cámara de un punto a otro y reacomoda las habitaciones para que el carrusel sea infinito.
-// Avisa los cambios con OnRoomChanged (lo escucha RoomUIManager).
+// Navegación entre habitaciones deslizando el dedo de costado.
+// La cámara sigue al dedo y al soltar se acomoda en la habitación que corresponda.
+// El carrusel es infinito: las habitaciones se van reacomodando para que de la última
+// se pase a la primera con un solo deslizamiento. Avisa cada cambio con OnRoomChanged.
 public class RoomCarouselController : MonoBehaviour
 {
     [Header("Referencias")]
@@ -22,19 +22,12 @@ public class RoomCarouselController : MonoBehaviour
     [Tooltip("Transform vacío por habitación, en orden")]
     [SerializeField] private Transform[] roomCameraPoints;
 
-    [Header("Carrusel infinito")]
-    [Tooltip("Opcional. Objeto padre con TODO el contenido de cada habitación, en el mismo orden que roomCameraPoints. " +
-             "Si está vacío y 'Auto Detect Room Content' está activo, el contenido se detecta solo por posición.")]
-    [SerializeField] private Transform[] roomRoots;
-    [Tooltip("Detecta automáticamente qué objetos (renderers, luces, colliders) pertenecen a cada habitación según su posición.")]
-    [SerializeField] private bool autoDetectRoomContent = true;
-    [Tooltip("Objetos que NUNCA se deben mover con las habitaciones (además de la cámara, la mascota y la UI).")]
-    [SerializeField] private Transform[] excludeFromRooms;
-    [SerializeField] private bool logDetectedRooms = true;
-
     [Header("Umbrales")]
+    [Tooltip("Qué fracción de la pantalla hay que arrastrar para cambiar de habitación")]
     [SerializeField] private float swipeFractionToChangeRoom = 0.25f;
+    [Tooltip("Velocidad mínima (px/seg) para que un deslizamiento rápido cuente como cambio")]
     [SerializeField] private float flickSpeedThreshold = 1200f;
+    [Tooltip("Distancia mínima (px) para que un deslizamiento rápido cuente")]
     [SerializeField] private float flickMinDistance = 30f;
     [SerializeField] private float snapDuration = 0.4f;
 
@@ -46,49 +39,24 @@ public class RoomCarouselController : MonoBehaviour
 
     private Vector2 startPointerPosition;
     private float dragStartTime;
-    private bool isDragging;
     private DragSource activeDragSource = DragSource.None;
+    private bool IsDragging => activeDragSource != DragSource.None;
 
     private int currentRoom;
     private Coroutine snapCoroutine;
 
-    public int CurrentRoom => currentRoom;
-    public int RoomCount => roomCameraPoints.Length;
+    // Carrusel infinito: distancia entre habitaciones y qué objetos pertenecen a cada una
+    private Vector3 roomSpacing;
+    private List<Transform>[] roomContent;
 
-    // Se dispara cada vez que se llega a una habitación nueva (índice)
+    public int CurrentRoom => currentRoom;
+    private int RoomCount => roomCameraPoints.Length;
+
+    // Se dispara cada vez que se llega a una habitación nueva (manda el índice)
     public event Action<int> OnRoomChanged;
 
-    private void Awake()
-    {
-        if (cameraToMove == null)
-            cameraToMove = Camera.main != null ? Camera.main.transform : transform;
-    }
-
-    private void Start()
-    {
-        // Esto va en Start y no en Awake asi la mascota ya se colgó de la cámara y no se detecta como parte de una habitación
-        BuildRoomContent();
-        GoToRoom(currentRoom, immediate: true);
-    }
-
-    private void OnEnable()
-    {
-        EnhancedTouchSupport.Enable();
-    }
-
-    private void OnDisable()
-    {
-        EnhancedTouchSupport.Disable();
-    }
-
-    private void Update()
-    {
-        HandleTouch();
-        HandleMouse();
-    }
-
-    // Bloquea la navegación
-    // Si se bloquea en medio de un swipe, la cámara vuelve a su habitación.
+    // Bloquea la navegación (por ejemplo, mientras la mascota duerme).
+    // Si se bloquea en medio de un deslizamiento, la cámara vuelve a su habitación.
     public bool IsLocked
     {
         get => isLocked;
@@ -96,171 +64,127 @@ public class RoomCarouselController : MonoBehaviour
         {
             if (isLocked == value) return;
             isLocked = value;
-
-            if (isLocked && isDragging)
-            {
-                OnDragCanceled(activeDragSource);
-            }
+            if (isLocked) CancelDrag();
         }
     }
+
+    private void Awake()
+    {
+        if (cameraToMove == null)
+            cameraToMove = Camera.main != null ? Camera.main.transform : transform;
+    }
+
+    // Va en Start y no en Awake para que la mascota ya esté colgada de la cámara
+    // y no se detecte como parte de una habitación
+    private void Start()
+    {
+        BuildRoomContent();
+        GoToRoom(currentRoom, immediate: true);
+    }
+
+    private void OnEnable() => EnhancedTouchSupport.Enable();
+    private void OnDisable() => EnhancedTouchSupport.Disable();
 
     // ---------- Input ----------
 
-    // Traduce las fases del primer dedo a los métodos OnDrag
-    private void HandleTouch()
+    // Pasa el primer dedo (o el mouse, para el editor) a la misma lógica de arrastre
+    private void Update()
     {
-        if (Touch.activeTouches.Count == 0)
+        if (Touch.activeTouches.Count > 0)
         {
-            if (activeDragSource == DragSource.Touch)
+            Touch touch = Touch.activeTouches[0];
+            switch (touch.phase)
             {
-                OnDragCanceled(DragSource.Touch);
+                case TouchPhase.Began: BeginDrag(DragSource.Touch, touch.screenPosition); break;
+                case TouchPhase.Moved: MoveDrag(DragSource.Touch, touch.screenPosition); break;
+                case TouchPhase.Ended: EndDrag(DragSource.Touch, touch.screenPosition); break;
+                case TouchPhase.Canceled: CancelDrag(); break;
             }
-            return;
         }
-
-        Touch touch = Touch.activeTouches[0];
-
-        switch (touch.phase)
+        else if (activeDragSource == DragSource.Touch)
         {
-            case TouchPhase.Began:
-                OnDragBegan(DragSource.Touch, touch.screenPosition);
-                break;
-
-            case TouchPhase.Moved:
-                OnDragMoved(DragSource.Touch, touch.screenPosition);
-                break;
-
-            case TouchPhase.Ended:
-                OnDragEnded(DragSource.Touch, touch.screenPosition);
-                break;
-
-            case TouchPhase.Canceled:
-                OnDragCanceled(DragSource.Touch);
-                break;
+            CancelDrag();
         }
-    }
 
-    // Lo mismo para el mouse, así se puede probar en el Editor
-    private void HandleMouse()
-    {
         Mouse mouse = Mouse.current;
         if (mouse == null) return;
 
-        if (mouse.leftButton.wasPressedThisFrame)
-            OnDragBegan(DragSource.Mouse, mouse.position.ReadValue());
-        else if (mouse.leftButton.wasReleasedThisFrame)
-            OnDragEnded(DragSource.Mouse, mouse.position.ReadValue());
-        else if (mouse.leftButton.isPressed)
-            OnDragMoved(DragSource.Mouse, mouse.position.ReadValue());
+        Vector2 mousePos = mouse.position.ReadValue();
+        if (mouse.leftButton.wasPressedThisFrame) BeginDrag(DragSource.Mouse, mousePos);
+        else if (mouse.leftButton.wasReleasedThisFrame) EndDrag(DragSource.Mouse, mousePos);
+        else if (mouse.leftButton.isPressed) MoveDrag(DragSource.Mouse, mousePos);
     }
 
-    // ---------- Swipe ----------
+    // ---------- Arrastre ----------
 
-    // Empieza el swipe si pasa estos filtros: sin tocar UI o mascota, tener un panel abierto, o isLocked
-    private void OnDragBegan(DragSource source, Vector2 screenPosition)
+    // Empieza a arrastrar, salvo que esté bloqueado, haya un panel abierto,
+    // o el dedo esté sobre la UI o sobre la mascota
+    private void BeginDrag(DragSource source, Vector2 screenPosition)
     {
-        if (isLocked) return;
-        if (activeDragSource != DragSource.None) return;
-
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
-            return;
-        }
-
+        if (isLocked || IsDragging || UIManager.IsUIBlocking) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         if (CreatureTouchHandler.IsPointerOverCreature(screenPosition)) return;
 
-        if (UIManager.IsUIBlocking) return;
-
-        if (snapCoroutine != null)
-        {
-            StopCoroutine(snapCoroutine);
-            snapCoroutine = null;
-        }
-
+        StopSnap();
         activeDragSource = source;
         startPointerPosition = screenPosition;
         dragStartTime = Time.time;
-        isDragging = true;
     }
 
-    // La cámara sigue al dedo en vivo entre la habitación actual y la vecina
-    private void OnDragMoved(DragSource source, Vector2 screenPosition)
+    // La cámara sigue al dedo entre la habitación actual y la vecina
+    private void MoveDrag(DragSource source, Vector2 screenPosition)
     {
-        if (!isDragging || source != activeDragSource) return;
+        if (source != activeDragSource) return;
 
-        float deltaX = screenPosition.x - startPointerPosition.x;
-        float fraction = Mathf.Clamp(-deltaX / Screen.width, -1f, 1f);
-
+        float fraction = Mathf.Clamp(-(screenPosition.x - startPointerPosition.x) / Screen.width, -1f, 1f);
         if (fraction == 0f)
         {
             SetCameraTo(roomCameraPoints[currentRoom]);
             return;
         }
 
-        int neighbor = WrapIndex(currentRoom + (int)Mathf.Sign(fraction));
-
         Transform from = roomCameraPoints[currentRoom];
-        Transform to = roomCameraPoints[neighbor];
+        Transform to = roomCameraPoints[WrapIndex(currentRoom + (int)Mathf.Sign(fraction))];
         float t = Mathf.Abs(fraction);
-
         cameraToMove.SetPositionAndRotation(Vector3.Lerp(from.position, to.position, t), Quaternion.Slerp(from.rotation, to.rotation, t));
     }
 
-    // Al soltar decide si cambia de habitación: por distancia (25% de pantalla) o por velocidad (flick)
-    private void OnDragEnded(DragSource source, Vector2 screenPosition)
+    // Al soltar decide si cambia de habitación: por distancia arrastrada o por velocidad
+    private void EndDrag(DragSource source, Vector2 screenPosition)
     {
-        if (!isDragging || source != activeDragSource) return;
-
-        isDragging = false;
+        if (source != activeDragSource) return;
         activeDragSource = DragSource.None;
 
         float deltaX = screenPosition.x - startPointerPosition.x;
         float fraction = -deltaX / Screen.width;
-
-        float duration = Mathf.Max(Time.time - dragStartTime, 0.0001f);
-        float speed = Mathf.Abs(deltaX) / duration;
+        float speed = Mathf.Abs(deltaX) / Mathf.Max(Time.time - dragStartTime, 0.0001f);
 
         bool crossedDistance = Mathf.Abs(fraction) >= swipeFractionToChangeRoom;
         bool wasFlick = Mathf.Abs(deltaX) >= flickMinDistance && speed >= flickSpeedThreshold;
 
-        int target = currentRoom;
-        if (crossedDistance || wasFlick)
-            target = currentRoom + (int)Mathf.Sign(fraction);
-
-        GoToRoom(target);
+        GoToRoom(crossedDistance || wasFlick ? currentRoom + (int)Mathf.Sign(fraction) : currentRoom);
     }
 
     // Gesto interrumpido: vuelve a la habitación donde estaba
-    private void OnDragCanceled(DragSource source)
+    private void CancelDrag()
     {
-        if (!isDragging || source != activeDragSource) return;
-
-        isDragging = false;
+        if (!IsDragging) return;
         activeDragSource = DragSource.None;
         GoToRoom(currentRoom);
     }
 
     // ---------- Navegación ----------
 
-    public void GoToRoom(int index) => GoToRoom(index, immediate: false);
-
-    // Acomoda las vecinas, mueve la cámara y avisa con OnRoomChanged
-    public void GoToRoom(int index, bool immediate)
+    // Acomoda las vecinas, lleva la cámara a la habitación y avisa con OnRoomChanged
+    private void GoToRoom(int index, bool immediate = false)
     {
         currentRoom = WrapIndex(index);
         ArrangeRoomsAround(currentRoom);
         Transform target = roomCameraPoints[currentRoom];
 
-        if (snapCoroutine != null)
-        {
-            StopCoroutine(snapCoroutine);
-            snapCoroutine = null;
-        }
-
-        if (immediate)
-            SetCameraTo(target);
-        else
-            snapCoroutine = StartCoroutine(SnapRoutine(target));
+        StopSnap();
+        if (immediate) SetCameraTo(target);
+        else snapCoroutine = StartCoroutine(SnapRoutine(target));
 
         OnRoomChanged?.Invoke(currentRoom);
     }
@@ -274,15 +198,11 @@ public class RoomCarouselController : MonoBehaviour
 
     // ---------- Carrusel infinito ----------
 
-    private Vector3 roomSpacing;
-    private bool canWrapSeamlessly;
-    private List<Transform>[] roomContent;
-
-    // Arma la lista de objetos de cada habitación (una vez, en Start).
-    // Necesita al menos 3 habitaciones y que estén a la misma distancia entre sí.
+    // Arma la lista de objetos de cada habitación (una sola vez, en Start).
+    // Necesita al menos 3 habitaciones a la misma distancia entre sí; si no, el carrusel no da la vuelta.
     private void BuildRoomContent()
     {
-        canWrapSeamlessly = false;
+        roomContent = null;
         if (RoomCount < 3) return;
 
         roomSpacing = roomCameraPoints[1].position - roomCameraPoints[0].position;
@@ -291,42 +211,12 @@ public class RoomCarouselController : MonoBehaviour
         roomContent = new List<Transform>[RoomCount];
         for (int i = 0; i < RoomCount; i++) roomContent[i] = new List<Transform>();
 
-        bool hasRoots = roomRoots != null && roomRoots.Length == RoomCount;
-        if (roomRoots != null && roomRoots.Length > 0 && !hasRoots)
-            Debug.LogWarning($"[RoomCarousel] roomRoots tiene {roomRoots.Length} elementos y roomCameraPoints {RoomCount}. Se ignora.", this);
-
-        if (hasRoots)
-        {
-            for (int i = 0; i < RoomCount; i++)
-                if (roomRoots[i] != null) roomContent[i].Add(roomRoots[i]);
-        }
-        else if (autoDetectRoomContent)
-        {
-            AutoDetectRoomContent();
-        }
-        else
-        {
-            return;
-        }
-
-        canWrapSeamlessly = true;
-
-        if (logDetectedRooms)
-        {
-            StringBuilder sb = new StringBuilder("[RoomCarousel] Contenido por habitación:\n");
-            for (int i = 0; i < RoomCount; i++)
-            {
-                sb.Append("  Habitación ").Append(i).Append(": ");
-                foreach (Transform t in roomContent[i]) sb.Append(t.name).Append(", ");
-                sb.AppendLine();
-            }
-            Debug.Log(sb.ToString(), this);
-        }
+        AutoDetectRoomContent();
     }
 
-    // Busca renderers, luces y colliders de la escena y los asigna a la habitación más cercana
-    // (según su posición a lo largo del eje de las habitaciones). Sube por la jerarquía mientras
-    // el padre contenga solo cosas de esa misma habitación, para mover objetos completos.
+    // Busca renderers, luces y colliders de la escena y los asigna a la habitación más cercana.
+    // Sube por la jerarquía mientras el padre tenga solo cosas de esa misma habitación,
+    // así se mueven objetos completos y no pedacitos sueltos.
     private void AutoDetectRoomContent()
     {
         Vector3 axis = roomSpacing.normalized;
@@ -356,6 +246,7 @@ public class RoomCarouselController : MonoBehaviour
             picked[t] = room;
         }
 
+        // Se queda solo con los de más arriba: si ya se mueve el padre, el hijo viene con él
         foreach (KeyValuePair<Transform, int> kv in picked)
         {
             bool ancestorPicked = false;
@@ -372,8 +263,8 @@ public class RoomCarouselController : MonoBehaviour
         }
     }
 
-    // Devuelve la habitación de todo lo que hay debajo de t: -1 si no hay nada espacial,
-    // -2 si mezcla habitaciones o contiene algo que no se debe mover.
+    // La habitación de todo lo que hay debajo de t: -1 si no hay nada espacial,
+    // -2 si mezcla habitaciones o contiene algo que no se debe mover
     private int HierarchyRoom(Transform t, Vector3 axis, float halfWidth, Dictionary<Transform, int> cache)
     {
         if (cache.TryGetValue(t, out int cached)) return cached;
@@ -394,7 +285,7 @@ public class RoomCarouselController : MonoBehaviour
         return result;
     }
 
-    // Centro real del objeto (bounds), más confiable que el pivot
+    // Centro real del objeto (por sus bounds), más confiable que el pivot
     private static Vector3 CenterOf(Component c)
     {
         switch (c)
@@ -419,38 +310,30 @@ public class RoomCarouselController : MonoBehaviour
         return best;
     }
 
-    // Cosas que nunca se mueven con las habitaciones: UI, cámara, mascota, comida y la lista del Inspector
+    // Cosas que nunca se mueven con las habitaciones: UI, cámara, mascota, comida y los puntos de cámara
     private bool IsExcluded(Transform t)
     {
-        if (t is RectTransform) return true;                                  // UI
-        if (cameraToMove != null && t.IsChildOf(cameraToMove)) return true;   // cámara y lo que cuelga de ella
-        if (t.IsChildOf(transform)) return true;
-        if (t.GetComponentInParent<Creature>(true) != null) return true;      // mascota
-        if (t.GetComponentInParent<DraggableFoodActor>(true) != null) return true; // comida arrastrable
+        if (t is RectTransform) return true;
+        if (t.IsChildOf(cameraToMove) || t.IsChildOf(transform)) return true;
+        if (t.GetComponentInParent<Creature>(true) != null) return true;
+        if (t.GetComponentInParent<DraggableFoodActor>(true) != null) return true;
         if (t.GetComponentInParent<Camera>(true) != null) return true;
 
         foreach (Transform point in roomCameraPoints)
-            if (point != null && point.IsChildOf(t)) return true;             // no mover CameraPositions entero
-
-        if (excludeFromRooms != null)
-            foreach (Transform ex in excludeFromRooms)
-                if (ex != null && t.IsChildOf(ex)) return true;
+            if (point != null && point.IsChildOf(t)) return true;
 
         return false;
     }
 
-    /// <summary>
-    /// Mueve las habitaciones para que, alrededor de la actual, las vecinas queden pegadas
-    /// a izquierda y derecha. Así ir de la última a la primera es un paso más y no un viaje
-    /// por encima de las del medio.
-    /// </summary>
+    // Mueve las habitaciones para que las vecinas de la actual queden pegadas a izquierda y derecha.
+    // Así ir de la última a la primera es un paso más y no un viaje por encima de las del medio.
     private void ArrangeRoomsAround(int center)
     {
-        if (!canWrapSeamlessly) return;
+        if (roomContent == null) return;
 
         Vector3 centerPos = roomCameraPoints[center].position;
-        int rightCount = RoomCount / 2;              // con 3 habitaciones: 1 a la derecha
-        int leftCount = RoomCount - 1 - rightCount;  // y 1 a la izquierda
+        int rightCount = RoomCount / 2;
+        int leftCount = RoomCount - 1 - rightCount;
 
         for (int k = 1; k <= rightCount; k++)
             PlaceRoom(WrapIndex(center + k), centerPos + roomSpacing * k);
@@ -485,7 +368,14 @@ public class RoomCarouselController : MonoBehaviour
         cameraToMove.SetPositionAndRotation(point.position, point.rotation);
     }
 
-    // Lleva la cámara al punto con una curva suave (SmoothStep) en snapDuration segundos
+    private void StopSnap()
+    {
+        if (snapCoroutine == null) return;
+        StopCoroutine(snapCoroutine);
+        snapCoroutine = null;
+    }
+
+    // Lleva la cámara al punto con una curva suave en snapDuration segundos
     private IEnumerator SnapRoutine(Transform target)
     {
         cameraToMove.GetPositionAndRotation(out Vector3 startPos, out Quaternion startRot);

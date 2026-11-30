@@ -1,15 +1,14 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Nivel general de la cuenta, independiente del nivel de cada mascota.
-/// Sube con las actividades de cuidado y al reclamar misiones diarias, y desbloquea
-/// objetos de la tienda y nuevas criaturas en la exploración.
-/// </summary>
+// El nivel del jugador (distinto del nivel de cada mascota).
+// Sube al dar de comer, jugar con la mascota y reclamar misiones diarias,
+// y desbloquea comidas y cosméticos en la tienda y nuevas mascotas en la exploración.
 public class PlayerProgressionManager : MonoBehaviour
 {
     static PlayerProgressionManager instance;
 
+    // Si alguien lo pide antes de su Awake, lo busca en la escena
     public static PlayerProgressionManager Instance
     {
         get
@@ -23,7 +22,7 @@ public class PlayerProgressionManager : MonoBehaviour
     [Tooltip("XP necesaria para pasar de nivel N a N+1 = N * este valor.")]
     [Min(1), SerializeField] private int xpPerLevelBase = 100;
 
-    // Solo acciones con coste (comida / energía) para que no se pueda farmear tocando
+    // Solo acciones que cuestan algo (comida o energía), para que no se pueda farmear tocando
     [Header("XP por actividades de cuidado")]
     [SerializeField] private int xpPerFeed = 4;
     [SerializeField] private int xpPerPlay = 4;
@@ -38,7 +37,9 @@ public class PlayerProgressionManager : MonoBehaviour
     int level = 1;
     int xp;
 
+    // Cambió la XP o el nivel
     public event Action OnProgressChanged;
+    // Subió de nivel (manda el nivel nuevo)
     public event Action<int> OnLevelUp;
 
     public int Level => level;
@@ -55,6 +56,7 @@ public class PlayerProgressionManager : MonoBehaviour
         if (instance == this) instance = null;
     }
 
+    // Escucha las acciones del jugador y los reclamos de misiones
     void OnEnable()
     {
         QuestEvents.OnReported += HandleQuestEvent;
@@ -68,20 +70,28 @@ public class PlayerProgressionManager : MonoBehaviour
         if (dailyQuests != null) dailyQuests.OnQuestClaimed -= HandleQuestClaimed;
     }
 
+    // De todas las acciones reportadas, solo comer y jugar dan XP de jugador
     void HandleQuestEvent(QuestEventType type, string key, int amount)
     {
-        switch (type)
-        {
-            case QuestEventType.FeedCreature: AddXp(xpPerFeed * amount); break;
-            case QuestEventType.PlayWithCreature: AddXp(xpPerPlay * amount); break;
-        }
+        if (type == QuestEventType.FeedCreature) AddXp(xpPerFeed * amount);
+        else if (type == QuestEventType.PlayWithCreature) AddXp(xpPerPlay * amount);
     }
 
     void HandleQuestClaimed() => AddXp(xpPerQuestClaimed);
 
+    // ¿El jugador ya llegó al nivel que pide algo? (lo usan las tiendas)
     public bool IsUnlocked(int requiredLevel) => level >= requiredLevel;
 
-    public void AddXp(int amount)
+    // Restaura el nivel y la XP desde el archivo de guardado
+    public void SetProgress(int savedLevel, int savedXp)
+    {
+        level = Mathf.Max(1, savedLevel);
+        xp = Mathf.Clamp(savedXp, 0, XpToNextLevel - 1);
+        OnProgressChanged?.Invoke();
+    }
+
+    // Suma XP y sube de nivel las veces que haga falta
+    void AddXp(int amount)
     {
         if (amount <= 0) return;
 
@@ -93,13 +103,6 @@ public class PlayerProgressionManager : MonoBehaviour
             AudioManager.Play(levelUpSound, overlap: false);
             OnLevelUp?.Invoke(level);
         }
-        OnProgressChanged?.Invoke();
-    }
-
-    public void SetProgress(int savedLevel, int savedXp)
-    {
-        level = Mathf.Max(1, savedLevel);
-        xp = Mathf.Clamp(savedXp, 0, XpToNextLevel - 1);
         OnProgressChanged?.Invoke();
     }
 }

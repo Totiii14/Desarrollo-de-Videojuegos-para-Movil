@@ -3,6 +3,8 @@ using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
 
+// Muestra el nivel del jugador y su barra de XP. La barra se llena animada
+// y el número hace un pequeño "salto" al subir de nivel.
 public class PlayerLevelDisplay : MonoBehaviour
 {
     [SerializeField] private PlayerProgressionManager progression;
@@ -10,6 +12,7 @@ public class PlayerLevelDisplay : MonoBehaviour
     [SerializeField] private Slider xpSlider;
     [SerializeField] private float sliderAnimationDuration = 0.3f;
 
+    // Si no tiene la progresión asignada (por ejemplo, desde el prefab) la busca sola
     void OnEnable()
     {
         if (progression == null) progression = PlayerProgressionManager.Instance;
@@ -32,6 +35,7 @@ public class PlayerLevelDisplay : MonoBehaviour
         if (levelLabel != null) levelLabel.transform.DOKill();
     }
 
+    // Actualiza el texto del nivel y anima la barra hasta la XP actual
     void Refresh()
     {
         UIUtils.SetText(levelLabel, "Lv. " + progression.Level);
@@ -42,6 +46,7 @@ public class PlayerLevelDisplay : MonoBehaviour
         xpSlider.DOValue(target, sliderAnimationDuration).SetEase(Ease.OutQuad);
     }
 
+    // El "salto" del número al subir de nivel
     void HandleLevelUp(int newLevel)
     {
         if (levelLabel == null) return;

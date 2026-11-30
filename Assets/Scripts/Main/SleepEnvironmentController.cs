@@ -1,7 +1,8 @@
 using System.Collections;
 using UnityEngine;
 
-// Ambiente según si la criatura duerme: luz, lámpara y bloqueo del carrusel.
+// El ambiente cuando la mascota duerme: baja la luz a modo "noche"
+// y bloquea el cambio de habitaciÃ³n hasta que se despierte.
 [DisallowMultipleComponent]
 public class SleepEnvironmentController : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class SleepEnvironmentController : MonoBehaviour
     [SerializeField] private Creature creature;
     [SerializeField] private RoomCarouselController roomCarousel;
 
-    [Header("Iluminación")]
+    [Header("IluminaciÃ³n")]
     [SerializeField] private Light directionalLight;
     [SerializeField] private float dayIntensity = 1f;
     [SerializeField] private float nightIntensity = 0.15f;
@@ -17,90 +18,53 @@ public class SleepEnvironmentController : MonoBehaviour
     [SerializeField] private Color nightColor = new Color(0.35f, 0.45f, 0.75f);
     [SerializeField] private float transitionDuration = 0.8f;
 
-    [Header("Lámpara Visual")]
-    [SerializeField] private SpriteRenderer lampRenderer;
-    [SerializeField] private Sprite lampOnSprite;
-    [SerializeField] private Sprite lampOffSprite;
-    [SerializeField] private GameObject lampLightGlow;
+    private Coroutine lightRoutine;
+    private bool lastSleepState;
 
-    private Coroutine lightTransitionRoutine;
-    private bool lastAppliedSleepState;
+    private void OnEnable() => creature.OnCreatureStateChanged += HandleCreatureStateChanged;
+    private void OnDisable() => creature.OnCreatureStateChanged -= HandleCreatureStateChanged;
 
-    private void OnEnable()
-    {
-        if (creature != null)
-            creature.OnCreatureStateChanged += HandleCreatureStateChanged;
-    }
-
-    private void OnDisable()
-    {
-        if (creature != null)
-            creature.OnCreatureStateChanged -= HandleCreatureStateChanged;
-    }
-
+    // Arranca con el estado actual, sin transiciÃ³n
     private void Start()
     {
-        if (creature == null) return;
-
-        // Sincronización forzada en Start por si la criatura ya inicializó en Awake
-        lastAppliedSleepState = creature.CaptureState().isSleeping;
-        ApplyStateImmediate(lastAppliedSleepState);
+        lastSleepState = creature.IsSleeping;
+        ApplyState(lastSleepState, immediate: true);
     }
 
-    // Solo reacciona cuando cambia el estado de sueño
+    // La mascota avisa por cualquier cambio: solo reacciona si cambiÃ³ el sueÃ±o
     private void HandleCreatureStateChanged()
     {
-        bool isSleeping = creature.CaptureState().isSleeping;
-        if (isSleeping == lastAppliedSleepState) return;
+        if (creature.IsSleeping == lastSleepState) return;
 
-        lastAppliedSleepState = isSleeping;
-        ApplyState(isSleeping);
+        lastSleepState = creature.IsSleeping;
+        ApplyState(lastSleepState, immediate: false);
     }
 
-    // Bloquea el carrusel mientras duerme y cambia lámpara y luz con transición
-    private void ApplyState(bool isSleeping)
+    // Bloquea o libera el carrusel y cambia la luz (de golpe o con transiciÃ³n)
+    private void ApplyState(bool isSleeping, bool immediate)
     {
-        if (roomCarousel != null)
-            roomCarousel.IsLocked = isSleeping;
+        roomCarousel.IsLocked = isSleeping;
 
-        if (lampRenderer != null)
-            lampRenderer.sprite = isSleeping ? lampOffSprite : lampOnSprite;
+        if (directionalLight == null) return;
 
-        if (lampLightGlow != null)
-            lampLightGlow.SetActive(!isSleeping);
+        if (lightRoutine != null) StopCoroutine(lightRoutine);
 
-        if (directionalLight != null)
-        {
-            if (lightTransitionRoutine != null) StopCoroutine(lightTransitionRoutine);
-            lightTransitionRoutine = StartCoroutine(TransitionLightRoutine(isSleeping));
-        }
-    }
-
-    // Igual pero sin transición (al cargar la escena)
-    private void ApplyStateImmediate(bool isSleeping)
-    {
-        if (roomCarousel != null)
-            roomCarousel.IsLocked = isSleeping;
-
-        if (lampRenderer != null)
-            lampRenderer.sprite = isSleeping ? lampOffSprite : lampOnSprite;
-
-        if (lampLightGlow != null)
-            lampLightGlow.SetActive(!isSleeping);
-
-        if (directionalLight != null)
+        if (immediate)
         {
             directionalLight.intensity = isSleeping ? nightIntensity : dayIntensity;
             directionalLight.color = isSleeping ? nightColor : dayColor;
         }
+        else
+        {
+            lightRoutine = StartCoroutine(TransitionLightRoutine(isSleeping));
+        }
     }
 
-    // Interpola intensidad y color de la luz en transitionDuration segundos
+    // Pasa la intensidad y el color de la luz al de dÃ­a o noche en transitionDuration segundos
     private IEnumerator TransitionLightRoutine(bool isSleeping)
     {
         float startIntensity = directionalLight.intensity;
         Color startColor = directionalLight.color;
-
         float targetIntensity = isSleeping ? nightIntensity : dayIntensity;
         Color targetColor = isSleeping ? nightColor : dayColor;
 
@@ -109,7 +73,6 @@ public class SleepEnvironmentController : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, elapsed / transitionDuration);
-
             directionalLight.intensity = Mathf.Lerp(startIntensity, targetIntensity, t);
             directionalLight.color = Color.Lerp(startColor, targetColor, t);
             yield return null;
@@ -117,6 +80,6 @@ public class SleepEnvironmentController : MonoBehaviour
 
         directionalLight.intensity = targetIntensity;
         directionalLight.color = targetColor;
-        lightTransitionRoutine = null;
+        lightRoutine = null;
     }
 }

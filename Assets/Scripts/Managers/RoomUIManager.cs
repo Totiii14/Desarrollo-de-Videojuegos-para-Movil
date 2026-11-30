@@ -1,8 +1,8 @@
 using UnityEngine;
 using DG.Tweening;
 
-// Muestra el panel de UI de la habitaci髇 actual y esconde los dem醩.
-// Escucha el evento OnRoomChanged de RoomCarouselController.
+// Muestra solo el panel de UI de la habitaci贸n actual y esconde los dem谩s con un fundido.
+// Escucha el cambio de habitaci贸n del carrusel.
 public class RoomUIManager : MonoBehaviour
 {
     [System.Serializable]
@@ -16,102 +16,65 @@ public class RoomUIManager : MonoBehaviour
     [SerializeField] private RoomCarouselController carousel;
     [SerializeField] private RoomPanel[] roomPanels;
 
-    [Header("Configuraci髇 de Transici髇")]
+    [Header("Transici贸n")]
     [SerializeField] private float fadeDuration = 0.25f;
 
     private int lastActiveIndex = -1;
 
-    private void Awake()
-    {
-        if (carousel == null)
-            carousel = FindFirstObjectByType<RoomCarouselController>();
-    }
+    private void OnEnable() => carousel.OnRoomChanged += HandleRoomChanged;
+    private void OnDisable() => carousel.OnRoomChanged -= HandleRoomChanged;
 
-    // Suscripci髇 al evento del carrusel (se desuscribe en OnDisable)
-    private void OnEnable()
-    {
-        if (carousel != null)
-            carousel.OnRoomChanged += HandleRoomChanged;
-    }
+    // Al arrancar deja visible el panel de la habitaci贸n inicial, sin animaci贸n
+    private void Start() => ShowRoom(carousel.CurrentRoom, immediate: true);
 
-    private void OnDisable()
-    {
-        if (carousel != null)
-            carousel.OnRoomChanged -= HandleRoomChanged;
-    }
-
-    private void Start()
-    {
-        if (carousel != null)
-        {
-            ApplyRoomInstant(carousel.CurrentRoom);
-        }
-    }
-
-    // Al cambiar de habitaci髇: fade in del panel nuevo y fade out de los dem醩
     private void HandleRoomChanged(int newRoomIndex)
     {
-        if (newRoomIndex == lastActiveIndex) return;
-
-        for (int i = 0; i < roomPanels.Length; i++)
-        {
-            RoomPanel panel = roomPanels[i];
-            if (panel.canvasGroup == null) continue;
-
-            panel.canvasGroup.DOKill();
-
-            if (panel.roomIndex == newRoomIndex)
-            {
-                // Encender panel
-                panel.canvasGroup.gameObject.SetActive(true);
-                panel.canvasGroup.DOFade(1f, fadeDuration).OnComplete(() =>
-                {
-                    panel.canvasGroup.interactable = true;
-                    panel.canvasGroup.blocksRaycasts = true;
-                });
-            }
-            else if (panel.canvasGroup.gameObject.activeSelf)
-            {
-                // Apagar panel
-                panel.canvasGroup.interactable = false;
-                panel.canvasGroup.blocksRaycasts = false;
-                panel.canvasGroup.DOFade(0f, fadeDuration).OnComplete(() =>
-                {
-                    panel.canvasGroup.gameObject.SetActive(false);
-                });
-            }
-        }
-
-        lastActiveIndex = newRoomIndex;
+        if (newRoomIndex != lastActiveIndex)
+            ShowRoom(newRoomIndex, immediate: false);
     }
 
-    // Igual que HandleRoomChanged pero sin animaci髇 (se usa al arrancar)
-    private void ApplyRoomInstant(int activeIndex)
+    // Enciende el panel de la habitaci贸n y apaga los dem谩s (con fundido o al instante)
+    private void ShowRoom(int roomIndex, bool immediate)
     {
-        for (int i = 0; i < roomPanels.Length; i++)
+        foreach (RoomPanel panel in roomPanels)
         {
-            RoomPanel panel = roomPanels[i];
-            if (panel.canvasGroup == null) continue;
+            CanvasGroup group = panel.canvasGroup;
+            if (group == null) continue;
 
-            panel.canvasGroup.DOKill();
-            bool isCurrent = panel.roomIndex == activeIndex;
+            group.DOKill();
+            bool isCurrent = panel.roomIndex == roomIndex;
 
-            panel.canvasGroup.alpha = isCurrent ? 1f : 0f;
-            panel.canvasGroup.interactable = isCurrent;
-            panel.canvasGroup.blocksRaycasts = isCurrent;
-            panel.canvasGroup.gameObject.SetActive(isCurrent);
+            if (immediate)
+            {
+                group.alpha = isCurrent ? 1f : 0f;
+                group.interactable = isCurrent;
+                group.blocksRaycasts = isCurrent;
+                group.gameObject.SetActive(isCurrent);
+            }
+            else if (isCurrent)
+            {
+                group.gameObject.SetActive(true);
+                group.DOFade(1f, fadeDuration).OnComplete(() =>
+                {
+                    group.interactable = true;
+                    group.blocksRaycasts = true;
+                });
+            }
+            else if (group.gameObject.activeSelf)
+            {
+                group.interactable = false;
+                group.blocksRaycasts = false;
+                group.DOFade(0f, fadeDuration).OnComplete(() => group.gameObject.SetActive(false));
+            }
         }
 
-        lastActiveIndex = activeIndex;
+        lastActiveIndex = roomIndex;
     }
 
-    // Corta los tweens pendientes para que DOTween no anime objetos destruidos
+    // Corta los fundidos pendientes para que DOTween no anime objetos destruidos
     private void OnDestroy()
     {
-        for (int i = 0; i < roomPanels.Length; i++)
-        {
-            if (roomPanels[i].canvasGroup != null)
-                roomPanels[i].canvasGroup.DOKill();
-        }
+        foreach (RoomPanel panel in roomPanels)
+            if (panel.canvasGroup != null) panel.canvasGroup.DOKill();
     }
 }

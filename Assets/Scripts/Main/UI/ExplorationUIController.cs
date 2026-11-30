@@ -3,12 +3,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// La exploración: mandás a explorar y, cuando termina el tiempo, volvés con monedas.
+// El tiempo es real (se guarda la hora de fin), así que sigue corriendo con la app cerrada.
 public class ExplorationUIController : MonoBehaviour
 {
     const string EndTimeKey = "ExplorationEndTime";
 
     [Header("References")]
-    [SerializeField] private CreatureCollectionManager collection;
     [SerializeField] private EconomyManager economy;
     [SerializeField] private Button searchButton;
     [SerializeField] private TMP_Text resultText;
@@ -25,12 +26,14 @@ public class ExplorationUIController : MonoBehaviour
         LoadState();
     }
 
+    // Al volver a la pantalla revisa si había una exploración en curso
     void OnEnable()
     {
         if (searchButton != null)
             LoadState();
     }
 
+    // Muestra la cuenta regresiva y, cuando llega a cero, entrega la recompensa
     void Update()
     {
         if (!isExploring) return;
@@ -45,6 +48,7 @@ public class ExplorationUIController : MonoBehaviour
         resultText.text = $"Exploring... {FormatTime(remaining)}";
     }
 
+    // Arranca una exploración y guarda a qué hora termina
     void OnSearch()
     {
         if (isExploring) return;
@@ -56,6 +60,7 @@ public class ExplorationUIController : MonoBehaviour
         SetExploring(true);
     }
 
+    // Lee si hay una exploración guardada en curso
     void LoadState()
     {
         string saved = PlayerPrefs.GetString(EndTimeKey, "");
@@ -70,37 +75,27 @@ public class ExplorationUIController : MonoBehaviour
         }
     }
 
+    // Mientras explora, el botón queda deshabilitado
     void SetExploring(bool value)
     {
         isExploring = value;
         searchButton.interactable = !value;
     }
 
+    // Termina la exploración: da las monedas y lo reporta para las misiones
     void FinishExploration()
     {
         PlayerPrefs.DeleteKey(EndTimeKey);
         PlayerPrefs.Save();
         SetExploring(false);
 
-        PlayerProgressionManager progression = PlayerProgressionManager.Instance;
-        int playerLevel = progression != null ? progression.Level : int.MaxValue;
-
-        bool found = collection.TryUnlockNext(playerLevel);
         economy.Add(SearchReward);
         QuestEvents.Report(QuestEventType.Explore);
 
-        if (found)
-        {
-            resultText.text = $"You found a new creature! (+{SearchReward} silver)";
-            return;
-        }
-
-        int nextLevel = collection.GetNextRequiredLevel();
-        resultText.text = nextLevel > 0
-            ? $"Reach level {nextLevel} to find new creatures. (+{SearchReward} silver)"
-            : $"No more creatures to find for now. (+{SearchReward} silver)";
+        resultText.text = $"Exploration complete! +{SearchReward} coins";
     }
 
+    // Click derecho en el Inspector para cortar la exploración actual (para probar)
     [ContextMenu("Reset Exploration")]
     public void ResetExploration()
     {
@@ -110,6 +105,7 @@ public class ExplorationUIController : MonoBehaviour
         if (resultText != null) resultText.text = "";
     }
 
+    // Formato hh:mm:ss, o mm:ss si falta menos de una hora
     string FormatTime(TimeSpan time)
     {
         return time.TotalHours >= 1

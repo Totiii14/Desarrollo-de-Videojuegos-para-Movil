@@ -1,17 +1,16 @@
 using System;
 using UnityEngine;
 
+// El "cerebro" de la mascota activa: guarda sus stats, los va gastando con el tiempo
+// y resuelve las acciones del jugador (comer, acariciar, jugar, dormir).
+// Hay una sola en la escena: al cambiar de mascota se recarga con los datos de la nueva especie.
 public class Creature : MonoBehaviour
 {
+    // Avisa a la UI y al ambiente cada vez que cambia algo de la mascota
     public event Action OnCreatureStateChanged;
 
-    [Header("Especie")]
-    [SerializeField] private CreatureSpecies species;
-    public CreatureSpecies Species => species;
-
-    [Header("Anclaje Visual (Hijo de la C�mara)")]
+    [Header("Anclaje Visual (hijo de la cámara)")]
     [SerializeField] private Transform visualAnchor;
-    private BaseCreature currentPuppet;
 
     [Header("Alimentación")]
     [SerializeField] private CreatureFeedingReceiver feedingReceiver;
@@ -35,8 +34,8 @@ public class Creature : MonoBehaviour
 
     const float BaseFeedAmount = 20f;
     const float PlayEnergyCost = 10f;
-    const float PlayAfinidadGain = 8f;
-    const float NeglectAfinidadDecayPerSecond = 2f;
+    const float PlayAffinityGain = 8f;
+    const float NeglectAffinityDecayPerSecond = 2f;
     const float XpPerFeed = 5f;
     const float XpPerPlay = 5f;
     const float XpPerLevelBase = 50f;
@@ -44,14 +43,33 @@ public class Creature : MonoBehaviour
     const float MinDecayMultiplier = 0.2f;
     const float NeglectAffinityThreshold = 30f;
     const float MaxNeglectDecayMultiplier = 1.5f;
-    // Promedio de hambre/energía/afinidad por debajo del cual usa el idle "hurt"
     const float HurtStatsThreshold = 40f;
 
+    CreatureSpecies species;
+    BaseCreature currentPuppet;
     bool isSleeping;
 
-    public float AverageStats => (hunger + energy + affinity) / 3f;
-    public bool IsHurt => AverageStats < HurtStatsThreshold;
+    public CreatureSpecies Species => species;
+    public bool IsSleeping => isSleeping;
+    public int Level => level;
+    public float Xp => xp;
+    public float XpToNextLevel => level * XpPerLevelBase;
 
+    // Está "herida" si el promedio de hambre, energía y afinidad queda por debajo del umbral
+    bool IsHurt => (hunger + energy + affinity) / 3f < HurtStatsThreshold;
+
+    // Conecta la "boca" de la mascota con el inventario y con el arrastre de comida de la UI
+    void Awake()
+    {
+        if (feedingReceiver == null) return;
+
+        feedingReceiver.BindCreature(this, inventoryManager);
+
+        FoodDragMediator mediator = FindAnyObjectByType<FoodDragMediator>();
+        if (mediator != null) mediator.SetReceiver(feedingReceiver);
+    }
+
+    // Se suscribe a los cambios de cosméticos para redibujarlos en el títere
     void OnEnable()
     {
         if (CosmeticInventoryManager.Instance != null)
@@ -69,34 +87,13 @@ public class Creature : MonoBehaviour
         if (currentPuppet != null) currentPuppet.RefreshCosmetics();
     }
 
-    public int Level => level;
-    public float Xp => xp;
-    public float XpToNextLevel => level * XpPerLevelBase;
-
-
-    void Awake()
-    {
-        if (feedingReceiver != null)
-        {
-            feedingReceiver.BindCreature(this, inventoryManager);
-
-            FoodDragMediator mediator = FindAnyObjectByType<FoodDragMediator>();
-            if (mediator != null)
-            {
-                mediator.SetReceiver(feedingReceiver);
-            }
-        }
-    }
-
-
-
+    // Carga una especie con sus stats guardados y le crea el títere
     public void SetSpecies(CreatureSpecies newSpecies, CreatureSaveState state)
     {
         species = newSpecies;
         hunger = state.hunger;
         energy = state.energy;
         affinity = state.affinity;
-        isSleeping = state.isSleeping;
         level = state.level;
         xp = state.xp;
         isSleeping = false;
@@ -106,125 +103,96 @@ public class Creature : MonoBehaviour
             CosmeticInventoryManager.Instance.SetActiveSpecies(species != null ? species.speciesName : null);
 
         SpawnPuppet();
-
         OnCreatureStateChanged?.Invoke();
     }
 
-    private void SpawnPuppet()
+    // Saca el títere anterior y crea el de la especie actual, ya configurado
+    void SpawnPuppet()
     {
-        // 1. Destruir / Despawnear la marioneta visual anterior
         if (currentPuppet != null)
         {
-            if (PoolManager.Instance != null)
-                PoolManager.Instance.Despawn(currentPuppet.gameObject);
-            else
-                Destroy(currentPuppet.gameObject);
-
+            if (PoolManager.Instance != null) PoolManager.Instance.Despawn(currentPuppet.gameObject);
+            else Destroy(currentPuppet.gameObject);
             currentPuppet = null;
         }
 
-        // 2. Validación defensiva estricta
-        if (species == null)
+        if (species == null || species.basePuppetPrefab == null)
         {
-            Debug.LogError("[Creature] Species es nulo al invocar SpawnPuppet.");
-            return;
-        }
-
-        if (species.basePuppetPrefab == null)
-        {
-            Debug.LogError($"[Creature] La especie '{species.speciesName}' NO tiene asignado 'basePuppetPrefab' en su ScriptableObject.", species);
+            Debug.LogError($"[Creature] La especie '{(species != null ? species.speciesName : "null")}' no tiene basePuppetPrefab asignado.", species);
             return;
         }
 
         Transform parentAnchor = visualAnchor != null ? visualAnchor : transform;
 
-        // 3. Instanciar nueva marioneta
-        GameObject puppetObj;
-        if (PoolManager.Instance != null)
-            puppetObj = PoolManager.Instance.Spawn(species.basePuppetPrefab, parentAnchor.position, Quaternion.identity, parentAnchor);
-        else
-            puppetObj = Instantiate(species.basePuppetPrefab, parentAnchor);
+        GameObject puppetObj = PoolManager.Instance != null
+            ? PoolManager.Instance.Spawn(species.basePuppetPrefab, parentAnchor.position, Quaternion.identity, parentAnchor)
+            : Instantiate(species.basePuppetPrefab, parentAnchor);
 
         puppetObj.transform.localPosition = Vector3.zero;
         puppetObj.transform.localRotation = Quaternion.identity;
         puppetObj.transform.localScale = Vector3.one;
 
-        // 4. Configurar componentes de la nueva marioneta
         currentPuppet = puppetObj.GetComponent<BaseCreature>();
-        if (currentPuppet != null)
-        {
-            if (species.animationSet != null)
-            {
-                currentPuppet.InjectAnimationSet(species.animationSet);
-            }
-            currentPuppet.SetHurt(IsHurt);
-            currentPuppet.SetSleeping(isSleeping);
-            currentPuppet.RefreshCosmetics();
-        }
+        if (currentPuppet == null) return;
 
-        if (puppetObj.TryGetComponent<CreatureTouchHandler>(out var touchHandler))
-        {
-            touchHandler.RefreshReferences();
-        }
+        if (species.animationSet != null) currentPuppet.InjectAnimationSet(species.animationSet);
+        currentPuppet.SetHurt(IsHurt);
+        currentPuppet.SetSleeping(isSleeping);
+        currentPuppet.RefreshCosmetics();
     }
 
-
-
+    // Saca una "foto" de los stats actuales para guardarlos en la colección
     public CreatureSaveState CaptureState() => new CreatureSaveState
     {
         hunger = hunger,
         energy = energy,
         affinity = affinity,
-        isSleeping = isSleeping,
         level = level,
         xp = xp
     };
 
+    // Desgaste con el tiempo: baja el hambre y la energía (o la recupera durmiendo),
+    // y si está descuidada pierde afinidad. Subir de nivel hace que se gaste más lento.
     void Update()
     {
         if (species == null) return;
 
-        // Subir de nivel reduce el desgaste; una afinidad baja (descuido) lo acelera
         float levelMultiplier = Mathf.Max(MinDecayMultiplier, 1f - DecayReductionPerLevel * (level - 1));
         float neglectMultiplier = Mathf.Lerp(MaxNeglectDecayMultiplier, 1f, affinity / NeglectAffinityThreshold);
         float decayMultiplier = levelMultiplier * neglectMultiplier;
 
         float hungerDecay = species.hungerDecayPerSecond * decayMultiplier * (isSleeping ? species.hungerDecayMultiplierWhileSleeping : 1f);
-        hunger = Mathf.Clamp(hunger - hungerDecay * Time.deltaTime, 0f, 100f);
+        hunger = Clamp100(hunger - hungerDecay * Time.deltaTime);
 
         if (isSleeping)
-            energy = Mathf.Clamp(energy + species.energyRegenPerSecondWhileSleeping * Time.deltaTime, 0f, 100f);
+            energy = Clamp100(energy + species.energyRegenPerSecondWhileSleeping * Time.deltaTime);
         else
-            energy = Mathf.Clamp(energy - species.energyDecayPerSecond * decayMultiplier * Time.deltaTime, 0f, 100f);
+            energy = Clamp100(energy - species.energyDecayPerSecond * decayMultiplier * Time.deltaTime);
 
         if (hunger <= 0f || (energy <= 0f && !isSleeping))
-            affinity = Mathf.Clamp(affinity - NeglectAfinidadDecayPerSecond * Time.deltaTime, 0f, 100f);
+            affinity = Clamp100(affinity - NeglectAffinityDecayPerSecond * Time.deltaTime);
 
-        // Cubre tanto el desgaste como cualquier cambio de stats (feed, play, minijuegos)
         if (currentPuppet != null) currentPuppet.SetHurt(IsHurt);
     }
 
+    // Da de comer: si es su favorita llena más y suma más afinidad; si la rechaza, no come y se pone triste
     public void Feed(FoodType food)
     {
         if (species == null) return;
 
+        FoodPreferenceLevel preference = species.GetPreference(food);
         float hungerGain;
         float affinityDelta;
-        bool isFavorite = false;
-        bool isRejected = false; // <--- Nueva variable
 
-        // 1. Evaluamos la preferencia independientemente de las barras
-        switch (species.GetPreference(food))
+        switch (preference)
         {
             case FoodPreferenceLevel.Favorite:
                 hungerGain = BaseFeedAmount * 1.5f;
                 affinityDelta = 6f;
-                isFavorite = true;
                 break;
             case FoodPreferenceLevel.Rejected:
                 hungerGain = 0f;
                 affinityDelta = -4f;
-                isRejected = true; // <--- Marcamos que la odia
                 break;
             default:
                 hungerGain = BaseFeedAmount;
@@ -232,61 +200,53 @@ public class Creature : MonoBehaviour
                 break;
         }
 
-        // 2. Aplicamos matem�ticas
-        hunger = Mathf.Clamp(hunger + hungerGain, 0f, 100f);
-        affinity = Mathf.Clamp(affinity + affinityDelta, 0f, 100f);
+        hunger = Clamp100(hunger + hungerGain);
+        affinity = Clamp100(affinity + affinityDelta);
 
-        // 3. Feedback Visual basado puramente en el GUSTO, no en las matem�ticas
-        if (currentPuppet != null)
+        if (preference == FoodPreferenceLevel.Rejected)
         {
-            if (isRejected)
-            {
-                currentPuppet.PlaySad(); // Solo hace animaci�n triste si realmente la odia
-            }
-            else
-            {
-                // Si la comida no es rechazada, siempre la come (incluso si ya estaba lleno)
-                currentPuppet.PlayEat(isFavorite);
-            }
+            if (currentPuppet != null) currentPuppet.PlaySad();
+        }
+        else
+        {
+            if (currentPuppet != null) currentPuppet.PlayEat();
+            AudioManager.Play(eatSound);
+            AddXp(XpPerFeed);
+            QuestEvents.Report(QuestEventType.FeedCreature, 1, food != null ? food.foodName : "");
         }
 
-        if (!isRejected) AudioManager.Play(eatSound);
-
-        if (hungerGain > 0f) AddXp(XpPerFeed);
-        if (!isRejected) 
-            QuestEvents.Report(QuestEventType.FeedCreature, 1, food != null ? food.foodName : "");
         OnCreatureStateChanged?.Invoke();
     }
 
-
-
+    // Una caricia: suma un poquito de afinidad (no funciona si está dormida)
     public void Pet()
     {
         if (isSleeping) return;
 
-        affinity = Mathf.Clamp(affinity + 1f, 0f, 100f);
+        affinity = Clamp100(affinity + 1f);
         QuestEvents.Report(QuestEventType.PetCreature);
         AudioManager.Play(petSound, overlap: false);
         if (currentPuppet != null) currentPuppet.PlayHappy();
 
-        Debug.Log("[Creature] Pet recibido con �xito.");
         OnCreatureStateChanged?.Invoke();
     }
 
+    // Lo que gana o pierde la mascota al terminar un minijuego
     public void RewardFromMinigame(float energyCost, float affinityGain, float xpGain)
     {
-        energy = Mathf.Clamp(energy - energyCost, 0f, 100f);
-        affinity = Mathf.Clamp(affinity + affinityGain, 0f, 100f);
+        energy = Clamp100(energy - energyCost);
+        affinity = Clamp100(affinity + affinityGain);
         AddXp(xpGain);
         OnCreatureStateChanged?.Invoke();
     }
 
+    // Jugar con ella: gasta energía a cambio de afinidad y experiencia
     public void Play()
     {
         if (isSleeping || energy < PlayEnergyCost) return;
 
-        energy = Mathf.Clamp(energy - PlayEnergyCost, 0f, 100f);
-        affinity = Mathf.Clamp(affinity + PlayAfinidadGain, 0f, 100f);
+        energy = Clamp100(energy - PlayEnergyCost);
+        affinity = Clamp100(affinity + PlayAffinityGain);
         AddXp(XpPerPlay);
         QuestEvents.Report(QuestEventType.PlayWithCreature);
 
@@ -294,16 +254,18 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
+    // Alterna entre dormida y despierta
     public void Sleep()
     {
         isSleeping = !isSleeping;
-        if (isSleeping)
-            QuestEvents.Report(QuestEventType.SleepCreature);
+        if (isSleeping) QuestEvents.Report(QuestEventType.SleepCreature);
+
         AudioManager.Play(isSleeping ? sleepSound : wakeSound);
         if (currentPuppet != null) currentPuppet.SetSleeping(isSleeping);
         OnCreatureStateChanged?.Invoke();
     }
 
+    // Suma experiencia y sube de nivel las veces que haga falta (quien la llama avisa el cambio)
     void AddXp(float amount)
     {
         xp += amount;
@@ -315,7 +277,7 @@ public class Creature : MonoBehaviour
             AudioManager.Play(levelUpSound, overlap: false);
             if (currentPuppet != null) currentPuppet.PlayHappy();
         }
-
-        OnCreatureStateChanged?.Invoke();
     }
+
+    static float Clamp100(float value) => Mathf.Clamp(value, 0f, 100f);
 }

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+// Guarda y carga toda la partida en un archivo save.json.
+// Carga al arrancar el juego y guarda cuando la app se cierra o pasa a segundo plano.
 public class SaveManager : MonoBehaviour
 {
     [Header("Referencias")]
@@ -15,57 +17,45 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private PlayerProgressionManager progression;
 
     string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
-    PlayerProgressionManager Progression => progression != null ? progression : PlayerProgressionManager.Instance;
 
-    void Awake()
-    {
-        Load();
-    }
+    void Awake() => Load();
 
     void OnApplicationQuit() => Save();
 
+    // En el celular la app casi nunca se "cierra": por eso también se guarda al mandarla a segundo plano
     void OnApplicationPause(bool paused)
     {
         if (paused) Save();
     }
 
-    public void Save()
+    // Junta el estado de todos los sistemas y lo escribe en el archivo
+    void Save()
     {
         selector.SaveActiveState();
 
         var data = new GameSaveData
         {
             money = economy.Money,
-            activeSpeciesName = selector.ActiveIndex >= 0 ? collection.GetName(selector.ActiveIndex) : ""
+            activeSpeciesName = selector.ActiveIndex >= 0 ? collection.GetName(selector.ActiveIndex) : "",
+            playerLevel = progression.Level,
+            playerXp = progression.Xp
         };
 
         for (int i = 0; i < collection.Count; i++)
         {
             if (collection.GetSpecies(i) == null) continue;
 
-            CreatureSaveState state = collection.GetState(i);
             data.creatures.Add(new CreatureEntrySave
             {
                 speciesName = collection.GetName(i),
-                unlocked = collection.IsUnlocked(i),
-                hunger = state.hunger,
-                energy = state.energy,
-                affinity = state.affinity,
-                isSleeping = state.isSleeping,
-                level = state.level,
-                xp = state.xp
+                state = collection.GetState(i)
             });
         }
 
         foreach (FoodType food in inventory.KnownFoodTypes)
         {
             if (food == null) continue;
-
-            data.foodStacks.Add(new FoodStackSave
-            {
-                foodName = food.foodName,
-                count = inventory.GetCount(food)
-            });
+            data.foodStacks.Add(new FoodStackSave { foodName = food.foodName, count = inventory.GetCount(food) });
         }
 
         if (cosmetics != null)
@@ -74,75 +64,37 @@ public class SaveManager : MonoBehaviour
         if (dailyQuests != null)
             data.dailyQuests = dailyQuests.CaptureState();
 
-        if (Progression != null)
-        {
-            data.playerLevel = Progression.Level;
-            data.playerXp = Progression.Xp;
-        }
-
         File.WriteAllText(SavePath, JsonUtility.ToJson(data));
     }
 
-    public void Load()
+    // Lee el archivo (si existe) y le devuelve a cada sistema su estado.
+    // Al final elige la mascota que estaba activa.
+    void Load()
     {
         if (!File.Exists(SavePath)) return;
 
         GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
 
         economy.SetMoney(data.money);
-
-        if (Progression != null)
-            Progression.SetProgress(data.playerLevel, data.playerXp);
+        progression.SetProgress(data.playerLevel, data.playerXp);
 
         foreach (CreatureEntrySave entry in data.creatures)
         {
             int index = collection.IndexOfSpecies(entry.speciesName);
             if (index < 0) continue;
 
-            collection.SetUnlocked(index, entry.unlocked);
-            collection.SetState(index, new CreatureSaveState
-            {
-                hunger = entry.hunger,
-                energy = entry.energy,
-                affinity = entry.affinity,
-                isSleeping = entry.isSleeping,
-                level = entry.level,
-                xp = entry.xp
-            });
+            // Un save del formato anterior no trae el estado: esa mascota arranca con los valores por defecto
+            collection.SetState(index, entry.state.level >= 1 ? entry.state : CreatureSaveState.Default);
         }
 
         foreach (FoodStackSave stack in data.foodStacks)
         {
             FoodType food = inventory.FindByName(stack.foodName);
-            if (food != null)
-                inventory.SetCount(food, stack.count);
+            if (food != null) inventory.SetCount(food, stack.count);
         }
 
         if (cosmetics != null)
-        {
-            bool isLegacySave = data.cosmeticStacks.Count == 0 && data.ownedCosmeticIDs.Count > 0;
-            if (isLegacySave)
-            {
-                // Save viejo: cada item comprado pasa a ser 1 unidad
-                // y lo que estaba equipado (global) queda puesto en la criatura activa
-                var stacks = new List<CosmeticStackSave>();
-                foreach (string itemID in data.ownedCosmeticIDs)
-                    stacks.Add(new CosmeticStackSave { itemID = itemID, count = 1 });
-
-                var equips = new List<CosmeticEquipSave>();
-                if (!string.IsNullOrEmpty(data.activeSpeciesName))
-                {
-                    foreach (string itemID in data.equippedCosmeticIDs)
-                        equips.Add(new CosmeticEquipSave { speciesName = data.activeSpeciesName, itemID = itemID });
-                }
-
-                cosmetics.RestoreState(stacks, equips);
-            }
-            else
-            {
-                cosmetics.RestoreState(data.cosmeticStacks, data.cosmeticEquips);
-            }
-        }
+            cosmetics.RestoreState(data.cosmeticStacks, data.cosmeticEquips);
 
         if (dailyQuests != null)
             dailyQuests.RestoreState(data.dailyQuests);
@@ -150,62 +102,51 @@ public class SaveManager : MonoBehaviour
         selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
     }
 
-
-
+    // Click derecho sobre el componente en el Inspector para empezar una partida de cero
     [ContextMenu("Borrar Archivo Save.json")]
-    public void DeleteSaveFile()
+    void DeleteSaveFile()
     {
         if (File.Exists(SavePath))
         {
             File.Delete(SavePath);
-            Debug.Log($"[SaveManager] Archivo borrado con éxito en: {SavePath}");
+            Debug.Log($"[SaveManager] Archivo borrado: {SavePath}");
         }
         else
         {
-            Debug.Log("[SaveManager] No existe archivo save.json para borrar.");
+            Debug.Log("[SaveManager] No hay save.json para borrar.");
         }
     }
-
 }
 
+// Todo lo que se escribe en save.json
 [Serializable]
 public class GameSaveData
 {
     public int money;
     public string activeSpeciesName;
 
-    // NIVEL GENERAL
     public int playerLevel = 1;
     public int playerXp;
 
     public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
     public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
 
-    // COSMETICOS (unidades compradas y equipamiento por especie)
+    // Unidades compradas de cada cosmético y qué tiene equipado cada especie
     public List<CosmeticStackSave> cosmeticStacks = new List<CosmeticStackSave>();
     public List<CosmeticEquipSave> cosmeticEquips = new List<CosmeticEquipSave>();
 
-    // Formato viejo: sólo se lee para migrar saves anteriores
-    public List<string> ownedCosmeticIDs = new List<string>();
-    public List<string> equippedCosmeticIDs = new List<string>();
-
-    // MISIONES DIARIAS
     public DailyQuestSaveData dailyQuests = new DailyQuestSaveData();
 }
 
+// Los stats de una mascota de la colección (el desbloqueo no se guarda: sale del nivel del jugador)
 [Serializable]
 public class CreatureEntrySave
 {
     public string speciesName;
-    public bool unlocked;
-    public float hunger;
-    public float energy;
-    public float affinity;
-    public bool isSleeping;
-    public int level;
-    public float xp;
+    public CreatureSaveState state;
 }
 
+// Cuántas unidades hay de una comida
 [Serializable]
 public class FoodStackSave
 {
