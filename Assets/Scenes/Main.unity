@@ -5205,6 +5205,10 @@ MonoBehaviour:
   buttonPrefab: {fileID: -5616255013830424391, guid: f3cae4e30bd6175489a1899d3394de57, type: 3}
   canvasGroup: {fileID: 949965444}
   minigameManager: {fileID: 1940859678}
+  creature: {fileID: 0}
+  minEnergyToPlay: 10
+  warningHoldSeconds: 1.8
+  warningFadeSeconds: 0.6
 --- !u!225 &949965444
 CanvasGroup:
   m_ObjectHideFlags: 0

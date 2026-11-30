@@ -65,9 +65,14 @@ public class SimonButtonHandler : MonoBehaviour
     public void PlayLitFeedback()
     {
         glowTween?.Kill();
-        currentGlow = 0f;
+        SetGlow(0f);
 
-        glowTween = DOTween.Sequence().Append(DOTween.To(() => currentGlow, SetGlow, glowPeakIntensity, glowUpDuration).SetEase(Ease.OutQuad)).Append(DOTween.To(() => currentGlow, SetGlow, 0f, glowDownDuration).SetEase(Ease.InQuad));
+        // Sin reciclar: si no, glowTween puede apuntar al tween de otro botón y matarlo a mitad del brillo
+        glowTween = DOTween.Sequence()
+            .Append(DOTween.To(() => currentGlow, SetGlow, glowPeakIntensity, glowUpDuration).SetEase(Ease.OutQuad))
+            .Append(DOTween.To(() => currentGlow, SetGlow, 0f, glowDownDuration).SetEase(Ease.InQuad))
+            .SetRecyclable(false)
+            .OnKill(() => glowTween = null);
     }
 
     public void PlayWrongFeedback()
