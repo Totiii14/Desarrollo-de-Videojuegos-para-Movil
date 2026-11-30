@@ -13,8 +13,8 @@ public class ExplorationUIController : MonoBehaviour
     [SerializeField] private Button searchButton;
     [SerializeField] private TMP_Text resultText;
 
-    public int SearchReward = 10;
-    public float ExplorationDurationSeconds = 3600f;
+    public int SearchReward = 1000;
+    public float ExplorationDurationSeconds = 60f;
 
     bool isExploring;
     DateTime endTime;
