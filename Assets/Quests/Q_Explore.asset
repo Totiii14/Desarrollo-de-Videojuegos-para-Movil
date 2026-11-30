@@ -15,7 +15,6 @@ MonoBehaviour:
   questID: explore_1
   title: Go exploring
   description: 
-  icon: {fileID: 0}
   eventType: 4
   filterKey: 
   targetAmount: 1
