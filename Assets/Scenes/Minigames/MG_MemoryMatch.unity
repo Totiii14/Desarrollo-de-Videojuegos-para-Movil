@@ -1036,14 +1036,14 @@ MonoBehaviour:
   boardParent: {fileID: 1225201059}
   cardPrefab: {fileID: 1825544578064869802, guid: 850ef1947cf5ce649add960df6092c51, type: 3}
   availableCardIcons:
-  - {fileID: 21300000, guid: ff10a2d655a52324b93a9f57276cbbd5, type: 3}
-  - {fileID: 21300000, guid: 06d70d6775821404ba15fe5608b36973, type: 3}
-  - {fileID: 21300000, guid: 758a08a5493d8c44dbade0ed9fb9ea03, type: 3}
-  - {fileID: 21300000, guid: d37c34c45d33873429cfe6903768df91, type: 3}
-  - {fileID: 21300000, guid: 99fa56fbe850c8d4394ba64b36ecec69, type: 3}
-  - {fileID: 21300000, guid: c54e117744ee5864d9d1c0935a799919, type: 3}
-  - {fileID: 21300000, guid: da3b719b97cf17e4d94ffd79d6fc880d, type: 3}
-  - {fileID: 21300000, guid: 6e84c0b730682db4594e840a0a8eefbf, type: 3}
+  - {fileID: 21300000, guid: c18cca8fb6fe8c042bf9ca591962c2c9, type: 3}
+  - {fileID: 21300000, guid: 6ed24e0cb77daf84fb3eaf3174923e38, type: 3}
+  - {fileID: 21300000, guid: e5b2a543f1c144342ba7bc4cdf4b31d6, type: 3}
+  - {fileID: 21300000, guid: 1cf0e1c824fb2484aa1ecb9d9f0945cb, type: 3}
+  - {fileID: 21300000, guid: 8c25f118e372eb64aa689ca1b8b0c576, type: 3}
+  - {fileID: 21300000, guid: 3cd549c3f1a1f05419d9bcb7376def68, type: 3}
+  - {fileID: 21300000, guid: e8c2dbc7cdcb9034db9a95e48f89ab2d, type: 3}
+  - {fileID: 21300000, guid: 679d3741a34752b4bbf593215c466592, type: 3}
   gridScaler: {fileID: 731037353}
   endgameModal: {fileID: 986630874}
   cardSpacing: {x: 1.2, y: 1.5}

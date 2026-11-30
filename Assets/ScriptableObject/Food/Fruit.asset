@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FoodType
   foodName: Fruit
   price: 25
-  requiredPlayerLevel: 2
+  requiredPlayerLevel: 1
   icon: {fileID: -919719177, guid: a4a158bc8d743e248bd52bd0e8e3b18a, type: 3}
