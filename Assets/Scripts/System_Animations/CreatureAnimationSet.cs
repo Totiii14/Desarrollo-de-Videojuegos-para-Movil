@@ -8,6 +8,8 @@ public class CreatureAnimationSet : ScriptableObject
     [Tooltip("Idle alternativo cuando la criatura tiene los stats bajos.")]
     public SpriteAnimationData idleHurt;
     public SpriteAnimationData eat;
+    [Tooltip("Animación de rechazo/asco al darle comida que odia.")]
+    public SpriteAnimationData reject;
     public SpriteAnimationData sleep;
     public SpriteAnimationData pet;
 

@@ -10,12 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c3b1f3f3429ce0741b62421c0483773e, type: 3}
-  m_Name: ClipTiger_Pet
+  m_Name: Clip_Salamandra_EatNoLike
   m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimationData
   frames:
-  - {fileID: 1135315054, guid: b53af6d4192a5004e88dbcff04940696, type: 3}
-  - {fileID: 44879361, guid: b53af6d4192a5004e88dbcff04940696, type: 3}
-  - {fileID: -1818312724, guid: b53af6d4192a5004e88dbcff04940696, type: 3}
-  - {fileID: -1785933572, guid: b53af6d4192a5004e88dbcff04940696, type: 3}
+  - {fileID: 777414649, guid: dcad9470257838c458f4c2a99e1ce90a, type: 3}
+  - {fileID: 540588132, guid: dcad9470257838c458f4c2a99e1ce90a, type: 3}
+  - {fileID: 2078494759, guid: dcad9470257838c458f4c2a99e1ce90a, type: 3}
   framesPerSecond: 6
   isLooping: 0

@@ -15,6 +15,7 @@ MonoBehaviour:
   idle: {fileID: 11400000, guid: 74107f24510d5334e9c1649415cab816, type: 2}
   idleHurt: {fileID: 11400000, guid: 33d07af37eed127468bb36641eba29af, type: 2}
   eat: {fileID: 11400000, guid: cdbc360aa281f0445af5a571f20433bd, type: 2}
+  reject: {fileID: 11400000, guid: a3d15ae05d7330844ac26e37d719a64d, type: 2}
   sleep: {fileID: 11400000, guid: e7c799642583d084fbdbce5ae7bcaee4, type: 2}
   pet: {fileID: 11400000, guid: 412e60dc2a2d04243aaf72addb23c850, type: 2}
   run: {fileID: 11400000, guid: aaef193fd3dfdb548aa734ba5da133f0, type: 2}

@@ -17,14 +17,13 @@ public class BaseCreature : MonoBehaviour
     [SerializeField] private SpriteRenderer headSocket;
     [SerializeField] private SpriteRenderer eyesSocket;
     [SerializeField] private SpriteRenderer bodySocket;
+    [SerializeField] private SpriteRenderer backSocket;
 
-    private Vector3 originalScale;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
     private bool isSleeping;
     private bool isHurt;
 
-    // Idle a usar según el estado: el "hurt" si los stats están bajos y existe el clip
     private SpriteAnimationData CurrentIdle =>
         animationSet == null ? null
         : (isHurt && animationSet.idleHurt != null ? animationSet.idleHurt : animationSet.idle);
@@ -33,7 +32,6 @@ public class BaseCreature : MonoBehaviour
     {
         if (spriteTransform != null)
         {
-            originalScale = spriteTransform.localScale;
             originalPosition = spriteTransform.localPosition;
             originalRotation = spriteTransform.localRotation;
 
@@ -48,6 +46,8 @@ public class BaseCreature : MonoBehaviour
         SpriteRenderer bodyRenderer = spriteTransform != null ? spriteTransform.GetComponent<SpriteRenderer>() : null;
         AlignSocketRenderOrder(headSocket, bodyRenderer);
         AlignSocketRenderOrder(eyesSocket, bodyRenderer);
+        AlignSocketRenderOrder(bodySocket, bodyRenderer);
+        AlignSocketRenderOrder(backSocket, bodyRenderer, -1);
 
         InitializeDefaultAnimation();
     }
@@ -71,10 +71,6 @@ public class BaseCreature : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Cambia entre el idle normal y el idle "hurt". No interrumpe eat/pet/sleep:
-    /// solo cambia el clip por defecto, y si ya estaba en idle lo reemplaza al instante.
-    /// </summary>
     public void SetHurt(bool hurt)
     {
         if (isHurt == hurt) return;
@@ -89,21 +85,21 @@ public class BaseCreature : MonoBehaviour
             sheetAnimator.Play(CurrentIdle);
     }
 
-    private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer)
+    private void AlignSocketRenderOrder(SpriteRenderer socket, SpriteRenderer bodyRenderer, int orderOffset = 1)
     {
         if (socket == null) return;
 
         if (spriteTransform != null)
         {
             Vector3 pos = socket.transform.localPosition;
-            pos.z = spriteTransform.localPosition.z - 0.01f;
+            pos.z = spriteTransform.localPosition.z - (0.01f * orderOffset);
             socket.transform.localPosition = pos;
         }
 
         if (bodyRenderer != null)
         {
             socket.sortingLayerID = bodyRenderer.sortingLayerID;
-            socket.sortingOrder = bodyRenderer.sortingOrder + 1;
+            socket.sortingOrder = bodyRenderer.sortingOrder + orderOffset;
         }
     }
 
@@ -112,7 +108,6 @@ public class BaseCreature : MonoBehaviour
         if (spriteTransform == null) return;
 
         spriteTransform.DOKill();
-        spriteTransform.localScale = originalScale;
         spriteTransform.localPosition = originalPosition;
         spriteTransform.localRotation = originalRotation;
     }
@@ -123,9 +118,6 @@ public class BaseCreature : MonoBehaviour
 
         if (sheetAnimator != null && animationSet != null && animationSet.eat != null)
             sheetAnimator.Play(animationSet.eat, restartIfSame: true);
-
-        //ResetTransformState();
-        //spriteTransform.DOPunchScale(originalScale * (isFavorite ? 0.25f : 0.1f), 0.3f, 1);
 
         if (isFavorite && happyParticles != null)
             happyParticles.Play();
@@ -140,17 +132,21 @@ public class BaseCreature : MonoBehaviour
 
         if (happyParticles != null)
             happyParticles.Play();
-
-        //ResetTransformState();
-        //spriteTransform.DOLocalJump(originalPosition, 0.2f, 1, 0.3f);
     }
 
     public void PlaySad()
     {
         if (isSleeping) return;
 
-        ResetTransformState();
-        spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
+        if (sheetAnimator != null && animationSet != null && animationSet.reject != null)
+        {
+            sheetAnimator.Play(animationSet.reject, restartIfSame: true);
+        }
+        else if (spriteTransform != null)
+        {
+            ResetTransformState();
+            spriteTransform.DOPunchRotation(new Vector3(0f, 0f, 15f), 0.4f, 5);
+        }
     }
 
     public void SetSleeping(bool sleeping)
@@ -190,6 +186,7 @@ public class BaseCreature : MonoBehaviour
             case CosmeticSlot.Head: return headSocket;
             case CosmeticSlot.Eyes: return eyesSocket;
             case CosmeticSlot.Body: return bodySocket;
+            case CosmeticSlot.Back: return backSocket;
             default: return null;
         }
     }
