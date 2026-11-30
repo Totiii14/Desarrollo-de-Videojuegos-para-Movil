@@ -11,7 +11,7 @@ public class AutoDespawnVFX : MonoBehaviour
 
     void Update()
     {
-        // Se devuelve al pool cuando la partícula termina de emitir
+        // Se devuelve al pool cuando la partÃ­cula termina de emitir
         if (particleSys != null && !particleSys.IsAlive(true))
         {
             if (PoolManager.Instance != null)

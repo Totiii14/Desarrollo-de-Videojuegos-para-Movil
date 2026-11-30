@@ -1,10 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Observable global estático de bajo costo. 
-/// Auto-gestionado por el motor: no requiere inicialización manual desde otros scripts.
-/// </summary>
+
 public class ScreenChangeWatcher : MonoBehaviour
 {
     public static event Action OnScreenChanged;

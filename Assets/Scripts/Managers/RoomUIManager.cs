@@ -1,8 +1,7 @@
 using UnityEngine;
 using DG.Tweening;
 
-// Muestra solo el panel de UI de la habitación actual y esconde los demás con un fundido.
-// Escucha el cambio de habitación del carrusel.
+// Actualiza UI de la habitación actual
 public class RoomUIManager : MonoBehaviour
 {
     [System.Serializable]
@@ -24,7 +23,6 @@ public class RoomUIManager : MonoBehaviour
     private void OnEnable() => carousel.OnRoomChanged += HandleRoomChanged;
     private void OnDisable() => carousel.OnRoomChanged -= HandleRoomChanged;
 
-    // Al arrancar deja visible el panel de la habitación inicial, sin animación
     private void Start() => ShowRoom(carousel.CurrentRoom, immediate: true);
 
     private void HandleRoomChanged(int newRoomIndex)
@@ -33,7 +31,7 @@ public class RoomUIManager : MonoBehaviour
             ShowRoom(newRoomIndex, immediate: false);
     }
 
-    // Enciende el panel de la habitación y apaga los demás (con fundido o al instante)
+    // Enciende el panel de la habitación y apaga los demás
     private void ShowRoom(int roomIndex, bool immediate)
     {
         foreach (RoomPanel panel in roomPanels)
@@ -71,7 +69,6 @@ public class RoomUIManager : MonoBehaviour
         lastActiveIndex = roomIndex;
     }
 
-    // Corta los fundidos pendientes para que DOTween no anime objetos destruidos
     private void OnDestroy()
     {
         foreach (RoomPanel panel in roomPanels)

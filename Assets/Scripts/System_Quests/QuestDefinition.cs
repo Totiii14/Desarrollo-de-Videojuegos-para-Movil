@@ -27,7 +27,6 @@ public class QuestDefinition : ScriptableObject
     public int TargetAmount => targetAmount;
     public IReadOnlyList<QuestReward> Rewards => rewards;
 
-    // Ej: "20 coins + 2x Meat"
     public string DescribeRewards()
     {
         var parts = new List<string>();

@@ -8,34 +8,34 @@ public class WorldGridOrthographicScaler : MonoBehaviour
     public enum FitMode { AdjustCameraOrthographicSize, ScaleGridRoot }
     public enum BoundsSource { MatrixSpacing, ChildRendererBounds }
 
-    [Header("Dependencias (Inyección Estricta)")]
+    [Header("Dependencias (InyecciÃ³n Estricta)")]
     [SerializeField] private Camera _targetCamera;
     [SerializeField] private Transform _gridRoot;
 
-    [Header("Configuración de Ajuste")]
+    [Header("ConfiguraciÃ³n de Ajuste")]
     [SerializeField] private FitMode _fitMode = FitMode.AdjustCameraOrthographicSize;
     [SerializeField] private BoundsSource _boundsSource = BoundsSource.MatrixSpacing;
 
-    [Header("Datos Analíticos (MatrixSpacing)")]
+    [Header("Datos AnalÃ­ticos (MatrixSpacing)")]
     [SerializeField] private int _columns = 8;
     [SerializeField] private int _rows = 8;
     [SerializeField] private float _spacingX = 1.1f;
     [SerializeField] private float _spacingY = 1.1f;
 
-    [Header("Márgenes y Desplazamiento")]
+    [Header("MÃ¡rgenes y Desplazamiento")]
     [Range(0f, 0.9f)][SerializeField] private float _horizontalPadding = 0.1f;
     [Range(0f, 0.9f)][SerializeField] private float _verticalPadding = 0.15f;
-    [Tooltip("Desplaza el centro visual de la cámara en el eje Y (Unidades de Mundo). Valores positivos suben la cámara (bajan la grilla en pantalla).")]
+    [Tooltip("Desplaza el centro visual de la cÃ¡mara en el eje Y (Unidades de Mundo). Valores positivos suben la cÃ¡mara (bajan la grilla en pantalla).")]
     [SerializeField] private float _verticalCenterOffset = 0f;
 
-    [Header("Límites de Seguridad (Clamp)")]
+    [Header("LÃ­mites de Seguridad (Clamp)")]
     [SerializeField] private float _minOrthoSize = 1f;
     [SerializeField] private float _maxOrthoSize = 50f;
     [SerializeField] private float _minGridScale = 0.05f;
     [SerializeField] private float _maxGridScale = 10f;
     [SerializeField] private float _referenceOrthoSize = 5f;
 
-    [Header("Reacción de Pantalla")]
+    [Header("ReacciÃ³n de Pantalla")]
     [SerializeField] private bool _autoRefitOnScreenChange = false;
 
     public event Action OnGridFitted;
@@ -56,16 +56,10 @@ public class WorldGridOrthographicScaler : MonoBehaviour
         ScreenChangeWatcher.OnScreenChanged -= HandleScreenChanged;
     }
 
-
-
     private void HandleScreenChanged()
     {
         if (HasFitted) FitGridToScreen();
     }
-
-
-
-
 
     [ContextMenu("Recalculate Fit")]
     public void FitGridToScreen()
@@ -75,7 +69,7 @@ public class WorldGridOrthographicScaler : MonoBehaviour
         GridDimensions dims = ComputeGridDimensions();
         if (dims.UnscaledWidth <= 0f || dims.UnscaledHeight <= 0f)
         {
-            Debug.LogWarning("[GridScaler] Dimensiones inválidas. Fit abortado.", this);
+            Debug.LogWarning("[GridScaler] Dimensiones invÃ¡lidas. Fit abortado.", this);
             return;
         }
 
@@ -88,18 +82,12 @@ public class WorldGridOrthographicScaler : MonoBehaviour
         OnGridFitted?.Invoke();
     }
 
-
-
-
     private bool ValidateDependencies()
     {
         if (_targetCamera == null || !_targetCamera.orthographic) return false;
         if (_gridRoot == null) return false;
         return true;
     }
-
-
-
 
     private GridDimensions ComputeGridDimensions()
     {
@@ -140,11 +128,7 @@ public class WorldGridOrthographicScaler : MonoBehaviour
     }
 
 
-
-
     private static float SafeScale(float scale) => Mathf.Approximately(scale, 0f) ? 1f : Mathf.Abs(scale);
-
-
 
     private void FitByAdjustingCamera(GridDimensions dims)
     {
@@ -164,8 +148,6 @@ public class WorldGridOrthographicScaler : MonoBehaviour
     }
 
 
-
-
     private void FitByScalingGridRoot(GridDimensions dims)
     {
         float visibleHeight = _referenceOrthoSize * 2f;
@@ -183,7 +165,7 @@ public class WorldGridOrthographicScaler : MonoBehaviour
         float preservedZ = Mathf.Approximately(_gridRoot.localScale.z, 0f) ? 1f : _gridRoot.localScale.z;
         _gridRoot.localScale = new Vector3(uniformScale, uniformScale, preservedZ);
 
-        // Recentrado de precisión.
+        // Recentrado de precisiÃ³n.
         GridDimensions postScaleDims = ComputeGridDimensions();
         Vector3 delta = new Vector3(
             _targetCamera.transform.position.x - postScaleDims.WorldCenter.x,

@@ -2820,6 +2820,16 @@ MonoBehaviour:
   - {fileID: 1214978621}
   - {fileID: 724596686}
   - {fileID: 112974931}
+  roomContents:
+  - objects:
+    - {fileID: 2001967988}
+    - {fileID: 665378871}
+  - objects:
+    - {fileID: 997851115}
+    - {fileID: 1035587321}
+  - objects:
+    - {fileID: 246225073}
+    - {fileID: 1203985784}
   swipeFractionToChangeRoom: 5
   flickSpeedThreshold: 30
   flickMinDistance: 350

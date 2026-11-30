@@ -1,4 +1,4 @@
-// Parte del cuerpo donde se equipa un cosmético (coincide con los sockets del títere)
+// Parte del cuerpo donde se equipa un cosmético
 public enum CosmeticSlot
 {
     Head,

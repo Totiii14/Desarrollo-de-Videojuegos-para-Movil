@@ -7,7 +7,7 @@ public class DeckViewportAnchor : MonoBehaviour
     [Header("Dependencias")]
     [SerializeField] private Camera targetCamera;
 
-    [Header("Alineación con Viewport")]
+    [Header("AlineaciÃ³n con Viewport")]
     [Tooltip("Distancia en unidades de mundo desde el borde inferior absoluto de la pantalla hacia arriba.")]
     [SerializeField] private float marginFromBottom = 1.5f;
 
@@ -21,7 +21,6 @@ public class DeckViewportAnchor : MonoBehaviour
 
     void Start()
     {
-        // Fuerza una sincronización limpia al inicio esperando a que el viewport esté listo
         ForceSyncWithViewport();
     }
 
@@ -33,7 +32,7 @@ public class DeckViewportAnchor : MonoBehaviour
 
     private IEnumerator DeferredAlignRoutine()
     {
-        // Espera a que termine el frame de renderizado actual para garantizar que el aspect ratio y la cámara estén calculados
+        // Espera a que termine el frame de renderizado actual para garantizar que el aspect ratio y la cÃ¡mara estÃ©n calculados
         yield return new WaitForEndOfFrame();
         AlignDeckToViewport();
         alignRoutine = null;

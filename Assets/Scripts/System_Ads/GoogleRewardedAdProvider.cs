@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using GoogleMobileAds.Api;
 
-// Anuncios con recompensa de AdMob (IDs de prueba de Google). Deja siempre uno precargado.
+// Anuncios con recompensa de AdMob (IDs de prueba de Google)
 [DisallowMultipleComponent]
 public class GoogleRewardedAdProvider : RewardedAdProvider
 {

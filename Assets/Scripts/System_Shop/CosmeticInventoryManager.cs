@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Cosméticos comprados (por unidades) y qué tiene equipado cada especie.
-// Cada unidad se puede usar en una sola mascota a la vez: libres = compradas - equipadas.
+// Cosméticos compradosy qué tiene equipado cada especie.
 public class CosmeticInventoryManager : MonoBehaviour
 {
     static CosmeticInventoryManager instance;
 
-    // Si alguien lo pide antes de su Awake, lo busca en la escena
     public static CosmeticInventoryManager Instance
     {
         get
@@ -42,7 +40,6 @@ public class CosmeticInventoryManager : MonoBehaviour
         if (instance == null) instance = this;
     }
 
-    // El guardado puede usarla antes del Awake, por eso se busca a demanda
     CreatureCollectionManager Collection =>
         collection != null ? collection : collection = FindAnyObjectByType<CreatureCollectionManager>();
 
@@ -51,7 +48,7 @@ public class CosmeticInventoryManager : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // La mascota activa cambió: los títeres redibujan sus cosméticos
+    // La mascota activa cambió:  redibujan los cosméticos
     public void SetActiveSpecies(string speciesName)
     {
         if (activeSpecies == speciesName) return;
@@ -104,7 +101,6 @@ public class CosmeticInventoryManager : MonoBehaviour
 
     // ---------- Equipamiento ----------
 
-    // Lo equipado en la mascota activa (lo usan los títeres)
     public CosmeticItem GetEquipped(CosmeticSlot slot) => GetEquipped(activeSpecies, slot);
 
     public CosmeticItem GetEquipped(string speciesName, CosmeticSlot slot)
@@ -125,7 +121,7 @@ public class CosmeticInventoryManager : MonoBehaviour
         OnEquipmentChanged?.Invoke();
     }
 
-    // Si el slot estaba ocupado, reemplaza lo anterior (esa unidad queda libre)
+    // Si el slot estaba ocupado, reemplaza lo anterior 
     bool TryEquip(string speciesName, CosmeticItem item)
     {
         if (item == null || string.IsNullOrEmpty(speciesName)) return false;
@@ -164,7 +160,6 @@ public class CosmeticInventoryManager : MonoBehaviour
                     equips.Add(new CosmeticEquipSave { speciesName = species.Key, itemID = item.ItemID });
     }
 
-    // TryEquip valida que haya unidades libres, así un save inconsistente no duplica ítems
     public void RestoreState(List<CosmeticStackSave> stacks, List<CosmeticEquipSave> equips)
     {
         ownedCounts.Clear();

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// La plata del jugador. Avisa cada vez que cambia para que la UI se actualice.
+// La plata del jugador
 public class EconomyManager : MonoBehaviour
 {
     [SerializeField] private int startingMoney = 50;
@@ -15,8 +15,6 @@ public class EconomyManager : MonoBehaviour
 
     void Awake() => EnsureInitialized();
 
-    // Arranca con la plata inicial. Lo llaman todos los métodos porque el guardado
-    // puede cargar la plata antes de que corra el Awake de este script.
     void EnsureInitialized()
     {
         if (initialized) return;
@@ -24,7 +22,7 @@ public class EconomyManager : MonoBehaviour
         initialized = true;
     }
 
-    // Suma plata (premios de minijuegos, misiones, exploración)
+    // Suma plata
     public void Add(int amount)
     {
         EnsureInitialized();
@@ -32,7 +30,6 @@ public class EconomyManager : MonoBehaviour
         OnMoneyChanged?.Invoke();
     }
 
-    // Intenta pagar algo: si no alcanza devuelve false y no descuenta nada
     public bool TrySpend(int amount)
     {
         EnsureInitialized();

@@ -1,14 +1,11 @@
 using System;
 using UnityEngine;
 
-// El nivel del jugador (distinto del nivel de cada mascota).
-// Sube al dar de comer, jugar con la mascota y reclamar misiones diarias,
-// y desbloquea comidas y cosméticos en la tienda y nuevas mascotas en la exploración.
+// Nivel del jugador desbloquea comidas y cosméticos en la tienda y nuevas mascotas
 public class PlayerProgressionManager : MonoBehaviour
 {
     static PlayerProgressionManager instance;
 
-    // Si alguien lo pide antes de su Awake, lo busca en la escena
     public static PlayerProgressionManager Instance
     {
         get
@@ -22,7 +19,7 @@ public class PlayerProgressionManager : MonoBehaviour
     [Tooltip("XP necesaria para pasar de nivel N a N+1 = N * este valor.")]
     [Min(1), SerializeField] private int xpPerLevelBase = 100;
 
-    // Solo acciones que cuestan algo (comida o energía), para que no se pueda farmear tocando
+    // Solo acciones que cuestan algo (comida o energía)
     [Header("XP por actividades de cuidado")]
     [SerializeField] private int xpPerFeed = 4;
     [SerializeField] private int xpPerPlay = 4;
@@ -56,7 +53,7 @@ public class PlayerProgressionManager : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // Escucha las acciones del jugador y los reclamos de misiones
+    // Escucha las acciones del jugador y las misiones
     void OnEnable()
     {
         QuestEvents.OnReported += HandleQuestEvent;
@@ -70,7 +67,6 @@ public class PlayerProgressionManager : MonoBehaviour
         if (dailyQuests != null) dailyQuests.OnQuestClaimed -= HandleQuestClaimed;
     }
 
-    // De todas las acciones reportadas, solo comer y jugar dan XP de jugador
     void HandleQuestEvent(QuestEventType type, string key, int amount)
     {
         if (type == QuestEventType.FeedCreature) AddXp(xpPerFeed * amount);
@@ -79,7 +75,6 @@ public class PlayerProgressionManager : MonoBehaviour
 
     void HandleQuestClaimed() => AddXp(xpPerQuestClaimed);
 
-    // ¿El jugador ya llegó al nivel que pide algo? (lo usan las tiendas)
     public bool IsUnlocked(int requiredLevel) => level >= requiredLevel;
 
     // Restaura el nivel y la XP desde el archivo de guardado
@@ -90,7 +85,6 @@ public class PlayerProgressionManager : MonoBehaviour
         OnProgressChanged?.Invoke();
     }
 
-    // Suma XP y sube de nivel las veces que haga falta
     void AddXp(int amount)
     {
         if (amount <= 0) return;

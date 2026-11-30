@@ -6,7 +6,7 @@ public class DeckLayoutAnchor : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] private Transform boardTransform;
 
-    [Header("Alineación Relativa")]
+    [Header("AlineaciÃ³n Relativa")]
     [Tooltip("Distancia en unidades locales por debajo del borde inferior del tablero.")]
     [SerializeField] private float verticalOffset = 1.8f;
     [Tooltip("Espaciado horizontal entre slots.")]
@@ -23,7 +23,7 @@ public class DeckLayoutAnchor : MonoBehaviour
         deckPos.y -= verticalOffset;
         transform.position = deckPos;
 
-        // Distribuir los slots de forma simétrica
+        // Distribuir los slots de forma simetrica
         int count = slots.Length;
         float startX = -(count - 1) * slotSpacing * 0.5f;
 

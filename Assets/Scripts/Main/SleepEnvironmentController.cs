@@ -1,8 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// El ambiente cuando la mascota duerme: baja la luz a modo "noche"
-// y bloquea el cambio de habitación hasta que se despierte.
+// El ambiente cuando la mascota duerme
 [DisallowMultipleComponent]
 public class SleepEnvironmentController : MonoBehaviour
 {
@@ -24,14 +23,12 @@ public class SleepEnvironmentController : MonoBehaviour
     private void OnEnable() => creature.OnCreatureStateChanged += HandleCreatureStateChanged;
     private void OnDisable() => creature.OnCreatureStateChanged -= HandleCreatureStateChanged;
 
-    // Arranca con el estado actual, sin transición
     private void Start()
     {
         lastSleepState = creature.IsSleeping;
         ApplyState(lastSleepState, immediate: true);
     }
 
-    // La mascota avisa por cualquier cambio: solo reacciona si cambió el sueño
     private void HandleCreatureStateChanged()
     {
         if (creature.IsSleeping == lastSleepState) return;
@@ -40,7 +37,7 @@ public class SleepEnvironmentController : MonoBehaviour
         ApplyState(lastSleepState, immediate: false);
     }
 
-    // Bloquea o libera el carrusel y cambia la luz (de golpe o con transición)
+    // Bloquea o libera el carrusel y cambia la luz
     private void ApplyState(bool isSleeping, bool immediate)
     {
         roomCarousel.IsLocked = isSleeping;
@@ -60,7 +57,6 @@ public class SleepEnvironmentController : MonoBehaviour
         }
     }
 
-    // Pasa la intensidad y el color de la luz al de día o noche en transitionDuration segundos
     private IEnumerator TransitionLightRoutine(bool isSleeping)
     {
         float startIntensity = directionalLight.intensity;

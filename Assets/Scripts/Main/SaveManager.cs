@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Guarda y carga la partida en save.json (con copia de respaldo save.bak).
-// Corre después del Awake del resto de los managers, pero antes de cualquier Start.
+// Guarda y carga la partida
 [DefaultExecutionOrder(100)]
 public class SaveManager : MonoBehaviour
 {
@@ -21,7 +20,6 @@ public class SaveManager : MonoBehaviour
     [Tooltip("Segundos entre guardados automáticos (0 = desactivado)")]
     [SerializeField] private float autoSaveInterval = 60f;
 
-    // Si la carga falló a mitad de camino no se guarda, para no pisar el archivo con datos incompletos
     bool canSave = true;
     float nextAutoSave;
 
@@ -44,7 +42,6 @@ public class SaveManager : MonoBehaviour
 
     void OnApplicationQuit() => Save();
 
-    // En el celular la app casi nunca se "cierra": se guarda al pasar a segundo plano
     void OnApplicationPause(bool paused)
     {
         if (paused) Save();
@@ -66,7 +63,7 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    // Escribe a un temporal y recién después reemplaza: si se corta a mitad, el save anterior queda intacto
+    // Escribe a un temporal y recién después reemplaza
     static void WriteSafely(string json)
     {
         File.WriteAllText(TempPath, json);
@@ -111,7 +108,6 @@ public class SaveManager : MonoBehaviour
 
     // ---------- Cargar ----------
 
-    // Prueba el save principal y, si está roto, el de respaldo
     void Load()
     {
         GameSaveData data = TryRead(SavePath) ?? TryRead(BackupPath);
@@ -128,7 +124,6 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    // null si no existe o está corrupto (el corrupto se aparta para no perderlo)
     static GameSaveData TryRead(string path)
     {
         if (!File.Exists(path)) return null;
@@ -157,7 +152,6 @@ public class SaveManager : MonoBehaviour
             int index = collection.IndexOfSpecies(entry.speciesName);
             if (index < 0) continue;
 
-            // Un save del formato anterior no trae el estado: esa mascota arranca con los valores por defecto
             collection.SetState(index, entry.state.level >= 1 ? entry.state : CreatureSaveState.Default);
         }
 
@@ -175,7 +169,6 @@ public class SaveManager : MonoBehaviour
 
     // ---------- Debug ----------
 
-    // Click derecho sobre el componente en el Inspector para empezar de cero (también corta la exploración)
     [ContextMenu("Borrar Archivo Save.json")]
     void DeleteSaveFile()
     {

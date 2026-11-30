@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// Sistema de Object Pooling Centralizado y Agnóstico.
+// Sistema de Object Pooling Centralizado y Agnï¿½stico.
 public class PoolManager : MonoBehaviour
 {
     public static PoolManager Instance { get; private set; }
 
-    [Header("Configuración Global")]
+    [Header("Configuraciï¿½n Global")]
     [SerializeField] private int defaultCapacity = 10;
     [SerializeField] private int maxSize = 100;
 

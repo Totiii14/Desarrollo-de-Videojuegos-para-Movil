@@ -43,7 +43,6 @@ public class DailyQuestManager : MonoBehaviour
     public IReadOnlyList<ActiveQuest> Quests => quests;
     public bool IsAdAvailable => adProvider != null && adProvider.IsReady && !adInProgress;
 
-    // El "día" arranca a la hora de reinicio
     DateTime LogicalToday => DateTime.Now.AddHours(-resetHour).Date;
 
     public TimeSpan TimeUntilReset
@@ -57,13 +56,12 @@ public class DailyQuestManager : MonoBehaviour
         }
     }
 
-    // El guardado puede restaurar antes del Awake, por eso CheckDayRollover se llama desde varios lados
     void Awake() => CheckDayRollover();
 
     void OnEnable() => QuestEvents.OnReported += HandleReported;
     void OnDisable() => QuestEvents.OnReported -= HandleReported;
 
-    // Revisa una vez por segundo si cambió el día
+    // Revisa si cambió el día
     void Update()
     {
         if (Time.unscaledTime < nextDayCheckTime) return;
@@ -87,8 +85,6 @@ public class DailyQuestManager : MonoBehaviour
         OnQuestsChanged?.Invoke();
     }
 
-    // Mezcla el pool con una semilla del día (mismo día = mismas misiones),
-    // priorizando misiones de tipos distintos
     void RollQuests(DateTime day)
     {
         quests.Clear();
@@ -180,7 +176,6 @@ public class DailyQuestManager : MonoBehaviour
         return data;
     }
 
-    // Solo restaura si el guardado es de hoy; si no, quedan las misiones nuevas
     public void RestoreState(DailyQuestSaveData data)
     {
         CheckDayRollover();

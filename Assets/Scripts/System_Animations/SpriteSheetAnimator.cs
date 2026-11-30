@@ -7,8 +7,8 @@ public class SpriteSheetAnimator : MonoBehaviour
 {
     public event Action<SpriteAnimationData> OnAnimationCompleted;
 
-    [Header("NormalizaciÛn de Escala")]
-    [Tooltip("Fuerza a que todos los sprites mantengan el mismo tamaÒo fÌsico en unidades de mundo sin importar su resoluciÛn en pÌxeles.")]
+    [Header("Normalizaci√≥n de Escala")]
+    [Tooltip("Fuerza a que todos los sprites mantengan el mismo tama√±o f√≠sico en unidades de mundo sin importar su resoluci√≥n en p√≠xeles.")]
     [SerializeField] private bool normalizeSpriteDimensions = true;
     [SerializeField] private Vector2 targetWorldSize = new Vector2(1.5f, 1.5f);
 
@@ -63,17 +63,13 @@ public class SpriteSheetAnimator : MonoBehaviour
         currentFrame = -1;
     }
 
-    /// <summary>
-    /// Congela la animaciÛn exactamente en el fotograma que se est· renderizando actualmente.
-    /// </summary>
+    // Congela la animaci√≥n exactamente en el fotograma que se est√© renderizando actualmente.
     public void FreezeCurrentFrame()
     {
         isPlaying = false;
     }
 
-    /// <summary>
-    /// Detiene la animaciÛn y restaura un sprite est·tico original.
-    /// </summary>
+    // Detiene la animaci√≥n y restaura un sprite est√©tico original.
     public void ResetToStaticSprite(Sprite staticSprite)
     {
         isPlaying = false;

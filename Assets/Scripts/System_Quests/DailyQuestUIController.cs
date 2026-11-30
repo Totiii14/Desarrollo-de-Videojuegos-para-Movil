@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Panel de misiones diarias: una fila por misión y el tiempo hasta las próximas
+// Panel de misiones diarias
 public class DailyQuestUIController : MonoBehaviour
 {
     [Header("Referencias")]
@@ -96,7 +96,6 @@ public class DailyQuestUIController : MonoBehaviour
         }
     }
 
-    // Elemento del arreglo o null si no existe
     static T At<T>(T[] array, int index) where T : class
     {
         return array != null && index < array.Length ? array[index] : null;

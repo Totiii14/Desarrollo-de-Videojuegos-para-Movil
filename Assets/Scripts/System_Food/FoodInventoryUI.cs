@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// La lista de comida de la cocina: crea un slot por cada comida conocida
-// y mantiene actualizada la cantidad que muestra cada uno.
+// La lista de comida y mantiene actualizada cantidades
 [DisallowMultipleComponent]
 public class FoodInventoryUI : MonoBehaviour
 {
@@ -17,7 +16,7 @@ public class FoodInventoryUI : MonoBehaviour
     private readonly List<FoodSlotUI> slots = new List<FoodSlotUI>();
     private bool isBuilt;
 
-    // La primera vez arma la lista; las siguientes (al volver a la cocina) solo actualiza las cantidades
+    // arma la lista
     private void OnEnable()
     {
         inventoryManager.OnInventoryChanged += RefreshAllSlots;
@@ -31,7 +30,7 @@ public class FoodInventoryUI : MonoBehaviour
         inventoryManager.OnInventoryChanged -= RefreshAllSlots;
     }
 
-    // Borra lo que haya en el contenedor y crea un slot por comida, ya conectado al arrastre
+    // crea un slot por comida, ya conectado al arrastre
     private void BuildSlots()
     {
         for (int i = contentRoot.childCount - 1; i >= 0; i--)

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Una fila de la tienda de cosméticos; solo muestra lo que le dice CosmeticShopUIController
+// muestra lo que le dice CosmeticShopUIController
 public class CosmeticShopRow : MonoBehaviour
 {
     [Header("Referencias del prefab")]

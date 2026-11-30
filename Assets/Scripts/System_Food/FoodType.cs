@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Los datos de una comida: su nombre, cuánto cuesta en la tienda,
-// desde qué nivel del jugador se puede comprar y su ícono.
+// Los datos de una comida
 [CreateAssetMenu(fileName = "NewFoodType", menuName = "Criaturas/Tipo de Comida")]
 public class FoodType : ScriptableObject
 {

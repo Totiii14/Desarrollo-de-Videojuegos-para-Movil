@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-// Tienda de cosméticos: una fila por ítem con un botón que cambia según el estado
-// para la mascota activa: UNEQUIP (lo tiene puesto), EQUIP (hay unidades libres) o BUY.
+// Tienda de cosméticos
 public class CosmeticShopUIController : MonoBehaviour
 {
     enum RowAction { Buy, Equip, Unequip }
@@ -54,7 +53,6 @@ public class CosmeticShopUIController : MonoBehaviour
 
     bool IsUnlocked(CosmeticItem item) => Progression == null || Progression.IsUnlocked(item.RequiredPlayerLevel);
 
-    // Borra las filas de ejemplo del prefab y crea una por ítem
     void BuildRows()
     {
         foreach (CosmeticShopRow placeholder in rowsContainer.GetComponentsInChildren<CosmeticShopRow>(true))

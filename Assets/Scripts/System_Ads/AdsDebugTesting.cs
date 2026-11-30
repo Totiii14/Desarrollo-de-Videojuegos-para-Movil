@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Panel de prueba de anuncios (objeto Debug_Ads, desactivado en la escena)
+// Panel de prueba de anuncios
 [DisallowMultipleComponent]
 public class AdsDebugTesting : MonoBehaviour
 {

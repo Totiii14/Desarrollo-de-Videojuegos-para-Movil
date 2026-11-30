@@ -2,8 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Un slot de la lista de comida: el ícono y cuántas unidades quedan.
-// Si no queda ninguna, el ícono se ve transparente y no se puede arrastrar.
+// Un slot de la lista de comida
 [RequireComponent(typeof(UIDragToWorldDispatcher))]
 public class FoodSlotUI : MonoBehaviour
 {

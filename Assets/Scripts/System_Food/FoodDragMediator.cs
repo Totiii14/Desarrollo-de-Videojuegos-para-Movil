@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Lleva la comida desde la lista hasta la mascota. Al arrastrar un slot muestra una copia
-// de la comida en el mundo que sigue al dedo; si se suelta sobre la boca de la mascota, se la come.
+// Lleva la comida desde la lista hasta la mascota
 [DisallowMultipleComponent]
 public class FoodDragMediator : MonoBehaviour
 {
@@ -20,7 +19,6 @@ public class FoodDragMediator : MonoBehaviour
     private Plane projectionPlane;
     private FoodSlotUI activeSlot;
 
-    // Deja la copia escondida y por delante de todo lo demás
     private void Awake()
     {
         if (mainCamera == null) mainCamera = Camera.main;
@@ -28,7 +26,6 @@ public class FoodDragMediator : MonoBehaviour
         proxyRenderer.gameObject.SetActive(false);
     }
 
-    // FoodInventoryUI le pasa cada slot que crea para escuchar sus arrastres
     public void RegisterSlot(FoodSlotUI slot)
     {
         slot.DragDispatcher.OnDragInitiated += HandleDragStarted;
@@ -55,7 +52,7 @@ public class FoodDragMediator : MonoBehaviour
         if (activeSlot != null) MoveProxyTo(eventData.position);
     }
 
-    // Al soltar: si cayó sobre la mascota le da la comida; en cualquier caso esconde la copia
+    // Si cayó sobre la mascota le da la comida
     private void HandleDragEnded(UIDragToWorldDispatcher dispatcher, PointerEventData eventData)
     {
         if (activeSlot == null) return;
@@ -67,7 +64,6 @@ public class FoodDragMediator : MonoBehaviour
         activeSlot = null;
     }
 
-    // Plano frente a la cámara, apenas delante de la mascota, donde se dibuja la comida arrastrada
     private void UpdateProjectionPlane()
     {
         Vector3 target = feedingReceiver.transform.position;
@@ -76,7 +72,6 @@ public class FoodDragMediator : MonoBehaviour
         projectionPlane = new Plane(-mainCamera.transform.forward, new Vector3(0f, 0f, planeZ));
     }
 
-    // Pone la copia donde el dedo toca ese plano
     private void MoveProxyTo(Vector2 screenPosition)
     {
         Ray ray = mainCamera.ScreenPointToRay(screenPosition);
