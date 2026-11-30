@@ -1,16 +1,13 @@
 using System;
 using UnityEngine;
 
+// Lógica de la mascota activa: stats, desgaste y acciones del jugador
 public class Creature : MonoBehaviour
 {
     public event Action OnCreatureStateChanged;
 
     [Header("Anclaje Visual (hijo de la cámara)")]
     [SerializeField] private Transform visualAnchor;
-
-    [Header("Alimentación")]
-    [SerializeField] private CreatureFeedingReceiver feedingReceiver;
-    [SerializeField] private FoodInventoryManager inventoryManager;
 
     [Header("Sonidos")]
     [SerializeField] private AudioClip petSound;
@@ -39,7 +36,7 @@ public class Creature : MonoBehaviour
     const float MinDecayMultiplier = 0.2f;
     const float NeglectAffinityThreshold = 30f;
     const float MaxNeglectDecayMultiplier = 1.5f;
-    const float HurtStatsThreshold = 40f;
+    const float HurtAffinityThreshold = 35f;
     const float DirtyAffinityThreshold = 50f;
 
     CreatureSpecies species;
@@ -52,18 +49,9 @@ public class Creature : MonoBehaviour
     public float Xp => xp;
     public float XpToNextLevel => level * XpPerLevelBase;
 
-    bool IsHurt => (hunger + energy + affinity) / 3f < HurtStatsThreshold;
+    bool IsHurt => affinity < HurtAffinityThreshold;
+    // 0 = limpia, 1 = sucia; empieza a ensuciarse con afinidad menor al umbral
     float DirtinessFactor => Mathf.InverseLerp(DirtyAffinityThreshold, 0f, affinity);
-
-    void Awake()
-    {
-        if (feedingReceiver == null) return;
-
-        feedingReceiver.BindCreature(this, inventoryManager);
-
-        FoodDragMediator mediator = FindAnyObjectByType<FoodDragMediator>();
-        if (mediator != null) mediator.SetReceiver(feedingReceiver);
-    }
 
     void OnEnable()
     {
@@ -99,6 +87,7 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
+    // Reemplaza el títere anterior por el de la especie actual
     void SpawnPuppet()
     {
         if (currentPuppet != null)
@@ -143,6 +132,7 @@ public class Creature : MonoBehaviour
         xp = xp
     };
 
+    // Desgaste con el tiempo; subir de nivel lo frena y el descuido lo acelera
     void Update()
     {
         if (species == null) return;
@@ -254,6 +244,7 @@ public class Creature : MonoBehaviour
         OnCreatureStateChanged?.Invoke();
     }
 
+    // El que la llama avisa el cambio
     void AddXp(float amount)
     {
         xp += amount;

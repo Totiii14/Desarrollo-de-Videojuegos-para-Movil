@@ -2,23 +2,23 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// Panel de misiones diarias: una fila por misión y el tiempo hasta las próximas
 public class DailyQuestUIController : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] private DailyQuestManager manager;
 
-    [Header("Filas (mismo indice = misma mision del dia). La cantidad de filas la marca claimButtons.")]
+    [Header("Filas (mismo índice = misma misión). La cantidad la marca claimButtons")]
     [SerializeField] private GameObject[] rowRoots;
     [SerializeField] private TMP_Text[] titleLabels;
     [SerializeField] private TMP_Text[] descriptionLabels;
     [SerializeField] private TMP_Text[] progressLabels;
     [SerializeField] private TMP_Text[] rewardLabels;
     [SerializeField] private Slider[] progressBars;
-    [SerializeField] private Image[] iconImages;
     [SerializeField] private Button[] claimButtons;
     [SerializeField] private TMP_Text[] claimButtonLabels;
 
-    [Header("Reclamar con anuncio")]
+    [Header("Reclamar con anuncio (opcional)")]
     [SerializeField] private Button[] adClaimButtons;
 
     [Header("Otros")]
@@ -28,16 +28,11 @@ public class DailyQuestUIController : MonoBehaviour
 
     void OnEnable()
     {
-        int rows = claimButtons.Length;
-        for (int i = 0; i < rows; i++)
+        for (int i = 0; i < claimButtons.Length; i++)
         {
             int index = i;
-
-            if (claimButtons[index] != null)
-            {
-                claimButtons[index].onClick.RemoveAllListeners();
-                claimButtons[index].onClick.AddListener(() => manager.TryClaim(index));
-            }
+            claimButtons[index].onClick.RemoveAllListeners();
+            claimButtons[index].onClick.AddListener(() => manager.TryClaim(index));
 
             Button adButton = At(adClaimButtons, index);
             if (adButton != null)
@@ -52,10 +47,7 @@ public class DailyQuestUIController : MonoBehaviour
         manager.OnQuestsChanged += Refresh;
     }
 
-    void OnDisable()
-    {
-        manager.OnQuestsChanged -= Refresh;
-    }
+    void OnDisable() => manager.OnQuestsChanged -= Refresh;
 
     void Update()
     {
@@ -66,8 +58,7 @@ public class DailyQuestUIController : MonoBehaviour
 
     void UpdateTimer()
     {
-        if (resetTimerText == null) return;
-        resetTimerText.text = "Nuevas misiones en " + manager.TimeUntilReset.ToString(@"hh\:mm\:ss");
+        UIUtils.SetText(resetTimerText, "New quests in " + manager.TimeUntilReset.ToString(@"hh\:mm\:ss"));
     }
 
     void Refresh()
@@ -77,10 +68,8 @@ public class DailyQuestUIController : MonoBehaviour
         for (int i = 0; i < claimButtons.Length; i++)
         {
             bool hasQuest = i < quests.Count;
-
             GameObject root = At(rowRoots, i);
-            if (root != null) 
-                root.SetActive(hasQuest);
+            if (root != null) root.SetActive(hasQuest);
             if (!hasQuest) continue;
 
             DailyQuestManager.ActiveQuest quest = quests[i];
@@ -99,24 +88,15 @@ public class DailyQuestUIController : MonoBehaviour
                 bar.value = quest.Fraction;
             }
 
-            Image icon = At(iconImages, i);
-            if (icon != null)
-            {
-                icon.sprite = def.Icon;
-                icon.enabled = def.Icon != null;
-            }
-
-            bool canClaim = quest.IsCompleted && !quest.Claimed;
-            if (claimButtons[i] != null) 
-                claimButtons[i].interactable = canClaim;
-            UIUtils.SetText(At(claimButtonLabels, i), quest.Claimed ? "Reclamado" : canClaim ? "Reclamar" : "En curso");
+            claimButtons[i].interactable = quest.CanClaim;
+            UIUtils.SetText(At(claimButtonLabels, i), quest.Claimed ? "Claimed" : quest.CanClaim ? "Claim" : "In progress");
 
             Button adButton = At(adClaimButtons, i);
-            if (adButton != null)
-                adButton.gameObject.SetActive(canClaim && manager.IsAdAvailable);
+            if (adButton != null) adButton.gameObject.SetActive(quest.CanClaim && manager.IsAdAvailable);
         }
     }
 
+    // Elemento del arreglo o null si no existe
     static T At<T>(T[] array, int index) where T : class
     {
         return array != null && index < array.Length ? array[index] : null;

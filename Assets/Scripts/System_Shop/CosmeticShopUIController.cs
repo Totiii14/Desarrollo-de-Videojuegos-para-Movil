@@ -1,15 +1,9 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-// Tienda de cosméticos. Instancia una fila (CosmeticRow) por cada item de
-// CosmeticInventoryManager.KnownCosmetics marcado como "Is Purchasable In Shop".
-//
-// Cada fila tiene un solo botón que cambia según el estado del item para la criatura actual:
-// - UNEQUIP: la criatura actual lo tiene puesto.
-// - EQUIP:   hay al menos una unidad libre (comprada y sin usar por ninguna criatura).
-// - BUY:     no hay unidades libres (nunca se compró o todas las copias están en otras criaturas).
+// Tienda de cosméticos: una fila por ítem con un botón que cambia según el estado
+// para la mascota activa: UNEQUIP (lo tiene puesto), EQUIP (hay unidades libres) o BUY.
 public class CosmeticShopUIController : MonoBehaviour
 {
     enum RowAction { Buy, Equip, Unequip }
@@ -20,7 +14,7 @@ public class CosmeticShopUIController : MonoBehaviour
 
     [Header("Filas")]
     [SerializeField] private CosmeticShopRow rowPrefab;
-    [Tooltip("Content del ScrollView donde se instancian las filas.")]
+    [Tooltip("Content del ScrollView donde se crean las filas")]
     [SerializeField] private Transform rowsContainer;
 
     [Header("Textos del botón")]
@@ -36,12 +30,11 @@ public class CosmeticShopUIController : MonoBehaviour
     [SerializeField] private float resultTextDuration = 2.5f;
 
     readonly List<CosmeticShopRow> rows = new List<CosmeticShopRow>();
-    Coroutine clearResultCoroutine;
+
+    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
 
     void OnEnable()
     {
-        if (inventory == null) inventory = CosmeticInventoryManager.Instance;
-        if (economy == null) economy = FindAnyObjectByType<EconomyManager>();
         if (rows.Count == 0) BuildRows();
 
         Refresh();
@@ -59,25 +52,17 @@ public class CosmeticShopUIController : MonoBehaviour
         if (Progression != null) Progression.OnProgressChanged -= Refresh;
     }
 
-    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
-
     bool IsUnlocked(CosmeticItem item) => Progression == null || Progression.IsUnlocked(item.RequiredPlayerLevel);
 
+    // Borra las filas de ejemplo del prefab y crea una por ítem
     void BuildRows()
     {
-        if (rowPrefab == null || rowsContainer == null)
-        {
-            Debug.LogError("[CosmeticShopUIController] Falta asignar Row Prefab o Rows Container.", this);
-            return;
-        }
-
-        // Borra filas de ejemplo que hayan quedado puestas a mano en el Content
         foreach (CosmeticShopRow placeholder in rowsContainer.GetComponentsInChildren<CosmeticShopRow>(true))
             Destroy(placeholder.gameObject);
 
         foreach (CosmeticItem item in inventory.KnownCosmetics)
         {
-            if (item == null || !item.IsPurchasableInShop) continue;
+            if (item == null) continue;
 
             CosmeticShopRow row = Instantiate(rowPrefab, rowsContainer);
             row.Bind(item, OnActionPressed);
@@ -95,20 +80,16 @@ public class CosmeticShopUIController : MonoBehaviour
     void OnActionPressed(CosmeticShopRow row)
     {
         CosmeticItem item = row.Item;
-        if (item == null) return;
 
         switch (GetAction(item))
         {
             case RowAction.Unequip:
                 inventory.UnequipFromActive(item);
-                SetResultText("Unequipped.");
+                ShowResult("Unequipped.");
                 break;
-
             case RowAction.Equip:
-                if (inventory.TryEquipOnActive(item))
-                    SetResultText("Equipped.");
+                if (inventory.TryEquipOnActive(item)) ShowResult("Equipped.");
                 break;
-
             case RowAction.Buy:
                 Buy(item);
                 break;
@@ -119,63 +100,40 @@ public class CosmeticShopUIController : MonoBehaviour
     {
         if (!IsUnlocked(item))
         {
-            SetResultText($"Unlocks at level {item.RequiredPlayerLevel}.");
+            ShowResult($"Unlocks at level {item.RequiredPlayerLevel}.");
             return;
         }
 
         if (!inventory.CanBuyMore(item))
         {
-            SetResultText("Max units reached.");
-            return;
-        }
-
-        if (item.CurrencyType != CurrencyType.Soft)
-        {
-            SetResultText("Coming Soon...");
+            ShowResult("Max units reached.");
             return;
         }
 
         if (!economy.TrySpend(item.Price))
         {
-            SetResultText("Not enough money.");
+            ShowResult("Not enough money.");
             return;
         }
 
         inventory.AddUnit(item);
         AudioManager.Play(buySound);
 
-        // Se equipa sola sólo si la criatura actual tiene ese slot libre;
-        // si no, queda como unidad libre y el botón pasa a EQUIP
+        // Se equipa sola si la mascota tiene ese slot libre; si no, queda libre para equipar después
         if (inventory.HasActiveSpecies && inventory.GetEquipped(item.Slot) == null)
         {
             inventory.TryEquipOnActive(item);
-            SetResultText("Bought and equipped.");
+            ShowResult("Bought and equipped.");
         }
         else
         {
-            SetResultText("Bought.");
+            ShowResult("Bought.");
         }
     }
 
-    void SetResultText(string message)
-    {
-        if (resultText == null) return;
+    void ShowResult(string message) => UIUtils.ShowTemporary(resultText, message, resultTextDuration);
 
-        if (clearResultCoroutine != null)
-            StopCoroutine(clearResultCoroutine);
-
-        resultText.text = message;
-
-        if (!string.IsNullOrEmpty(message))
-            clearResultCoroutine = StartCoroutine(ClearResultTextAfterDelay());
-    }
-
-    IEnumerator ClearResultTextAfterDelay()
-    {
-        yield return new WaitForSeconds(resultTextDuration);
-        resultText.text = "";
-    }
-
+    // Actualiza texto del botón, precio y unidades de cada fila
     void Refresh()
     {
         int max = inventory.MaxUnitsPerItem;
@@ -183,10 +141,7 @@ public class CosmeticShopUIController : MonoBehaviour
         foreach (CosmeticShopRow row in rows)
         {
             CosmeticItem item = row.Item;
-            if (item == null) continue;
-
             int owned = inventory.GetOwnedCount(item);
-            int free = inventory.GetFreeCount(item);
             bool unlocked = IsUnlocked(item);
             bool maxed = owned >= max;
             RowAction action = GetAction(item);
@@ -195,18 +150,18 @@ public class CosmeticShopUIController : MonoBehaviour
                               : action == RowAction.Equip ? equipText
                               : buyText;
 
-            // EQUIP/UNEQUIP siempre disponibles (lo comprado sigue usable aunque cambie el nivel requerido)
+            // Lo ya comprado se puede equipar aunque no llegues al nivel
             bool interactable = action == RowAction.Buy
                 ? unlocked && !maxed
                 : action == RowAction.Unequip || inventory.HasActiveSpecies;
 
-            // El precio sólo tiene sentido cuando la acción es comprar
+            // El precio solo se muestra si la acción es comprar
             string price = action != RowAction.Buy ? ""
-                         : !unlocked ? "Nv. " + item.RequiredPlayerLevel
+                         : !unlocked ? "Lv. " + item.RequiredPlayerLevel
                          : maxed ? "MAX"
                          : item.Price.ToString();
 
-            string ownedText = owned > 0 ? $"x{owned} ({free} free)" : "";
+            string ownedText = owned > 0 ? $"x{owned} ({inventory.GetFreeCount(item)} free)" : "";
 
             row.SetState(buttonText, interactable, price, ownedText);
         }

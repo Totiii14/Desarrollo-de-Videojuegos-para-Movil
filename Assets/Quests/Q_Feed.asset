@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Q_Feed
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questID: feed_1
-  title: Dale de comer a tu mascota
+  title: Feed your pet
   description: 
   icon: {fileID: 0}
   eventType: 0

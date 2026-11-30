@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Q_Spend
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questID: spend_10
-  title: Gasta 10 monedas
+  title: Spend 10 coins
   description: 
   icon: {fileID: 0}
   eventType: 5

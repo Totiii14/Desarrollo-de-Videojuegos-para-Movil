@@ -4,24 +4,16 @@ using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
 
+// Barras de stats, nivel y XP de la mascota, y los botones de jugar y dormir
 public class CreatureUIController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Creature creature;
-    [SerializeField] private FoodInventoryManager inventory;
 
     [Header("UI - Sliders")]
     [SerializeField] private Slider hungerSlider;
     [SerializeField] private Slider energySlider;
     [SerializeField] private Slider affinitySlider;
-
-    [Header("UI - food")]
-    [SerializeField] private FoodType[] foodTypes;
-    [SerializeField] private Button[] feedButtons;
-    [SerializeField] private TMP_Text feedFeedbackText;
-    [SerializeField] private float feedFeedbackDuration = 2.5f;
-
-    Coroutine clearFeedbackCoroutine;
 
     [Header("UI - buttons")]
     [SerializeField] private Button playButton;
@@ -46,8 +38,15 @@ public class CreatureUIController : MonoBehaviour
         ApplyStatIconTints(hungerSlider);
         ApplyStatIconTints(energySlider);
         ApplyStatIconTints(affinitySlider);
+
+        if (xpSlider != null)
+        {
+            xpSlider.minValue = 0f;
+            xpSlider.maxValue = 1f;
+        }
     }
 
+    // Fondo del ícono apagado, relleno a color
     void ApplyStatIconTints(Slider slider)
     {
         if (slider == null) return;
@@ -62,22 +61,18 @@ public class CreatureUIController : MonoBehaviour
 
     void OnEnable()
     {
-        if (creature != null)
-            creature.OnCreatureStateChanged += HandleStateChangedImmediate;
-
+        creature.OnCreatureStateChanged += HandleStateChanged;
         if (PlayerProgressionManager.Instance != null)
-            PlayerProgressionManager.Instance.OnProgressChanged += HandleStateChangedImmediate;
+            PlayerProgressionManager.Instance.OnProgressChanged += HandleStateChanged;
 
         RefreshAllBars(instant: true);
     }
 
     void OnDisable()
     {
-        if (creature != null)
-            creature.OnCreatureStateChanged -= HandleStateChangedImmediate;
-
+        creature.OnCreatureStateChanged -= HandleStateChanged;
         if (PlayerProgressionManager.Instance != null)
-            PlayerProgressionManager.Instance.OnProgressChanged -= HandleStateChangedImmediate;
+            PlayerProgressionManager.Instance.OnProgressChanged -= HandleStateChanged;
 
         StopAllCoroutines();
 
@@ -87,53 +82,18 @@ public class CreatureUIController : MonoBehaviour
         if (xpSlider != null) xpSlider.DOKill();
     }
 
-
-
-
     void Start()
     {
-        int foodButtonCount = Mathf.Min(foodTypes.Length, feedButtons.Length);
-        for (int i = 0; i < foodButtonCount; i++)
-        {
-            int index = i;
-            feedButtons[index].onClick.AddListener(() => OnFeed(foodTypes[index]));
-        }
-
-        if (playButton != null) playButton.onClick.AddListener(OnPlayPressed);
-        if (sleepButton != null) sleepButton.onClick.AddListener(OnSleepPressed);
+        if (playButton != null) playButton.onClick.AddListener(creature.Play);
+        if (sleepButton != null) sleepButton.onClick.AddListener(creature.Sleep);
 
         RefreshAllBars(instant: true);
         StartCoroutine(PassiveUIRefreshRoutine());
     }
 
-    void HandleStateChangedImmediate()
-    {
-        RefreshAllBars(instant: false);
-    }
+    void HandleStateChanged() => RefreshAllBars(instant: false);
 
-    void OnFeed(FoodType food)
-    {
-        if (inventory == null)
-        {
-            SetFeedFeedback("Error: Inventario no asignado.");
-            return;
-        }
-
-        if (inventory.TryConsume(food))
-        {
-            creature.Feed(food);
-            SetFeedFeedback("");
-        }
-        else
-        {
-            SetFeedFeedback("No tenés esa comida.");
-            if (feedFeedbackText != null) feedFeedbackText.transform.DOShakePosition(0.3f, 10f);
-        }
-    }
-
-    void OnPlayPressed() => creature.Play();
-    void OnSleepPressed() => creature.Sleep();
-
+    // Refresco periódico para que se vea el desgaste
     IEnumerator PassiveUIRefreshRoutine()
     {
         WaitForSeconds wait = new WaitForSeconds(refreshInterval);
@@ -144,64 +104,26 @@ public class CreatureUIController : MonoBehaviour
         }
     }
 
-    public void RefreshAllBars(bool instant)
+    void RefreshAllBars(bool instant)
     {
-        if (creature == null) return;
-
-        float targetHunger = Mathf.Clamp01(creature.hunger / 100f);
-        float targetEnergy = Mathf.Clamp01(creature.energy / 100f);
-        float targetAffinity = Mathf.Clamp01(creature.affinity / 100f);
-
-        // Cálculo normalizado de XP de la mascota (0.0 a 1.0)
         float targetXp = creature.XpToNextLevel > 0f ? Mathf.Clamp01(creature.Xp / creature.XpToNextLevel) : 0f;
 
-        if (instant)
-        {
-            if (hungerSlider != null) { hungerSlider.DOKill(); hungerSlider.value = targetHunger; }
-            if (energySlider != null) { energySlider.DOKill(); energySlider.value = targetEnergy; }
-            if (affinitySlider != null) { affinitySlider.DOKill(); affinitySlider.value = targetAffinity; }
-            if (xpSlider != null)
-            {
-                xpSlider.DOKill();
-                xpSlider.minValue = 0f;
-                xpSlider.maxValue = 1f;
-                xpSlider.value = targetXp;
-            }
-        }
-        else
-        {
-            if (hungerSlider != null) hungerSlider.DOValue(targetHunger, sliderAnimationDuration).SetEase(Ease.OutQuad);
-            if (energySlider != null) energySlider.DOValue(targetEnergy, sliderAnimationDuration).SetEase(Ease.OutQuad);
-            if (affinitySlider != null) affinitySlider.DOValue(targetAffinity, sliderAnimationDuration).SetEase(Ease.OutQuad);
-            if (xpSlider != null)
-            {
-                xpSlider.minValue = 0f;
-                xpSlider.maxValue = 1f;
-                xpSlider.DOKill();
-                xpSlider.DOValue(targetXp, sliderAnimationDuration).SetEase(Ease.OutQuad);
-            }
-        }
+        SetSlider(hungerSlider, creature.hunger / 100f, instant);
+        SetSlider(energySlider, creature.energy / 100f, instant);
+        SetSlider(affinitySlider, creature.affinity / 100f, instant);
+        SetSlider(xpSlider, targetXp, instant);
 
         if (levelLabel != null)
-            UIUtils.SetText(levelLabel, $"Nv. {creature.Level}");
+            UIUtils.SetText(levelLabel, $"Lv. {creature.Level}");
     }
 
-
-
-    void SetFeedFeedback(string message)
+    void SetSlider(Slider slider, float value, bool instant)
     {
-        if (feedFeedbackText == null) return;
+        if (slider == null) return;
 
-        if (clearFeedbackCoroutine != null) StopCoroutine(clearFeedbackCoroutine);
-        feedFeedbackText.text = message;
-
-        if (!string.IsNullOrEmpty(message))
-            clearFeedbackCoroutine = StartCoroutine(ClearFeedbackAfterDelay());
-    }
-
-    IEnumerator ClearFeedbackAfterDelay()
-    {
-        yield return new WaitForSeconds(feedFeedbackDuration);
-        feedFeedbackText.text = "";
+        value = Mathf.Clamp01(value);
+        slider.DOKill();
+        if (instant) slider.value = value;
+        else slider.DOValue(value, sliderAnimationDuration).SetEase(Ease.OutQuad);
     }
 }

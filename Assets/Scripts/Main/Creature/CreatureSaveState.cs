@@ -1,5 +1,4 @@
-// La "foto" de los stats de una mascota. La colección guarda una por especie
-// y el SaveManager las escribe en el archivo de guardado.
+// Los stats de una mascota, guarda una por especie y el SaveManager las usa.
 [System.Serializable]
 public struct CreatureSaveState
 {

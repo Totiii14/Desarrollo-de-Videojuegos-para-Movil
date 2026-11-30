@@ -2,8 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Los botones para cambiar de mascota. Antes de cambiar guarda los stats de la actual
-// en la colección y después carga la nueva, salteando las que siguen bloqueadas.
+// Cambio de mascota
 public class CreatureSelectorController : MonoBehaviour
 {
     [Header("Referencias")]
@@ -19,24 +18,22 @@ public class CreatureSelectorController : MonoBehaviour
 
     public int ActiveIndex => activeIndex;
 
-    // Conecta los botones y, si el guardado no eligió ninguna, arranca con la primera desbloqueada
     void Start()
     {
-        previousButton.onClick.AddListener(() => Move(-1));
+        previousButton.onClick.AddListener(() => Move(-1)); // Conecta los botones
         nextButton.onClick.AddListener(() => Move(1));
 
         if (activeIndex < 0)
             SelectFirstUnlocked();
     }
 
-    // Al volver a la habitación actualiza las flechas, por si ganaste una mascota mientras estabas en otra
+    // Actualiza las flechas por si ganaste una mascota
     void OnEnable()
     {
         collection.OnCreatureUnlocked += HandleCreatureUnlocked;
         RefreshArrows();
     }
 
-    // Guarda los stats de la mascota actual si este objeto se desactiva
     void OnDisable()
     {
         collection.OnCreatureUnlocked -= HandleCreatureUnlocked;
@@ -53,7 +50,6 @@ public class CreatureSelectorController : MonoBehaviour
         nextButton.gameObject.SetActive(canSwitch);
     }
 
-    // Elige una mascota por posición (lo usa el guardado al cargar); si no se puede, va a la primera desbloqueada
     public void SelectIndex(int index)
     {
         if (index >= 0 && index < collection.Count && collection.IsUnlocked(index))
@@ -81,7 +77,7 @@ public class CreatureSelectorController : MonoBehaviour
         }
     }
 
-    // Avanza o retrocede (con vuelta al principio) hasta la próxima mascota desbloqueada
+    // Avanza o retrocede hasta la próxima mascota desbloqueada
     void Move(int direction)
     {
         if (activeIndex < 0) return;
@@ -99,7 +95,7 @@ public class CreatureSelectorController : MonoBehaviour
         }
     }
 
-    // Guarda la actual, carga la nueva en Creature y muestra su nombre
+    // Guarda la actual y carga la nueva en Creature
     void Select(int index)
     {
         SaveActiveState();

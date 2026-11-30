@@ -1,114 +1,59 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
+// La lista de comida de la cocina: crea un slot por cada comida conocida
+// y mantiene actualizada la cantidad que muestra cada uno.
 [DisallowMultipleComponent]
 public class FoodInventoryUI : MonoBehaviour
 {
     [Header("Dependencias")]
     [SerializeField] private FoodInventoryManager inventoryManager;
     [SerializeField] private FoodDragMediator dragMediator;
-    [SerializeField] private ScrollRect scrollRect;
     [SerializeField] private Transform contentRoot;
 
     [Header("Prefabs")]
     [SerializeField] private FoodSlotUI slotPrefab;
 
-    private readonly List<FoodSlotUI> _activeSlots = new List<FoodSlotUI>(16);
-    private bool _isInitialized;
+    private readonly List<FoodSlotUI> slots = new List<FoodSlotUI>();
+    private bool isBuilt;
 
-    private void Awake()
-    {
-        if (inventoryManager == null)
-            inventoryManager = Object.FindAnyObjectByType<FoodInventoryManager>();
-    }
-
+    // La primera vez arma la lista; las siguientes (al volver a la cocina) solo actualiza las cantidades
     private void OnEnable()
     {
-        if (inventoryManager != null)
-            inventoryManager.OnInventoryChanged += RefreshAllSlots;
+        inventoryManager.OnInventoryChanged += RefreshAllSlots;
 
-        // Si ya fue construido previamente, sincroniza el stock al volver a entrar a la habitación
-        if (_isInitialized)
-        {
-            RefreshAllSlots();
-        }
-        else
-        {
-            BuildInventoryUI();
-        }
+        if (isBuilt) RefreshAllSlots();
+        else BuildSlots();
     }
 
     private void OnDisable()
     {
-        if (inventoryManager != null)
-            inventoryManager.OnInventoryChanged -= RefreshAllSlots;
+        inventoryManager.OnInventoryChanged -= RefreshAllSlots;
     }
 
-    public void BuildInventoryUI()
+    // Borra lo que haya en el contenedor y crea un slot por comida, ya conectado al arrastre
+    private void BuildSlots()
     {
-        if (inventoryManager == null || slotPrefab == null || contentRoot == null)
-        {
-            Debug.LogError("[FoodInventoryUI] Dependencias no asignadas en el Inspector.", this);
-            return;
-        }
-
-        // Limpiar slots residuales
         for (int i = contentRoot.childCount - 1; i >= 0; i--)
-        {
             Destroy(contentRoot.GetChild(i).gameObject);
-        }
-        _activeSlots.Clear();
+        slots.Clear();
 
-        IReadOnlyList<FoodType> knownFoods = inventoryManager.KnownFoodTypes;
-        if (knownFoods == null || knownFoods.Count == 0)
+        foreach (FoodType food in inventoryManager.KnownFoodTypes)
         {
-            Debug.LogWarning("[FoodInventoryUI] KnownFoodTypes está vacío en FoodInventoryManager.", this);
-            return;
-        }
-
-        for (int i = 0; i < knownFoods.Count; i++)
-        {
-            FoodType food = knownFoods[i];
             if (food == null) continue;
 
-            if (food.icon == null)
-            {
-                Debug.LogWarning($"[FoodInventoryUI] El FoodType '{food.foodName}' no tiene asignado un Sprite en su campo 'icon'.", food);
-            }
-
-            FoodSlotUI slotInstance = Instantiate(slotPrefab, contentRoot);
-
-            if (scrollRect != null && slotInstance.DragDispatcher != null)
-            {
-                slotInstance.DragDispatcher.SetParentScrollRect(scrollRect);
-            }
-
-            int stock = inventoryManager.GetCount(food);
-            slotInstance.Bind(food, stock);
-
-            if (dragMediator != null)
-            {
-                dragMediator.RegisterSlot(slotInstance);
-            }
-
-            _activeSlots.Add(slotInstance);
+            FoodSlotUI slot = Instantiate(slotPrefab, contentRoot);
+            slot.Bind(food, inventoryManager.GetCount(food));
+            dragMediator.RegisterSlot(slot);
+            slots.Add(slot);
         }
 
-        _isInitialized = true;
+        isBuilt = true;
     }
 
     private void RefreshAllSlots()
     {
-        if (!_isInitialized || inventoryManager == null) return;
-
-        for (int i = 0; i < _activeSlots.Count; i++)
-        {
-            FoodSlotUI slot = _activeSlots[i];
-            if (slot != null && slot.CurrentFood != null)
-            {
-                slot.RefreshStock(inventoryManager.GetCount(slot.CurrentFood));
-            }
-        }
+        foreach (FoodSlotUI slot in slots)
+            if (slot != null) slot.RefreshStock(inventoryManager.GetCount(slot.CurrentFood));
     }
 }

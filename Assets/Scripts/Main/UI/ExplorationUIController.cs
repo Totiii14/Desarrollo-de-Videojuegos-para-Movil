@@ -3,11 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// La exploración: mandás a explorar y, cuando termina el tiempo, volvés con monedas.
-// El tiempo es real (se guarda la hora de fin), así que sigue corriendo con la app cerrada.
+// Exploración con tiempo real: al terminar da monedas (sigue corriendo con la app cerrada)
 public class ExplorationUIController : MonoBehaviour
 {
-    const string EndTimeKey = "ExplorationEndTime";
+    public const string EndTimeKey = "ExplorationEndTime";
 
     [Header("References")]
     [SerializeField] private EconomyManager economy;
@@ -26,14 +25,12 @@ public class ExplorationUIController : MonoBehaviour
         LoadState();
     }
 
-    // Al volver a la pantalla revisa si había una exploración en curso
     void OnEnable()
     {
-        if (searchButton != null)
-            LoadState();
+        if (searchButton != null) LoadState();
     }
 
-    // Muestra la cuenta regresiva y, cuando llega a cero, entrega la recompensa
+    // Cuenta regresiva; al llegar a cero entrega la recompensa
     void Update()
     {
         if (!isExploring) return;
@@ -48,7 +45,7 @@ public class ExplorationUIController : MonoBehaviour
         resultText.text = $"Exploring... {FormatTime(remaining)}";
     }
 
-    // Arranca una exploración y guarda a qué hora termina
+    // Guarda a qué hora termina la exploración
     void OnSearch()
     {
         if (isExploring) return;
@@ -56,33 +53,23 @@ public class ExplorationUIController : MonoBehaviour
         endTime = DateTime.UtcNow.AddSeconds(ExplorationDurationSeconds);
         PlayerPrefs.SetString(EndTimeKey, endTime.Ticks.ToString());
         PlayerPrefs.Save();
-
         SetExploring(true);
     }
 
-    // Lee si hay una exploración guardada en curso
+    // Retoma una exploración guardada, si hay
     void LoadState()
     {
-        string saved = PlayerPrefs.GetString(EndTimeKey, "");
-        if (long.TryParse(saved, out long ticks))
-        {
-            endTime = new DateTime(ticks, DateTimeKind.Utc);
-            SetExploring(true);
-        }
-        else
-        {
-            SetExploring(false);
-        }
+        bool hasSaved = long.TryParse(PlayerPrefs.GetString(EndTimeKey, ""), out long ticks);
+        if (hasSaved) endTime = new DateTime(ticks, DateTimeKind.Utc);
+        SetExploring(hasSaved);
     }
 
-    // Mientras explora, el botón queda deshabilitado
     void SetExploring(bool value)
     {
         isExploring = value;
         searchButton.interactable = !value;
     }
 
-    // Termina la exploración: da las monedas y lo reporta para las misiones
     void FinishExploration()
     {
         PlayerPrefs.DeleteKey(EndTimeKey);
@@ -91,11 +78,10 @@ public class ExplorationUIController : MonoBehaviour
 
         economy.Add(SearchReward);
         QuestEvents.Report(QuestEventType.Explore);
-
         resultText.text = $"Exploration complete! +{SearchReward} coins";
     }
 
-    // Click derecho en el Inspector para cortar la exploración actual (para probar)
+    // Click derecho en el Inspector para cortar la exploración (para probar)
     [ContextMenu("Reset Exploration")]
     public void ResetExploration()
     {
@@ -105,7 +91,7 @@ public class ExplorationUIController : MonoBehaviour
         if (resultText != null) resultText.text = "";
     }
 
-    // Formato hh:mm:ss, o mm:ss si falta menos de una hora
+    // hh:mm:ss, o mm:ss si falta menos de una hora
     string FormatTime(TimeSpan time)
     {
         return time.TotalHours >= 1

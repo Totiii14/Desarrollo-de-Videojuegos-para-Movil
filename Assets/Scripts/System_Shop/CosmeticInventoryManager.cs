@@ -2,16 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Inventario de cosméticos por unidades.
-// - Cada compra suma una unidad de un item.
-// - Cada unidad sólo puede estar equipada en una criatura a la vez.
-// - El equipamiento se guarda por especie, así cada criatura tiene sus propios accesorios.
-// - Las unidades libres = compradas - equipadas (en cualquier criatura).
+// Cosméticos comprados (por unidades) y qué tiene equipado cada especie.
+// Cada unidad se puede usar en una sola mascota a la vez: libres = compradas - equipadas.
 public class CosmeticInventoryManager : MonoBehaviour
 {
     static CosmeticInventoryManager instance;
 
-    // Búsqueda perezosa: evita depender del orden de Awake entre scripts
+    // Si alguien lo pide antes de su Awake, lo busca en la escena
     public static CosmeticInventoryManager Instance
     {
         get
@@ -21,11 +18,11 @@ public class CosmeticInventoryManager : MonoBehaviour
         }
     }
 
-    [Header("Cosméticos disponibles en la tienda")]
+    [Header("Cosméticos de la tienda")]
     [SerializeField] private CosmeticItem[] knownCosmetics;
 
     [Header("Referencias")]
-    [Tooltip("Se usa para limitar las unidades por item a la cantidad de especies.")]
+    [Tooltip("Limita las unidades por ítem a la cantidad de especies. Si está vacío lo busca en la escena")]
     [SerializeField] private CreatureCollectionManager collection;
 
     readonly Dictionary<CosmeticItem, int> ownedCounts = new Dictionary<CosmeticItem, int>();
@@ -38,22 +35,23 @@ public class CosmeticInventoryManager : MonoBehaviour
     public event Action OnEquipmentChanged;
 
     public IReadOnlyList<CosmeticItem> KnownCosmetics => knownCosmetics;
-    public string ActiveSpecies => activeSpecies;
     public bool HasActiveSpecies => !string.IsNullOrEmpty(activeSpecies);
 
     void Awake()
     {
         if (instance == null) instance = this;
-        if (collection == null) collection = FindAnyObjectByType<CreatureCollectionManager>();
     }
+
+    // El guardado puede usarla antes del Awake, por eso se busca a demanda
+    CreatureCollectionManager Collection =>
+        collection != null ? collection : collection = FindAnyObjectByType<CreatureCollectionManager>();
 
     void OnDestroy()
     {
         if (instance == this) instance = null;
     }
 
-    // ---------------- Criatura activa ----------------
-
+    // La mascota activa cambió: los títeres redibujan sus cosméticos
     public void SetActiveSpecies(string speciesName)
     {
         if (activeSpecies == speciesName) return;
@@ -61,19 +59,16 @@ public class CosmeticInventoryManager : MonoBehaviour
         OnEquipmentChanged?.Invoke();
     }
 
-    // ---------------- Unidades ----------------
+    // ---------- Unidades ----------
 
-    // Máximo de unidades por item = cantidad de especies existentes
+    // Como mucho una unidad por especie
     public int MaxUnitsPerItem
     {
         get
         {
-            if (collection == null) collection = FindAnyObjectByType<CreatureCollectionManager>();
-            if (collection == null) return int.MaxValue;
-
             int count = 0;
-            for (int i = 0; i < collection.Count; i++)
-                if (collection.GetSpecies(i) != null) count++;
+            for (int i = 0; i < Collection.Count; i++)
+                if (Collection.GetSpecies(i) != null) count++;
             return Mathf.Max(1, count);
         }
     }
@@ -84,13 +79,12 @@ public class CosmeticInventoryManager : MonoBehaviour
         return ownedCounts.TryGetValue(item, out int count) ? count : 0;
     }
 
-    public bool IsOwned(CosmeticItem item) => GetOwnedCount(item) > 0;
-
+    // En cuántas especies está puesto
     public int GetEquippedCount(CosmeticItem item)
     {
         if (item == null) return 0;
         int count = 0;
-        foreach (var slots in equippedBySpecies.Values)
+        foreach (Dictionary<CosmeticSlot, CosmeticItem> slots in equippedBySpecies.Values)
             if (slots.TryGetValue(item.Slot, out CosmeticItem equipped) && equipped == item)
                 count++;
         return count;
@@ -108,42 +102,37 @@ public class CosmeticInventoryManager : MonoBehaviour
         return true;
     }
 
-    public void SetOwnedCount(CosmeticItem item, int count)
-    {
-        if (item == null) return;
-        count = Mathf.Clamp(count, 0, MaxUnitsPerItem);
-        if (count == 0) ownedCounts.Remove(item);
-        else ownedCounts[item] = count;
-        OnInventoryChanged?.Invoke();
-    }
+    // ---------- Equipamiento ----------
 
-    // ---------------- Equipamiento ----------------
-
-    // Equipado en la criatura activa (lo usan los puppets)
+    // Lo equipado en la mascota activa (lo usan los títeres)
     public CosmeticItem GetEquipped(CosmeticSlot slot) => GetEquipped(activeSpecies, slot);
 
     public CosmeticItem GetEquipped(string speciesName, CosmeticSlot slot)
     {
         if (string.IsNullOrEmpty(speciesName)) return null;
-        if (!equippedBySpecies.TryGetValue(speciesName, out var slots)) return null;
+        if (!equippedBySpecies.TryGetValue(speciesName, out Dictionary<CosmeticSlot, CosmeticItem> slots)) return null;
         return slots.TryGetValue(slot, out CosmeticItem item) ? item : null;
     }
 
     public bool IsEquippedOnActive(CosmeticItem item) => item != null && GetEquipped(item.Slot) == item;
 
-    public bool CanEquipOnActive(CosmeticItem item) =>
-        item != null && HasActiveSpecies && !IsEquippedOnActive(item) && GetFreeCount(item) > 0;
-
     public bool TryEquipOnActive(CosmeticItem item) => TryEquip(activeSpecies, item);
 
-    // Si el slot estaba ocupado, el item anterior queda reemplazado y su unidad vuelve a estar libre
-    public bool TryEquip(string speciesName, CosmeticItem item)
+    public void UnequipFromActive(CosmeticItem item)
+    {
+        if (!IsEquippedOnActive(item)) return;
+        equippedBySpecies[activeSpecies].Remove(item.Slot);
+        OnEquipmentChanged?.Invoke();
+    }
+
+    // Si el slot estaba ocupado, reemplaza lo anterior (esa unidad queda libre)
+    bool TryEquip(string speciesName, CosmeticItem item)
     {
         if (item == null || string.IsNullOrEmpty(speciesName)) return false;
         if (GetEquipped(speciesName, item.Slot) == item) return true;
         if (GetFreeCount(item) <= 0) return false;
 
-        if (!equippedBySpecies.TryGetValue(speciesName, out var slots))
+        if (!equippedBySpecies.TryGetValue(speciesName, out Dictionary<CosmeticSlot, CosmeticItem> slots))
         {
             slots = new Dictionary<CosmeticSlot, CosmeticItem>();
             equippedBySpecies[speciesName] = slots;
@@ -154,64 +143,42 @@ public class CosmeticInventoryManager : MonoBehaviour
         return true;
     }
 
-    public void UnequipFromActive(CosmeticItem item)
-    {
-        if (!IsEquippedOnActive(item)) return;
-        equippedBySpecies[activeSpecies].Remove(item.Slot);
-        OnEquipmentChanged?.Invoke();
-    }
-
-    public CosmeticItem FindByID(string itemID)
+    CosmeticItem FindByID(string itemID)
     {
         foreach (CosmeticItem item in knownCosmetics)
-        {
-            if (item != null && item.ItemID == itemID)
-                return item;
-        }
+            if (item != null && item.ItemID == itemID) return item;
         return null;
     }
 
-    // ---------------- Guardado ----------------
+    // ---------- Guardado ----------
 
     public void CaptureState(List<CosmeticStackSave> stacks, List<CosmeticEquipSave> equips)
     {
-        foreach (var pair in ownedCounts)
-        {
-            if (pair.Key == null || pair.Value <= 0) continue;
-            stacks.Add(new CosmeticStackSave { itemID = pair.Key.ItemID, count = pair.Value });
-        }
+        foreach (KeyValuePair<CosmeticItem, int> pair in ownedCounts)
+            if (pair.Key != null && pair.Value > 0)
+                stacks.Add(new CosmeticStackSave { itemID = pair.Key.ItemID, count = pair.Value });
 
-        foreach (var species in equippedBySpecies)
-        {
-            foreach (var slot in species.Value)
-            {
-                if (slot.Value == null) continue;
-                equips.Add(new CosmeticEquipSave { speciesName = species.Key, itemID = slot.Value.ItemID });
-            }
-        }
+        foreach (KeyValuePair<string, Dictionary<CosmeticSlot, CosmeticItem>> species in equippedBySpecies)
+            foreach (CosmeticItem item in species.Value.Values)
+                if (item != null)
+                    equips.Add(new CosmeticEquipSave { speciesName = species.Key, itemID = item.ItemID });
     }
 
+    // TryEquip valida que haya unidades libres, así un save inconsistente no duplica ítems
     public void RestoreState(List<CosmeticStackSave> stacks, List<CosmeticEquipSave> equips)
     {
         ownedCounts.Clear();
         equippedBySpecies.Clear();
 
-        if (stacks != null)
+        foreach (CosmeticStackSave stack in stacks)
         {
-            foreach (CosmeticStackSave stack in stacks)
-            {
-                CosmeticItem item = FindByID(stack.itemID);
-                if (item != null && stack.count > 0)
-                    ownedCounts[item] = Mathf.Min(stack.count, MaxUnitsPerItem);
-            }
+            CosmeticItem item = FindByID(stack.itemID);
+            if (item != null && stack.count > 0)
+                ownedCounts[item] = Mathf.Min(stack.count, MaxUnitsPerItem);
         }
 
-        // TryEquip valida que haya unidades libres, así un save inconsistente no duplica items
-        if (equips != null)
-        {
-            foreach (CosmeticEquipSave equip in equips)
-                TryEquip(equip.speciesName, FindByID(equip.itemID));
-        }
+        foreach (CosmeticEquipSave equip in equips)
+            TryEquip(equip.speciesName, FindByID(equip.itemID));
 
         OnInventoryChanged?.Invoke();
         OnEquipmentChanged?.Invoke();

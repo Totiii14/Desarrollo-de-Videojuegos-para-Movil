@@ -1,157 +1,86 @@
+using System;
 using UnityEngine;
 using DG.Tweening;
-using System;
-using System.Collections;
 
+// Panel que se abre y cierra
 [RequireComponent(typeof(CanvasGroup))]
 public class UIPanel : MonoBehaviour
 {
-    [Header("ConfiguraciÛn")]
-    [Tooltip("Si est· marcado, registrar· este elemento en UIManager para bloquear el carrusel de habitaciones")]
-    public bool blocksCarouselInput = true;
+    [Header("Configuraci√≥n")]
+    [Tooltip("Si est√° marcado, mientras est√© abierto no se puede cambiar de habitaci√≥n")]
+    [SerializeField] private bool blocksCarouselInput = true;
+    [SerializeField] private bool startOpen = false;
 
-    [Tooltip("øEmpieza visible en pantalla?")]
-    public bool startOpen = false;
-
-    [Header("AnimaciÛn")]
-    public float animationDuration = 0.25f;
-
-    [Header("Cierre Autom·tico (Opcional)")]
-    [Tooltip("Si es mayor a 0, se cerrar· solo tras X segundos")]
-    public float autoCloseDelay = 0f;
+    [Header("Animaci√≥n")]
+    [SerializeField] private float animationDuration = 0.25f;
 
     private CanvasGroup canvasGroup;
-    private Coroutine autoCloseCoroutine;
-    private bool isInitialized = false;
 
     public bool IsOpen { get; private set; }
 
     public event Action<UIPanel, bool> OnPanelStateChanged;
 
-    private void EnsureInitialized()
-    {
-        if (isInitialized) return;
-
-        if (canvasGroup == null)
-            canvasGroup = GetComponent<CanvasGroup>();
-
-        isInitialized = true;
-    }
+    private CanvasGroup Group => canvasGroup != null ? canvasGroup : canvasGroup = GetComponent<CanvasGroup>();
 
     void Awake()
     {
-        EnsureInitialized();
-
-        if (startOpen)
-        {
-            OpenImmediate();
-        }
-        else
-        {
-            // Solo forzamos el cierre si no fue abierto previamente por un botÛn
-            if (!IsOpen)
-            {
-                CloseImmediate();
-            }
-        }
+        if (startOpen) SetImmediate(true);
+        else if (!IsOpen) SetImmediate(false);
     }
 
     void Start()
     {
-        if (UIManager.Instance != null && blocksCarouselInput)
-        {
+        if (blocksCarouselInput && UIManager.Instance != null)
             UIManager.Instance.RegisterPanel(this);
-        }
     }
 
     void OnDestroy()
     {
-        if (UIManager.Instance != null && blocksCarouselInput)
-        {
+        if (blocksCarouselInput && UIManager.Instance != null)
             UIManager.Instance.UnregisterPanel(this);
-        }
         if (canvasGroup != null) canvasGroup.DOKill();
     }
 
     public void Toggle()
     {
-        EnsureInitialized();
         if (IsOpen) Close();
         else Open();
     }
 
     public void Open()
     {
-        EnsureInitialized();
-
         if (IsOpen) return;
         IsOpen = true;
 
-        if (autoCloseCoroutine != null) StopCoroutine(autoCloseCoroutine);
-
-        // Activamos el GameObject ANTES de animar
-        if (!gameObject.activeSelf)
-        {
-            gameObject.SetActive(true);
-        }
-
-        canvasGroup.DOKill();
-        canvasGroup.interactable = true;
-        canvasGroup.blocksRaycasts = true;
-        canvasGroup.DOFade(1f, animationDuration).SetEase(Ease.OutQuad);
+        gameObject.SetActive(true);
+        Group.DOKill();
+        Group.interactable = true;
+        Group.blocksRaycasts = true;
+        Group.DOFade(1f, animationDuration).SetEase(Ease.OutQuad);
 
         OnPanelStateChanged?.Invoke(this, true);
-
-        if (autoCloseDelay > 0f)
-        {
-            autoCloseCoroutine = StartCoroutine(AutoCloseRoutine());
-        }
     }
 
     public void Close()
     {
-        EnsureInitialized();
-
         if (!IsOpen) return;
         IsOpen = false;
 
-        if (autoCloseCoroutine != null) StopCoroutine(autoCloseCoroutine);
-
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-
-        canvasGroup.DOKill();
-        canvasGroup.DOFade(0f, animationDuration).SetEase(Ease.InQuad).OnComplete(() =>
-        {
-            gameObject.SetActive(false);
-        });
+        Group.DOKill();
+        Group.interactable = false;
+        Group.blocksRaycasts = false;
+        Group.DOFade(0f, animationDuration).SetEase(Ease.InQuad).OnComplete(() => gameObject.SetActive(false));
 
         OnPanelStateChanged?.Invoke(this, false);
     }
 
-    private IEnumerator AutoCloseRoutine()
+    // Abre o cierra sin animaci√≥n
+    private void SetImmediate(bool open)
     {
-        yield return new WaitForSeconds(autoCloseDelay);
-        Close();
-    }
-
-    public void OpenImmediate()
-    {
-        EnsureInitialized();
-        IsOpen = true;
-        gameObject.SetActive(true);
-        canvasGroup.alpha = 1f;
-        canvasGroup.interactable = true;
-        canvasGroup.blocksRaycasts = true;
-    }
-
-    public void CloseImmediate()
-    {
-        EnsureInitialized();
-        IsOpen = false;
-        canvasGroup.alpha = 0f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-        gameObject.SetActive(false);
+        IsOpen = open;
+        Group.alpha = open ? 1f : 0f;
+        Group.interactable = open;
+        Group.blocksRaycasts = open;
+        gameObject.SetActive(open);
     }
 }

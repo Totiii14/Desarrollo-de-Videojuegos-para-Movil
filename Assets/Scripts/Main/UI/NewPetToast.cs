@@ -2,9 +2,7 @@ using UnityEngine;
 using TMPro;
 using DG.Tweening;
 
-// Cartelito "New pet unlocked!" que aparece en pantalla al ganar una mascota
-// y se desvanece solo. Va en el Canvas principal (siempre activo), así se ve en cualquier habitación.
-// Si no se le asigna un texto, lo crea solo con la misma fuente que el resto de la UI.
+// Cartelito "New Pet" al ganar una mascota
 public class NewPetToast : MonoBehaviour
 {
     [SerializeField] private CreatureCollectionManager collection;
@@ -12,7 +10,7 @@ public class NewPetToast : MonoBehaviour
     [SerializeField] private float displayDuration = 2f;
     [SerializeField] private float fadeDuration = 0.3f;
     [Tooltip("Altura del cartel respecto del centro de la pantalla (positivo = más arriba)")]
-    [SerializeField] private float heightFromCenter = 300f;
+    [SerializeField] private float heightFromCenter = 600f;
 
     void Awake()
     {
@@ -28,7 +26,7 @@ public class NewPetToast : MonoBehaviour
         if (label != null) DOTween.Kill(label);
     }
 
-    // Aparece con un fundido, se queda un rato y se va
+    // Aparece, se queda un rato y se va
     void HandleCreatureUnlocked(int index)
     {
         DOTween.Kill(label);
@@ -44,7 +42,7 @@ public class NewPetToast : MonoBehaviour
             .OnComplete(() => label.gameObject.SetActive(false));
     }
 
-    // Crea el texto en el centro de la pantalla (un poco más arriba), copiando la fuente de algún texto del Canvas
+    // Crea el texto
     TMP_Text CreateLabel()
     {
         TMP_Text fontSource = GetComponentInChildren<TMP_Text>(true);

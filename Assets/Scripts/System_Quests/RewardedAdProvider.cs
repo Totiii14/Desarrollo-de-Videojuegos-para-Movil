@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 
+// Base para cualquier proveedor de anuncios con recompensa; reporta cada anuncio visto completo
 public abstract class RewardedAdProvider : MonoBehaviour
 {
     public abstract bool IsReady { get; }
@@ -11,8 +12,7 @@ public abstract class RewardedAdProvider : MonoBehaviour
     {
         ShowInternal(success =>
         {
-            if (success) 
-                QuestEvents.Report(QuestEventType.WatchAd);
+            if (success) QuestEvents.Report(QuestEventType.WatchAd);
             onFinished?.Invoke(success);
         });
     }

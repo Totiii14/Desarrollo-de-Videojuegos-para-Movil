@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Cambia entre las pantallas de exploración y tienda: muestra una y esconde la otra.
-// Los botones de la escena llaman a ShowExploration o ShowShop.
+// Cambia entre las pantallas de exploración y tienda
 public class ScreenManager : MonoBehaviour
 {
     [Header("Pantallas")]

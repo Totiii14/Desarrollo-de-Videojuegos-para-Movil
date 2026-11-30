@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Guarda y carga toda la partida en un archivo save.json.
-// Carga al arrancar el juego y guarda cuando la app se cierra o pasa a segundo plano.
+// Guarda y carga la partida en save.json (con copia de respaldo save.bak).
+// Corre después del Awake del resto de los managers, pero antes de cualquier Start.
+[DefaultExecutionOrder(100)]
 public class SaveManager : MonoBehaviour
 {
     [Header("Referencias")]
@@ -16,20 +17,69 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private DailyQuestManager dailyQuests;
     [SerializeField] private PlayerProgressionManager progression;
 
-    string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+    [Header("Autoguardado")]
+    [Tooltip("Segundos entre guardados automáticos (0 = desactivado)")]
+    [SerializeField] private float autoSaveInterval = 60f;
 
-    void Awake() => Load();
+    // Si la carga falló a mitad de camino no se guarda, para no pisar el archivo con datos incompletos
+    bool canSave = true;
+    float nextAutoSave;
+
+    static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+    static string BackupPath => Path.Combine(Application.persistentDataPath, "save.bak");
+    static string TempPath => Path.Combine(Application.persistentDataPath, "save.tmp");
+
+    void Awake()
+    {
+        Load();
+        nextAutoSave = Time.unscaledTime + autoSaveInterval;
+    }
+
+    void Update()
+    {
+        if (autoSaveInterval <= 0f || Time.unscaledTime < nextAutoSave) return;
+        nextAutoSave = Time.unscaledTime + autoSaveInterval;
+        Save();
+    }
 
     void OnApplicationQuit() => Save();
 
-    // En el celular la app casi nunca se "cierra": por eso también se guarda al mandarla a segundo plano
+    // En el celular la app casi nunca se "cierra": se guarda al pasar a segundo plano
     void OnApplicationPause(bool paused)
     {
         if (paused) Save();
     }
 
-    // Junta el estado de todos los sistemas y lo escribe en el archivo
+    // ---------- Guardar ----------
+
     void Save()
+    {
+        if (!canSave) return;
+
+        try
+        {
+            WriteSafely(JsonUtility.ToJson(CaptureState()));
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[SaveManager] No se pudo guardar: {e}");
+        }
+    }
+
+    // Escribe a un temporal y recién después reemplaza: si se corta a mitad, el save anterior queda intacto
+    static void WriteSafely(string json)
+    {
+        File.WriteAllText(TempPath, json);
+
+        if (File.Exists(SavePath))
+        {
+            File.Copy(SavePath, BackupPath, true);
+            File.Delete(SavePath);
+        }
+        File.Move(TempPath, SavePath);
+    }
+
+    GameSaveData CaptureState()
     {
         selector.SaveActiveState();
 
@@ -44,12 +94,7 @@ public class SaveManager : MonoBehaviour
         for (int i = 0; i < collection.Count; i++)
         {
             if (collection.GetSpecies(i) == null) continue;
-
-            data.creatures.Add(new CreatureEntrySave
-            {
-                speciesName = collection.GetName(i),
-                state = collection.GetState(i)
-            });
+            data.creatures.Add(new CreatureEntrySave { speciesName = collection.GetName(i), state = collection.GetState(i) });
         }
 
         foreach (FoodType food in inventory.KnownFoodTypes)
@@ -58,24 +103,53 @@ public class SaveManager : MonoBehaviour
             data.foodStacks.Add(new FoodStackSave { foodName = food.foodName, count = inventory.GetCount(food) });
         }
 
-        if (cosmetics != null)
-            cosmetics.CaptureState(data.cosmeticStacks, data.cosmeticEquips);
+        if (cosmetics != null) cosmetics.CaptureState(data.cosmeticStacks, data.cosmeticEquips);
+        if (dailyQuests != null) data.dailyQuests = dailyQuests.CaptureState();
 
-        if (dailyQuests != null)
-            data.dailyQuests = dailyQuests.CaptureState();
-
-        File.WriteAllText(SavePath, JsonUtility.ToJson(data));
+        return data;
     }
 
-    // Lee el archivo (si existe) y le devuelve a cada sistema su estado.
-    // Al final elige la mascota que estaba activa.
+    // ---------- Cargar ----------
+
+    // Prueba el save principal y, si está roto, el de respaldo
     void Load()
     {
-        if (!File.Exists(SavePath)) return;
+        GameSaveData data = TryRead(SavePath) ?? TryRead(BackupPath);
+        if (data == null) return;
 
-        GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
+        try
+        {
+            ApplyState(data);
+        }
+        catch (Exception e)
+        {
+            canSave = false;
+            Debug.LogError($"[SaveManager] Falló al aplicar el guardado; no se va a guardar en esta sesión: {e}");
+        }
+    }
 
-        economy.SetMoney(data.money);
+    // null si no existe o está corrupto (el corrupto se aparta para no perderlo)
+    static GameSaveData TryRead(string path)
+    {
+        if (!File.Exists(path)) return null;
+
+        try
+        {
+            GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(path));
+            if (data != null) return data;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[SaveManager] Archivo corrupto: {path}\n{e.Message}");
+        }
+
+        File.Copy(path, path + ".corrupt", true);
+        return null;
+    }
+
+    void ApplyState(GameSaveData data)
+    {
+        economy.SetMoney(Mathf.Max(0, data.money));
         progression.SetProgress(data.playerLevel, data.playerXp);
 
         foreach (CreatureEntrySave entry in data.creatures)
@@ -90,31 +164,28 @@ public class SaveManager : MonoBehaviour
         foreach (FoodStackSave stack in data.foodStacks)
         {
             FoodType food = inventory.FindByName(stack.foodName);
-            if (food != null) inventory.SetCount(food, stack.count);
+            if (food != null) inventory.SetCount(food, Mathf.Max(0, stack.count));
         }
 
-        if (cosmetics != null)
-            cosmetics.RestoreState(data.cosmeticStacks, data.cosmeticEquips);
-
-        if (dailyQuests != null)
-            dailyQuests.RestoreState(data.dailyQuests);
+        if (cosmetics != null) cosmetics.RestoreState(data.cosmeticStacks, data.cosmeticEquips);
+        if (dailyQuests != null) dailyQuests.RestoreState(data.dailyQuests);
 
         selector.SelectIndex(collection.IndexOfSpecies(data.activeSpeciesName));
     }
 
-    // Click derecho sobre el componente en el Inspector para empezar una partida de cero
+    // ---------- Debug ----------
+
+    // Click derecho sobre el componente en el Inspector para empezar de cero (también corta la exploración)
     [ContextMenu("Borrar Archivo Save.json")]
     void DeleteSaveFile()
     {
-        if (File.Exists(SavePath))
-        {
-            File.Delete(SavePath);
-            Debug.Log($"[SaveManager] Archivo borrado: {SavePath}");
-        }
-        else
-        {
-            Debug.Log("[SaveManager] No hay save.json para borrar.");
-        }
+        foreach (string path in new[] { SavePath, BackupPath, TempPath })
+            if (File.Exists(path)) File.Delete(path);
+
+        PlayerPrefs.DeleteKey(ExplorationUIController.EndTimeKey);
+        PlayerPrefs.Save();
+        canSave = false;
+        Debug.Log("[SaveManager] Partida borrada. Pará el Play para empezar de cero.");
     }
 }
 
@@ -131,14 +202,13 @@ public class GameSaveData
     public List<CreatureEntrySave> creatures = new List<CreatureEntrySave>();
     public List<FoodStackSave> foodStacks = new List<FoodStackSave>();
 
-    // Unidades compradas de cada cosmético y qué tiene equipado cada especie
     public List<CosmeticStackSave> cosmeticStacks = new List<CosmeticStackSave>();
     public List<CosmeticEquipSave> cosmeticEquips = new List<CosmeticEquipSave>();
 
     public DailyQuestSaveData dailyQuests = new DailyQuestSaveData();
 }
 
-// Los stats de una mascota de la colección (el desbloqueo no se guarda: sale del nivel del jugador)
+// El desbloqueo de mascotas no se guarda: sale del nivel del jugador
 [Serializable]
 public class CreatureEntrySave
 {
@@ -146,7 +216,6 @@ public class CreatureEntrySave
     public CreatureSaveState state;
 }
 
-// Cuántas unidades hay de una comida
 [Serializable]
 public class FoodStackSave
 {

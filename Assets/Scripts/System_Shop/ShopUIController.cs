@@ -1,9 +1,9 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
 
+// Tienda de comida: una fila por comida con nombre, precio, cantidad y botón de compra
 public class ShopUIController : MonoBehaviour
 {
     [Header("Referencias")]
@@ -24,12 +24,11 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private float resultTextDuration = 2.5f;
 
-    Coroutine clearResultCoroutine;
+    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
 
     void Awake()
     {
-        int count = Mathf.Min(foodTypes.Length, buyButtons.Length);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < RowCount; i++)
         {
             int index = i;
             buyButtons[index].onClick.AddListener(() => Buy(index));
@@ -39,19 +38,22 @@ public class ShopUIController : MonoBehaviour
     void OnEnable()
     {
         Refresh();
-        if (inventory != null) inventory.OnInventoryChanged += Refresh;
-        if (economy != null) economy.OnMoneyChanged += Refresh;
+        inventory.OnInventoryChanged += Refresh;
+        economy.OnMoneyChanged += Refresh;
         if (Progression != null) Progression.OnProgressChanged += Refresh;
     }
 
     void OnDisable()
     {
-        if (inventory != null) inventory.OnInventoryChanged -= Refresh;
-        if (economy != null) economy.OnMoneyChanged -= Refresh;
+        inventory.OnInventoryChanged -= Refresh;
+        economy.OnMoneyChanged -= Refresh;
         if (Progression != null) Progression.OnProgressChanged -= Refresh;
-
         if (resultText != null) resultText.transform.DOKill();
     }
+
+    int RowCount => Mathf.Min(foodTypes.Length, buyButtons.Length);
+
+    bool IsUnlocked(FoodType food) => Progression == null || Progression.IsUnlocked(food.requiredPlayerLevel);
 
     void Buy(int index)
     {
@@ -60,53 +62,37 @@ public class ShopUIController : MonoBehaviour
 
         if (!IsUnlocked(food))
         {
-            SetResultText($"Unlocks at level {food.requiredPlayerLevel}.");
+            ShowResult($"Unlocks at level {food.requiredPlayerLevel}.");
             return;
         }
 
-        if (economy.TrySpend(food.price))
+        if (!economy.TrySpend(food.price))
         {
-            inventory.Add(food, 1);
-            AudioManager.Play(buySound);
-            SetResultText("");
-
-            if (index < ownedLabels.Length && ownedLabels[index] != null)
-            {
-                ownedLabels[index].transform.DOKill();
-                ownedLabels[index].transform.localScale = Vector3.one;
-                ownedLabels[index].transform.DOPunchScale(Vector3.one * 0.3f, 0.2f, 1);
-            }
-        }
-        else
-        {
-            SetResultText("Not enough money.");
+            ShowResult("Not enough money.");
             if (resultText != null) resultText.transform.DOShakePosition(0.3f, 10f);
+            return;
+        }
+
+        inventory.Add(food, 1);
+        AudioManager.Play(buySound);
+        ShowResult("");
+
+        // Rebote en la cantidad comprada
+        if (index < ownedLabels.Length && ownedLabels[index] != null)
+        {
+            Transform owned = ownedLabels[index].transform;
+            owned.DOKill();
+            owned.localScale = Vector3.one;
+            owned.DOPunchScale(Vector3.one * 0.3f, 0.2f, 1);
         }
     }
 
-    void SetResultText(string message)
-    {
-        if (resultText == null) return;
+    void ShowResult(string message) => UIUtils.ShowTemporary(resultText, message, resultTextDuration);
 
-        if (clearResultCoroutine != null)
-            StopCoroutine(clearResultCoroutine);
-
-        resultText.text = message;
-
-        if (!string.IsNullOrEmpty(message))
-            clearResultCoroutine = StartCoroutine(ClearResultTextAfterDelay());
-    }
-
-    IEnumerator ClearResultTextAfterDelay()
-    {
-        yield return new WaitForSeconds(resultTextDuration);
-        resultText.text = "";
-    }
-
+    // Actualiza cada fila; si no llega al nivel muestra "Lv. X" en vez del precio
     void Refresh()
     {
-        int count = Mathf.Min(foodTypes.Length, buyButtons.Length);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < RowCount; i++)
         {
             FoodType food = foodTypes[i];
             if (food == null) continue;
@@ -115,12 +101,8 @@ public class ShopUIController : MonoBehaviour
             buyButtons[i].interactable = unlocked;
 
             if (i < nameLabels.Length) UIUtils.SetText(nameLabels[i], food.foodName);
-            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], unlocked ? food.price.ToString() : "Nv. " + food.requiredPlayerLevel);
+            if (i < priceLabels.Length) UIUtils.SetText(priceLabels[i], unlocked ? food.price.ToString() : "Lv. " + food.requiredPlayerLevel);
             if (i < ownedLabels.Length) UIUtils.SetText(ownedLabels[i], inventory.GetCount(food).ToString());
         }
     }
-
-    PlayerProgressionManager Progression => PlayerProgressionManager.Instance;
-
-    bool IsUnlocked(FoodType food) => Progression == null || Progression.IsUnlocked(food.requiredPlayerLevel);
 }

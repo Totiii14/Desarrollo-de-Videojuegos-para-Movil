@@ -15,6 +15,7 @@ public enum QuestEventType
     WatchAd
 }
 
+// Cualquier sistema reporta acá las acciones del jugador; las misiones y la progresión las escuchan
 public static class QuestEvents
 {
     public static event Action<QuestEventType, string, int> OnReported;

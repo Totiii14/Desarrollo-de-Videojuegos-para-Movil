@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Q_Pet
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questID: pet_3
-  title: Acaricia a tu mascota
+  title: Pet your creature
   description: 
   icon: {fileID: 0}
   eventType: 1

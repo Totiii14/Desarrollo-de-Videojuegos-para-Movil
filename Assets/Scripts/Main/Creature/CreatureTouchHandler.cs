@@ -5,8 +5,6 @@ using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 // Detecta caricias sobre la mascota, con el dedo o con el mouse.
-// Tocarla ya cuenta como una caricia, y arrastrar por encima suma una nueva cada cierta distancia,
-// siempre respetando un cooldown entre una y otra.
 public class CreatureTouchHandler : MonoBehaviour
 {
     private static CreatureTouchHandler instance;
@@ -25,7 +23,6 @@ public class CreatureTouchHandler : MonoBehaviour
     private float strokeDistance;
     private float lastPetTime;
 
-    // Guarda la instancia para la consulta estática y busca la cámara
     void Awake()
     {
         instance = this;
@@ -40,14 +37,13 @@ public class CreatureTouchHandler : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // Le permite al carrusel de habitaciones saber si el dedo está sobre la mascota,
-    // para no cambiar de habitación mientras la acaricias
+    // Le permite al carrusel de habitaciones saber si el dedo está sobre la mascota
     public static bool IsPointerOverCreature(Vector2 screenPosition)
     {
         return instance != null && instance.CheckHit(screenPosition);
     }
 
-    // Lee el toque (celular) o el mouse (editor) y los pasa a la misma lógica de caricia
+    // Lee el toque
     void Update()
     {
         if (Touch.activeTouches.Count > 0)
@@ -76,7 +72,7 @@ public class CreatureTouchHandler : MonoBehaviour
         else isStroking = false;
     }
 
-    // Arranca una caricia si el toque cae sobre la mascota (el primer toque ya cuenta)
+    // Arranca una caricia si el toque cae sobre la mascota
     void BeginStroke(Vector2 screenPos)
     {
         if (!CheckHit(screenPos)) return;
@@ -88,7 +84,6 @@ public class CreatureTouchHandler : MonoBehaviour
     }
 
     // Va sumando lo que se arrastra; al llegar al umbral cuenta otra caricia.
-    // Si el dedo se sale de la mascota, la caricia se corta.
     void ContinueStroke(Vector2 screenPos)
     {
         if (!isStroking) return;
@@ -118,8 +113,8 @@ public class CreatureTouchHandler : MonoBehaviour
         targetCreature.Pet();
     }
 
-    // ¿Esta posición de la pantalla cae sobre el collider de la mascota?
-    // Primero prueba con un raycast y, si no pega, proyecta el punto al plano de la mascota.
+   
+    // Prueba con un raycast. Si no pega, proyecta el punto al plano de la mascota.
     bool CheckHit(Vector2 screenPos)
     {
         if (mainCam == null) mainCam = Camera.main;

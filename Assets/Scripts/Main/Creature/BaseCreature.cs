@@ -1,8 +1,7 @@
 using UnityEngine;
 using DG.Tweening;
 
-// El títere visual de la mascota en la base. No sabe nada de stats: Creature le dice
-// qué hacer y este elige qué animación mostrar y dibuja los cosméticos equipados.
+// El títere visual de la mascota. Creature le dice qué hacer y este elige la animación y dibuja los cosméticos equipados.
 [DisallowMultipleComponent]
 public class BaseCreature : MonoBehaviour
 {

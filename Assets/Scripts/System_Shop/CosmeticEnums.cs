@@ -1,27 +1,8 @@
-// Define la parte del cuerpo donde se equipa el cosmÈtico.
-// Coincide con los Sockets del Puppet.
+// Parte del cuerpo donde se equipa un cosm√©tico (coincide con los sockets del t√≠tere)
 public enum CosmeticSlot
 {
-    Head,       // Sombreros, Gorras, Coronas
-    Eyes,       // Lentes, Antifaces
-    Body,       // Camisas, Bufandas
-    Back,       // Mochilas, Alas
-    Skin        // Modificadores de color/textura de piel
-}
-
-// Rango de rareza
-public enum ItemRarity
-{
-    Common,
-    Uncommon,
-    Rare,
-    Epic,
-    Legendary
-}
-
-// Tipo de moneda requerida
-public enum CurrencyType
-{
-    Soft, // Moneda b·sica
-    Hard  // Moneda Premium
+    Head,
+    Eyes,
+    Body,
+    Back
 }

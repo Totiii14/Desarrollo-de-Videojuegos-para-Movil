@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Q_Explore
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questID: explore_1
-  title: Explora
+  title: Go exploring
   description: 
   icon: {fileID: 0}
   eventType: 4

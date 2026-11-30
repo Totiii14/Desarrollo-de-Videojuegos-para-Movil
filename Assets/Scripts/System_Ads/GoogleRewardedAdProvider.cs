@@ -2,62 +2,54 @@ using System;
 using UnityEngine;
 using GoogleMobileAds.Api;
 
+// Anuncios con recompensa de AdMob (IDs de prueba de Google). Deja siempre uno precargado.
 [DisallowMultipleComponent]
 public class GoogleRewardedAdProvider : RewardedAdProvider
 {
-    [Header("Ad Unit IDs Oficiales de Prueba (Google)")]
     private const string AndroidTestAdUnitId = "ca-app-pub-3940256099942544/5224354917";
     private const string IosTestAdUnitId = "ca-app-pub-3940256099942544/1712485313";
 
-    private RewardedAd _rewardedAd;
-    private Action<bool> _currentCallback;
-    private bool _isInitialized;
-    private bool _isLoading;
+    private RewardedAd rewardedAd;
+    private Action<bool> currentCallback;
+    private bool isInitialized;
+    private bool isLoading;
 
-    public override bool IsReady => _isInitialized && _rewardedAd != null && _rewardedAd.CanShowAd();
+    public override bool IsReady => isInitialized && rewardedAd != null && rewardedAd.CanShowAd();
 
     private void Awake()
     {
-        InitializeMobileAds();
-    }
-
-    private void InitializeMobileAds()
-    {
-        MobileAds.Initialize(initStatus =>
+        MobileAds.Initialize(_ =>
         {
-            _isInitialized = true;
-            Debug.Log("[AdMob] SDK inicializado correctamente.");
+            isInitialized = true;
             LoadRewardedAd();
         });
     }
 
+    private void OnDestroy() => DestroyCurrentAd();
+
     public void LoadRewardedAd()
     {
-        if (_isLoading) return;
-        if (_rewardedAd != null && _rewardedAd.CanShowAd()) return;
+        if (isLoading || (rewardedAd != null && rewardedAd.CanShowAd())) return;
 
-        // Liberación de memoria nativa antes de pedir una nueva instancia
         DestroyCurrentAd();
+        isLoading = true;
 
-        string adUnitId = GetAdUnitId();
-        var adRequest = new AdRequest();
-        _isLoading = true;
-
-        Debug.Log($"[AdMob] Solicitando carga de Rewarded Ad ({adUnitId})...");
-
-        RewardedAd.Load(adUnitId, adRequest, (ad, error) =>
+        RewardedAd.Load(AdUnitId, new AdRequest(), (ad, error) =>
         {
-            _isLoading = false;
-
+            isLoading = false;
             if (error != null || ad == null)
             {
                 Debug.LogError($"[AdMob] Error al cargar anuncio: {error?.GetMessage()}");
                 return;
             }
 
-            _rewardedAd = ad;
-            RegisterAdEvents(_rewardedAd);
-            Debug.Log("[AdMob] Rewarded Ad cargado y listo para mostrar.");
+            rewardedAd = ad;
+            rewardedAd.OnAdFullScreenContentClosed += () => FinishAndReload(false);
+            rewardedAd.OnAdFullScreenContentFailed += failure =>
+            {
+                Debug.LogError($"[AdMob] Error al mostrar anuncio: {failure.GetMessage()}");
+                FinishAndReload(false);
+            };
         });
     }
 
@@ -65,69 +57,39 @@ public class GoogleRewardedAdProvider : RewardedAdProvider
     {
         if (!IsReady)
         {
-            Debug.LogWarning("[AdMob] Se intentó mostrar el anuncio, pero no está listo.");
             onFinished?.Invoke(false);
             LoadRewardedAd();
             return;
         }
 
-        _currentCallback = onFinished;
-
-        _rewardedAd.Show(reward =>
-        {
-            Debug.Log($"[AdMob] Recompensa otorgada al usuario: {reward.Type} x {reward.Amount}");
-            _currentCallback?.Invoke(true);
-            _currentCallback = null;
-        });
+        currentCallback = onFinished;
+        rewardedAd.Show(_ => Finish(true));
     }
 
-    private void RegisterAdEvents(RewardedAd ad)
+    // Avisa el resultado una sola vez (la recompensa llega antes que el cierre)
+    private void Finish(bool success)
     {
-        ad.OnAdFullScreenContentClosed += () =>
-        {
-            Debug.Log("[AdMob] Anuncio cerrado por el usuario.");
-            if (_currentCallback != null)
-            {
-                _currentCallback.Invoke(false);
-                _currentCallback = null;
-            }
-            LoadRewardedAd(); // Pre-cache automático para el próximo intento
-        };
+        currentCallback?.Invoke(success);
+        currentCallback = null;
+    }
 
-        ad.OnAdFullScreenContentFailed += (error) =>
-        {
-            Debug.LogError($"[AdMob] Fallo al presentar pantalla completa: {error.GetMessage()}");
-            if (_currentCallback != null)
-            {
-                _currentCallback.Invoke(false);
-                _currentCallback = null;
-            }
-            LoadRewardedAd();
-        };
+    private void FinishAndReload(bool success)
+    {
+        Finish(success);
+        LoadRewardedAd();
     }
 
     private void DestroyCurrentAd()
     {
-        if (_rewardedAd != null)
-        {
-            _rewardedAd.Destroy();
-            _rewardedAd = null;
-        }
+        if (rewardedAd == null) return;
+        rewardedAd.Destroy();
+        rewardedAd = null;
     }
 
-    private string GetAdUnitId()
-    {
-#if UNITY_ANDROID
-        return AndroidTestAdUnitId;
-#elif UNITY_IPHONE || UNITY_IOS
-        return IosTestAdUnitId;
+    private static string AdUnitId =>
+#if UNITY_IPHONE || UNITY_IOS
+        IosTestAdUnitId;
 #else
-        return AndroidTestAdUnitId; // Fallback para pruebas en Editor
+        AndroidTestAdUnitId;
 #endif
-    }
-
-    private void OnDestroy()
-    {
-        DestroyCurrentAd();
-    }
 }

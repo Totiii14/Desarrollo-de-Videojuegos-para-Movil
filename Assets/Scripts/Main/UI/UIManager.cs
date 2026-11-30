@@ -1,17 +1,15 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
-// Lleva la cuenta de los paneles abiertos. Si hay alguno, IsUIBlocking es true
-// y el carrusel y las flechas de ayuda ignoran los toques.
+// Cuenta los paneles abiertos y bloquea el carrusel
 public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
 
-    // Propiedad estática de consulta ultra rápida (Zero-Alloc)
     public static bool IsUIBlocking => Instance != null && Instance.openPanelsCount > 0;
 
-    private int openPanelsCount = 0;
-    private List<UIPanel> allPanels = new List<UIPanel>();
+    private int openPanelsCount;
+    private readonly List<UIPanel> allPanels = new List<UIPanel>();
 
     void Awake()
     {
@@ -23,41 +21,30 @@ public class UIManager : MonoBehaviour
         Instance = this;
     }
 
-    // Cada UIPanel se registra solo al iniciar
+    // Cada UIPanel se registra solo al arrancar
     public void RegisterPanel(UIPanel panel)
     {
-        if (!allPanels.Contains(panel))
-        {
-            allPanels.Add(panel);
-            panel.OnPanelStateChanged += HandlePanelStateChanged;
+        if (allPanels.Contains(panel)) return;
 
-            if (panel.IsOpen) openPanelsCount++;
-        }
+        allPanels.Add(panel);
+        panel.OnPanelStateChanged += HandlePanelStateChanged;
+        if (panel.IsOpen) openPanelsCount++;
     }
 
     public void UnregisterPanel(UIPanel panel)
     {
-        if (allPanels.Contains(panel))
-        {
+        if (allPanels.Remove(panel))
             panel.OnPanelStateChanged -= HandlePanelStateChanged;
-            allPanels.Remove(panel);
-        }
     }
 
-    // Suma o resta según el panel se abra o se cierre
     private void HandlePanelStateChanged(UIPanel panel, bool isOpen)
     {
-        if (isOpen) openPanelsCount++;
-        else openPanelsCount = Mathf.Max(0, openPanelsCount - 1);
-
-        Debug.Log($"[UIManager] Paneles abiertos: {openPanelsCount}. UI Bloqueando: {IsUIBlocking}");
+        openPanelsCount = isOpen ? openPanelsCount + 1 : Mathf.Max(0, openPanelsCount - 1);
     }
 
     public void CloseAllPanels()
     {
-        foreach (var panel in allPanels)
-        {
+        foreach (UIPanel panel in allPanels)
             if (panel.IsOpen) panel.Close();
-        }
     }
 }

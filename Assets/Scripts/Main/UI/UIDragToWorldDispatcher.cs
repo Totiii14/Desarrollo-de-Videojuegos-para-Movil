@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+// Arrastre vertical: saca el elemento hacia el mundo. Horizontal: se lo pasa al scroll de la lista.
 [RequireComponent(typeof(Image))]
 public class UIDragToWorldDispatcher : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
@@ -10,58 +11,40 @@ public class UIDragToWorldDispatcher : MonoBehaviour, IBeginDragHandler, IDragHa
     public event Action<UIDragToWorldDispatcher, PointerEventData> OnDragUpdated;
     public event Action<UIDragToWorldDispatcher, PointerEventData> OnDragEnded;
 
-    [Header("Configuraci�n de Gesto")]
-    [SerializeField] private ScrollRect parentScrollRect;
-
-    private bool _isDraggingToWorld;
+    private ScrollRect parentScrollRect;
+    private bool isDraggingToWorld;
 
     private void Awake()
     {
-        if (parentScrollRect == null)
-            parentScrollRect = GetComponentInParent<ScrollRect>();
+        parentScrollRect = GetComponentInParent<ScrollRect>();
     }
 
-    public void SetParentScrollRect(ScrollRect scrollRect)
-    {
-        parentScrollRect = scrollRect;
-    }
-
+    // Decide hacia dónde va el gesto según su primer movimiento
     public void OnBeginDrag(PointerEventData eventData)
     {
-        _isDraggingToWorld = Mathf.Abs(eventData.delta.y) > Mathf.Abs(eventData.delta.x);
+        isDraggingToWorld = Mathf.Abs(eventData.delta.y) > Mathf.Abs(eventData.delta.x);
 
-        if (!_isDraggingToWorld)
-        {
-            if (parentScrollRect != null)
-                ExecuteEvents.Execute(parentScrollRect.gameObject, eventData, ExecuteEvents.beginDragHandler);
-            return;
-        }
-
-        OnDragInitiated?.Invoke(this, eventData);
+        if (isDraggingToWorld) OnDragInitiated?.Invoke(this, eventData);
+        else ForwardToScroll(eventData, ExecuteEvents.beginDragHandler);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!_isDraggingToWorld)
-        {
-            if (parentScrollRect != null)
-                ExecuteEvents.Execute(parentScrollRect.gameObject, eventData, ExecuteEvents.dragHandler);
-            return;
-        }
-
-        OnDragUpdated?.Invoke(this, eventData);
+        if (isDraggingToWorld) OnDragUpdated?.Invoke(this, eventData);
+        else ForwardToScroll(eventData, ExecuteEvents.dragHandler);
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!_isDraggingToWorld)
-        {
-            if (parentScrollRect != null)
-                ExecuteEvents.Execute(parentScrollRect.gameObject, eventData, ExecuteEvents.endDragHandler);
-            return;
-        }
+        if (isDraggingToWorld) OnDragEnded?.Invoke(this, eventData);
+        else ForwardToScroll(eventData, ExecuteEvents.endDragHandler);
 
-        OnDragEnded?.Invoke(this, eventData);
-        _isDraggingToWorld = false;
+        isDraggingToWorld = false;
+    }
+
+    private void ForwardToScroll<T>(PointerEventData eventData, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler
+    {
+        if (parentScrollRect != null)
+            ExecuteEvents.Execute(parentScrollRect.gameObject, eventData, handler);
     }
 }

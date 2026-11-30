@@ -310,13 +310,12 @@ public class RoomCarouselController : MonoBehaviour
         return best;
     }
 
-    // Cosas que nunca se mueven con las habitaciones: UI, cámara, mascota, comida y los puntos de cámara
+    // Cosas que nunca se mueven con las habitaciones: UI, cámara, mascota y los puntos de cámara
     private bool IsExcluded(Transform t)
     {
         if (t is RectTransform) return true;
         if (t.IsChildOf(cameraToMove) || t.IsChildOf(transform)) return true;
         if (t.GetComponentInParent<Creature>(true) != null) return true;
-        if (t.GetComponentInParent<DraggableFoodActor>(true) != null) return true;
         if (t.GetComponentInParent<Camera>(true) != null) return true;
 
         foreach (Transform point in roomCameraPoints)
